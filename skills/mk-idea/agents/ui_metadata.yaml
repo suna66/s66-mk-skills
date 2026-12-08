@@ -1,0 +1,3 @@
+interface:
+  display_name: "mk-idea"
+  short_description: "対話でアイディアを育て、Markdownに保存・再開"
