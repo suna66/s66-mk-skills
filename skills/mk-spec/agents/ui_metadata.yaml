@@ -1,0 +1,3 @@
+interface:
+  display_name: "MK Spec"
+  short_description: "粗い要求を設計可能な仕様へ整理し完成度を判定"
