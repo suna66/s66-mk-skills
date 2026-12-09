@@ -10,7 +10,7 @@
 - Compare requested design with existing code and Git history. Avoid reimplementing already present functionality.
 - Determine required changes and downstream dependencies. Break into coherent increments when useful, but keep the CHG-ID association.
 - Partial implementation is allowed if necessary; clearly identify what remains and why.
-- Never mark `pending.md` completed or maintain a parallel completion status. Git is authoritative for implementation history.
+- Never maintain a parallel completion status (nor update any legacy `pending.md`). Git is authoritative for implementation history.
 
 ## Bug fix
 - Reproduce or otherwise establish the reported defect when feasible.

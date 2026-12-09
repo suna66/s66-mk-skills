@@ -5,7 +5,7 @@ Use repository-root `tasks/` by default, or established/user-selected `issues/`.
 
 ## Data model
 - Epic headings: `## EPIC-0001 Title`; fields: Status, Goal; optional Priority.
-- Task headings: `## TASK-0001 Title`; fields: Type, Status, Priority and `### Description`; optional Epic, Depends on, Blocked by, Block reason, Acceptance Criteria, Specification, Design, Change, Evidence, Notes, Effort, Due.
+- Task headings: `## TASK-0001 Title`; fields: Type, Status, Priority and `### Description`; optional Epic, Depends on, Blocked by, Blocked reason, Acceptance Criteria, Specification, Design, Change, Evidence, Notes, Effort, Due. Use `assets/templates/task.md` as the task entry template, keeping field keys, enum values, and `### Description` in English for validation script compatibility.
 - Types: feature/change/bug/investigation/design/verification/improvement/maintenance.
 - Status: inbox/ready/in_progress/blocked/done/canceled. Reopening done is allowed.
 - Priority: critical/high/medium/low. A default medium for a newly captured idea is provisional, not an AI-approved priority recommendation.

@@ -20,7 +20,7 @@ def read_backlog(path):
         fields = dict(FIELD.findall(metadata))
         entries.append({'id':f'{m.group(1)}-{m.group(2)}','kind':m.group(1),
                         'title':m.group(3).strip(),'fields':fields,
-                        'line':text.count('\n',0,m.start())+1})
+                        'body':block,'line':text.count('\n',0,m.start())+1})
     return entries
 
 def dependencies(entry):

@@ -21,7 +21,7 @@
 2. ユーザーの明示的な追加・変更指示は実行する。AIが発見した派生タスクは提案し、承認後に登録する。
 3. 優先順位はAIが根拠付きで推奨し、正式な優先度変更はユーザーが決定する。
 4. タスク完了は受け入れ条件と証拠で確認する。Gitコミットだけでは完了とみなさない。
-5. 情報の正本を重複させない。仕様は`doc/spec/`、設計は`doc/design/`、実装履歴はGitに残す。
+5. 情報の正本を重複させない。仕様は`docs/spec/`、設計は`docs/design/`、実装履歴はGitに残す。
 6. タスクを過度に細分化しない。プロジェクト管理の負担を増やさない。
 
 ## 2. 保存先と初期化
@@ -37,7 +37,7 @@ project/
 │   ├── decisions.md
 │   ├── current.md
 │   └── history/           # only when necessary
-├── doc/
+├── docs/
 │   ├── spec/
 │   └── design/
 └── src/
@@ -125,7 +125,7 @@ Allow users to adjust layer opacity.
 ## DEC-0001 Storage compatibility
 - Status: open
 - Related Tasks: TASK-0001
-- Source: doc/design/data/storage.md
+- Source: docs/design/data/storage.md
 
 ### Question
 Should old files remain readable?

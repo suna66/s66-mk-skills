@@ -10,7 +10,7 @@
 - 主対象: AWS CDK/CloudFormationを含むクラウドIaC、Webフロントエンド、Web API/バックエンド、スマートフォンアプリ、認証基盤、データ保存・通信・運用設計。
 - 対応技術: TypeScript/JavaScript、Python、Go、Rustを優先。WebはReact等、モバイルはiOS/Android/クロスプラットフォームを実際のプロジェクト構成に応じて扱う。
 - クラウド: AWSを第一優先。Azure/GCP等は検出時に共通観点でレビューし、利用可能な公式ツール・設定情報の範囲を明示する。
-- 入力: カレントフォルダ、対象パス、`doc/spec/*.md`、`AGENTS.md`、アーキテクチャ図、CDK/CloudFormation、API定義、コード、CI、ユーザーからの背景・データ分類・社内ポリシー。
+- 入力: カレントフォルダ、対象パス、`docs/spec/*.md`、`AGENTS.md`、アーキテクチャ図、CDK/CloudFormation、API定義、コード、CI、ユーザーからの背景・データ分類・社内ポリシー。
 - 対象外: 依存ライブラリの脆弱性・OSSライセンス監査（mk-dependency-audit）、機密情報のGit現行ファイルスキャンと.gitignore監査（mk-project-audit）を原則として重複実施しない。ただし発見した関連リスクは参照・連携する。
 - 既定: ローカルの静的な`audit`。初期版はローカル/CDKのみ。`cloud`モードは将来拡張であり初期版では実行しない。変更・デプロイ・攻撃的テストは既定で行わない。
 
@@ -58,7 +58,7 @@
 - FR-013 [確定] iOS/AndroidネイティブおよびReact Native/Flutterをプロジェクトから検出し、スマホアプリの端末内保存、Keychain/Keystore、認証トークン、通信、WebView、Deep Link、権限、ログ、バックアップ、証明書検証、API連携をレビューする。
 - FR-014 [確定] 静的解析や安全なテストケースを利用し、実行した検査・未実行検査・誤検知の可能性を区別する。初期版の動的テストは計画作成のみとし、実行しない。
 - FR-015 [提案] 検出事項に`SEC-001`形式のID、証拠、確度、影響、優先度、対策、検証方法、状態を付ける。
-- FR-016 [提案] `doc/security/security-review.md`、`threat-model.md`、`security-test-plan.md`を必要な内容に応じて作成・更新する。
+- FR-016 [提案] `docs/security/security-review.md`、`threat-model.md`、`security-test-plan.md`を必要な内容に応じて作成・更新する。
 - FR-017 [提案] 仕様上の不足を`FR/AC`への参照と確認質問として返し、`mk-spec`へ引き継げるようにする。
 - FR-018 [確定] `fix`では承認された変更のみ実施し、変更差分、関連テスト、再レビュー、残存リスク、切り戻し案を提示する。
 - FR-019 [提案] `mk-dependency-audit`と`mk-project-audit`のレポートがあれば関連事項を参照し、重複する検査は省略・明示する。
@@ -73,8 +73,8 @@
 
 ## データ・状態・インターフェース
 - 入力: root path、モード、対象システム、デプロイ環境、社内セキュリティ基準、データ分類、承認範囲。将来のcloud拡張時はアカウント/リージョンを原則毎回入力し、秘密値を含まないプロジェクト設定ファイルによる指定も許容する。
-- 参照: `doc/spec/*.md`、`AGENTS.md`、CDK/CloudFormation、API仕様、アプリコード、CI、既存監査レポート。
-- 出力: `doc/security/security-review.md`、`doc/security/threat-model.md`、`doc/security/security-test-plan.md`。
+- 参照: `docs/spec/*.md`、`AGENTS.md`、CDK/CloudFormation、API仕様、アプリコード、CI、既存監査レポート。
+- 出力: `docs/security/security-review.md`、`docs/security/threat-model.md`、`docs/security/security-test-plan.md`。
 - 状態: 検出 → 要確認/確認済み → 対応計画 → 承認待ち → 修正済み → 再検証済み。疑い・未検証・リスク受容も明示する。
 - SEC IDは再検証でも維持し、重複発見を統合する。機密値は保持しない。
 

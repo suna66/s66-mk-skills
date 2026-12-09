@@ -1,6 +1,7 @@
 ---
 name: mk-fix
-description: Investigate software bugs, crashes, regressions, unexpected behavior, and performance problems; establish evidence-based root causes, plan safe fixes, and coordinate handoffs to mk-spec, mk-design, mk-implement, and mk-qa. Use for bug reports, debugging, root-cause analysis, fix planning, or reviewing a prior fix. Preserve investigation records in docs/issues/. Do not change implementation until the user reviews the fix plan and explicitly requests execution.
+description: >-
+  Investigate software bugs, crashes, regressions, unexpected behavior, and performance problems; establish evidence-based root causes, plan safe fixes, and coordinate handoffs to mk-spec, mk-design, mk-implement, and mk-qa. Use for bug reports, debugging, root-cause analysis, fix planning, reviewing a prior fix, or Japanese requests such as バグを調査して, 原因を調べて, 不具合の修正方針を立てて. Preserve investigation records in docs/issues/. Do not change implementation until the user reviews the fix plan and explicitly requests execution.
 ---
 # mk-fix
 

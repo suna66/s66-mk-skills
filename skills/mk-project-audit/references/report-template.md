@@ -1,6 +1,6 @@
 # Japanese report template
 
-Use this as a concise, adaptable structure for `doc/audit/project-audit.md`.
+Use this as a concise, adaptable structure for `docs/audit/project-audit.md`.
 
 ```markdown
 # プロジェクト監査レポート
@@ -18,7 +18,7 @@ Use this as a concise, adaptable structure for `doc/audit/project-audit.md`.
 - 未実行・失敗・未検証: ...
 
 ## 発見事項
-### AUDIT-001 [問題の要約]
+### PAUD-001 [問題の要約]
 - 分類: 機密情報 / Git / 構造 / 規約 / CI / 設定 / ドキュメント
 - 優先度: P1
 - 確度: 確定 / 疑い / 未検証

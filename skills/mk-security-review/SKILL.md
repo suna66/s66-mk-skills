@@ -1,7 +1,7 @@
 ---
 name: mk-security-review
 description: >-
-  review local cloud infrastructure-as-code and application security for aws cdk, cloudformation, terraform, azure bicep and arm templates, google cloud infrastructure manager configurations, web apis, and mobile apps. use for threat modeling, security design review, static iac analysis, approved source fixes, and verification; never deploy or access live cloud accounts.
+  Review local cloud Infrastructure-as-Code and application security for AWS CDK, CloudFormation, Terraform, Azure Bicep and ARM templates, Google Cloud Infrastructure Manager configurations, Web APIs, and mobile apps. Use for threat modeling, security design review, static IaC analysis, approved source fixes, verification, or Japanese requests such as セキュリティレビューをして, 脅威モデリング, IaCのセキュリティチェック; never deploy or access live cloud accounts.
 ---
 
 # MK Security Review
@@ -11,7 +11,7 @@ Review application and cloud IaC security together, focusing on trust boundaries
 
 ## Scope and language
 - Converse and write reports in Japanese by default; keep internal instructions in English.
-- Inspect current project files, `AGENTS.md`, `doc/spec/*.md`, existing security and dependency audit reports, relevant web/API/mobile source, IaC definitions and generated templates if available.
+- Inspect current project files, `AGENTS.md`, `docs/spec/*.md`, existing security and dependency audit reports, relevant web/API/mobile source, IaC definitions and generated templates if available.
 - Use [references/aws-cdk-security.md](references/aws-cdk-security.md) for AWS CDK/CloudFormation, [references/terraform-security.md](references/terraform-security.md) for Terraform/OpenTofu, [references/azure-iac-security.md](references/azure-iac-security.md) for Azure Bicep/ARM, and [references/gcp-iac-security.md](references/gcp-iac-security.md) for Google Cloud IaC. Multiple technologies may coexist.
 - Use [references/web-api-security.md](references/web-api-security.md), [references/mobile-security.md](references/mobile-security.md), and [references/threat-modeling.md](references/threat-modeling.md) when applicable.
 - Follow project-provided company security policies when available. Otherwise label assessments as general best-practice reviews, not company compliance certifications.
@@ -40,7 +40,7 @@ Review application and cloud IaC security together, focusing on trust boundaries
 3. **Review IaC:** use applicable reference files. Check least-privilege IAM/RBAC, trust relationships, public exposure, network ingress/egress, encryption/key access, secrets/state, audit logging, backups, data retention, workload identities, API access and service-to-service paths.
 4. **Cross-layer review:** connect browser/mobile entry points to API gateways, workloads, data stores and external services. A gateway authenticator does not prove object-level or tenant authorization in application code.
 5. **Use local tools cautiously:** choose existing tools such as cdk-nag, CloudFormation Guard, Checkov, Trivy config, tfsec where available, Terraform validate, Bicep linter, or other project-approved scanners. Confirm tool flags and side effects; do not auto-install. Tool findings are signals, not proof of exploitability.
-6. **Report:** write `doc/security/security-review.md`, `doc/security/threat-model.md`, and `doc/security/security-test-plan.md` using [references/report-templates.md](references/report-templates.md). Each issue uses stable `SEC-001` IDs, evidence, certainty (confirmed/suspected/unverified), technical severity, separate P0-P3 priority, recommended action and verification.
+6. **Report:** write `docs/security/security-review.md`, `docs/security/threat-model.md`, and `docs/security/security-test-plan.md` using [references/report-templates.md](references/report-templates.md). Each issue uses stable `SEC-001` IDs, evidence, certainty (confirmed/suspected/unverified), technical severity, separate P0-P3 priority, recommended action and verification.
 7. **Fix/verify:** inspect existing worktree changes, obtain scope-specific approval, make minimal local edits, run permitted local checks, report diff and residual risks. Never change cloud resources or silently add rule suppressions.
 
 ## Output quality gate

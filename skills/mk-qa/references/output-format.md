@@ -14,7 +14,7 @@ Use these as minimum structures, adapting headings to the project's language and
 
 | Requirement ID | Requirement summary | Risk/angle | Case IDs | Design coverage | Gap / reason |
 |---|---|---|---|---|---|
-| REQ-AUTH-001 | Valid login | Positive authentication | TC-AUTH-001 | Designed | None |
+| FR-001 | Valid login | Positive authentication | TC-AUTH-001 | Designed | None |
 
 Use `Designed`, `Partial`, `Uncovered`, or `Blocked`, not execution results. For requirements lacking IDs, create QA-REF-NNN and include original heading and a short unambiguous summary. Distinguish untested risk from missing designed coverage.
 
@@ -24,7 +24,7 @@ Use `Designed`, `Partial`, `Uncovered`, or `Blocked`, not execution results. For
 # Authentication QA scenarios
 
 ## SC-AUTH-001: Valid login flow
-- Requirement: REQ-AUTH-001
+- Requirement: FR-001
 - Purpose: Verify a valid user can sign in
 - Level: Integration
 - Priority: High

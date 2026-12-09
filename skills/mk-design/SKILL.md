@@ -1,13 +1,14 @@
 ---
 name: mk-design
-description: create, review, and update markdown software design documents from specifications; use for software design creation, design updates, specification change impact analysis, mermaid and svg diagrams, traceability, architecture decision records, design change history, and design-to-implementation change context.
+description: >-
+  Create, review, and update Markdown software design documents under docs/design/ from specifications; use for software design creation, design updates, specification change impact analysis, Mermaid and SVG diagrams, traceability, architecture decision records, and design change history (including Japanese requests such as 設計書を作成して, 設計を更新して, 仕様変更の影響分析).
 ---
 # mk-design
 
 Create and maintain implementation-ready software design documents from specifications. Preserve design change rationale and precise references for implementation agents. **Do not modify implementation code or create Git commits.**
 
 ## Core rules
-1. Treat `doc/spec/**/*.md` as the source of truth for requirements. Never silently rewrite requirements. Inspect existing `doc/design/`, source code, configuration, and tests when available and relevant.
+1. Treat `docs/spec/**/*.md` as the source of truth for requirements. Never silently rewrite requirements. Inspect existing `docs/design/`, source code, configuration, and tests when available and relevant.
 2. Include L1 architecture overview and L2 module, API, data, and processing design by default. Expand to L3 class, function, algorithm, and edge-case design only where complexity warrants it.
 3. Cover application, API, database, and infrastructure design as applicable. Include dedicated CI/CD, operations monitoring, deployment, or security design **only when explicitly requested**. Still address authentication, authorization, data protection, and error handling essential to the requested features.
 4. Prefer Markdown and Mermaid. Use SVG only when Mermaid cannot express the intended design accurately; keep a textual explanation alongside every diagram.
@@ -17,7 +18,7 @@ Create and maintain implementation-ready software design documents from specific
 
 ## Create a new design
 1. Read specifications, existing assets, constraints, and open questions.
-2. Select a right-sized `doc/design/` layout. Consult `references/design-principles.md`, `references/document-structure.md`, and `references/detailed-design.md`.
+2. Select a right-sized `docs/design/` layout. Consult `references/design-principles.md`, `references/document-structure.md`, and `references/detailed-design.md`.
 3. Propose architecture, component responsibilities, interfaces, data structures, flows, failure behavior, diagrams, and significant ADRs. Consult `references/diagram-guidelines.md`.
 4. Review coverage and consistency, including checking that no generated design document contains a specification path or link; ask about consequential unresolved choices. Write the approved design as the authoritative design documentation.
 5. Record initial design as `CHG-0001` using `assets/templates/change-history.md`; do not create an implementation handoff index.
@@ -30,7 +31,7 @@ Create and maintain implementation-ready software design documents from specific
 5. After approval, update current design documents, traceability mapping, and one change-history record consistently. Preserve existing history; record corrections in a new entry.
 6. Run `scripts/validate_design.py` and `scripts/check_traceability.py` when the environment permits. Report results and limitations. Structural validation does not prove semantic correctness.
 
-Do not create or maintain `doc/design/implementation/pending.md` (or `docs/design/implementation/pending.md`). Design change history is the handoff context; task and implementation status belong outside design documentation (for example, mk-master and Git). If a legacy pending file exists, do not update or delete it automatically; flag it for deliberate migration or removal.
+Do not create or maintain `docs/design/implementation/pending.md` (or legacy `doc/design/implementation/pending.md`). Design change history is the handoff context; task and implementation status belong outside design documentation (for example, mk-master and Git). If a legacy pending file exists, do not update or delete it automatically; flag it for deliberate migration or removal.
 
 ## Reference files
 - `references/design-principles.md`: design responsibilities, decisions, and code discrepancies.

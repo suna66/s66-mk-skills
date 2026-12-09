@@ -1,7 +1,7 @@
 ---
 name: mk-project-audit
 description: >-
-  audit, plan, safely fix, and verify repository hygiene and project quality for node.js, typescript, python, go, rust, git, docker and ci. inspect directory architecture, coding conventions, secrets in current files, gitignore and tracked files, configuration, reproducibility, documentation and ci checks; report findings in doc/audit/project-audit.md. use for project health reviews, repository audits, security hygiene, hardcoded credentials, gitignore checks, coding standard checks, or japanese requests for project auditing and safe remediation.
+  Audit, plan, safely fix, and verify repository hygiene and project quality for Node.js, TypeScript, Python, Go, Rust, Git, Docker, and CI. Inspect directory architecture, coding conventions, secrets in current files, .gitignore and tracked files, configuration, reproducibility, documentation, and CI checks; report findings in docs/audit/project-audit.md. Use for project health reviews, repository audits, security hygiene, hardcoded credentials, .gitignore checks, coding standard checks, or Japanese requests such as プロジェクト監査をして, リポジトリの健全性チェック, 機密情報の混入確認.
 ---
 
 # MK Project Audit
@@ -12,7 +12,7 @@ Audit the current project's structure, conventions, Git hygiene, current-file se
 ## Language and output
 - Converse and write the audit report in Japanese by default. Keep internal skill instructions in English.
 - Default project root is the current working directory, unless explicitly specified. Support monorepos and subprojects.
-- Maintain the latest report at `doc/audit/project-audit.md`. Preserve stable `AUDIT-001` IDs across verification runs. Do not overwrite unrelated existing report content without reconciliation.
+- Maintain the latest report at `docs/audit/project-audit.md`. Use stable `PAUD-001` IDs for new findings (and preserve any existing `PAUD-` or legacy `AUDIT-` IDs across verification runs). Do not overwrite unrelated existing report content without reconciliation.
 - Distinguish confirmed findings, suspected findings, and unverified conditions. Record checks actually executed and checks skipped or unavailable. Zero detections never proves absence of secrets.
 - Do not claim to have inspected the repository when filesystem access is unavailable; ask for relevant project files or give a clearly limited review.
 
@@ -32,7 +32,7 @@ Audit the current project's structure, conventions, Git hygiene, current-file se
 
 ## Audit procedure
 ### 1. Inventory and establish scope
-- Inspect bounded directory structure, manifest and tool configuration, README, `AGENTS.md`, `doc/spec`, build/test scripts, CI definitions, Docker and Git configuration. Follow relevant existing conventions.
+- Inspect bounded directory structure, manifest and tool configuration, README, `AGENTS.md`, `docs/spec`, build/test scripts, CI definitions, Docker and Git configuration. Follow relevant existing conventions.
 - Identify languages and tooling, including Node/TypeScript, Python, Go, Rust, monorepo workspaces and relevant frameworks. Exclude dependencies, build artifacts, binaries and very large files unless specifically in scope.
 - Check Git worktree state and distinguish tracked, untracked and ignored files. Never run Git commands that rewrite history or alter the index in audit mode.
 

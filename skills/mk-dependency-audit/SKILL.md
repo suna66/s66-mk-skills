@@ -1,7 +1,7 @@
 ---
 name: mk-dependency-audit
 description: >-
-  audit, plan, safely fix, and verify software dependencies for node.js, python, go, rust, docker and runtime versions. inspect manifests and lockfiles, cross-check exact package versions against osv.dev and nvd cve records, detect known vulnerabilities, outdated or deprecated packages, license conditions, and compatibility risks; write doc/audit/dependency-audit.md. use when asked to check dependency security, package upgrades, oss licenses, vulnerabilities, or japanese requests such as dependency audit, vulnerability check, or library updates.
+  Audit, plan, safely fix, and verify software dependencies for Node.js, Python, Go, Rust, Docker, and runtime versions. Inspect manifests and lockfiles, cross-check exact package versions against OSV.dev and NVD CVE records, detect known vulnerabilities, outdated or deprecated packages, license conditions, and compatibility risks; write docs/audit/dependency-audit.md. Use when asked to check dependency security, package upgrades, OSS licenses, vulnerabilities, or Japanese requests such as 依存関係の監査をして, 脆弱性チェック, ライセンス確認, or ライブラリ更新.
 ---
 
 # MK Dependency Audit
@@ -12,7 +12,7 @@ Inspect the current repository's dependency security, currency, compatibility an
 ## Language, paths and evidence
 - Converse and write reports in Japanese by default. Keep these internal instructions in English.
 - Default root is the current working directory; accept explicit path and scope overrides. For monorepos, enumerate each detected package/workspace.
-- Report at `doc/audit/dependency-audit.md` (latest report in one file). Save historical snapshots only when needed or requested, and never overwrite existing historical records silently.
+- Report at `docs/audit/dependency-audit.md` (latest report in one file). Save historical snapshots only when needed or requested, and never overwrite existing historical records silently.
 - If filesystem or required tools are unavailable, do not claim to have scanned, fixed or verified anything. Offer evidence-based partial results and label unverified checks.
 - Distinguish confirmed facts from recommendations, uncertainty and information unavailable due to offline conditions.
 
@@ -44,7 +44,7 @@ Inspect the current repository's dependency security, currency, compatibility an
 - Examine declared licenses, notices, license changes and terms; confirm Enterprise or employee-count restrictions from authoritative license terms where available. Without the supplied company policy, status is `判定保留`.
 
 ### 3. Prioritize and report
-- Use [references/report-template.md](references/report-template.md). Give each issue a stable `AUDIT-001` identifier, P0-P3 remediation priority, advisory severity separately, evidence, impact, options, status and confidence.
+- Use [references/report-template.md](references/report-template.md). Give each new issue a stable `DAUD-001` identifier (preserving any existing `DAUD-` or legacy `AUDIT-` IDs across runs), P0-P3 remediation priority, advisory severity separately, evidence, impact, options, status and confidence.
 - Explicitly list checks executed, skipped, failed, offline/stale and not applicable. Zero findings is not proof of safety.
 - Include version recommendations only when supported by verified package metadata; otherwise state a required lookup.
 
@@ -69,4 +69,4 @@ Inspect the current repository's dependency security, currency, compatibility an
 - No license acceptability claim without supplied policy.
 - No unverified 'latest' or 'secure' assertions.
 - No leaked credentials, private URLs or sensitive package metadata in reports.
-- Latest report and stable AUDIT IDs are preserved, with truthful before/after validation.
+- Latest report and stable DAUD IDs (or preserved legacy IDs) are maintained, with truthful before/after validation.

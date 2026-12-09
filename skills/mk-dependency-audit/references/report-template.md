@@ -1,6 +1,6 @@
 # Japanese report format
 
-Write `doc/audit/dependency-audit.md` with this structure, adapting to available evidence:
+Write `docs/audit/dependency-audit.md` with this structure, adapting to available evidence:
 
 ```markdown
 # 依存関係監査レポート
@@ -25,7 +25,7 @@ Write `doc/audit/dependency-audit.md` with this structure, adapting to available
 - カバレッジ上の制約・APIエラー・未取得ページ: ...
 
 ## 発見事項
-### AUDIT-001 [簡潔な問題名]
+### DAUD-001 [簡潔な問題名]
 - 対応優先度: P1
 - 脆弱性深刻度: [source severity, or not applicable]
 - 対象: [project/package/version]
@@ -57,7 +57,7 @@ Write `doc/audit/dependency-audit.md` with this structure, adapting to available
 - [ ] [decision needed, options and recommendation]
 
 ## 決定事項・履歴
-- [approved decisions, stable AUDIT IDs, optional historical snapshot reference]
+- [approved decisions, stable DAUD IDs, optional historical snapshot reference]
 ```
 
 P0 = urgent, P1 = high, P2 = planned, P3 = improvement. Remediation priority is not the same as CVSS severity. Never paste raw secrets or tokens. If a previous report exists, preserve stable finding IDs when describing the same issue.

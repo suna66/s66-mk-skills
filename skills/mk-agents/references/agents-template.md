@@ -40,7 +40,7 @@ The output `AGENTS.md` should be concise, repository-specific, and written in En
 - Include project-specific commands and paths, not placeholders. If a command is unknown, omit it and mention the gap in the user-facing summary.
 - Add framework-specific rules only when supported by repository evidence or user choices.
 - Add testing, database, UI/accessibility, security, performance, deployment, or generated-code sections only when relevant.
-- Distinguish `AGENTS.md` (agent operating instructions) from `README.md` (human onboarding) and `doc/spec/*.md` (product requirements); link rather than duplicate.
+- Distinguish `AGENTS.md` (agent operating instructions) from `README.md` (human onboarding) and `docs/spec/*.md` (product requirements); link rather than duplicate.
 - For an existing `AGENTS.md`, prefer surgical updates over replacement.
 
 ## Example question set (to be asked in Japanese)

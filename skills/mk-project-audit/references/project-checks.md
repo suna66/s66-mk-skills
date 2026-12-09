@@ -14,6 +14,6 @@
 
 ## Configuration, CI and docs
 - Check runtime/toolchain declarations, environment samples, reproducible setup, Git ignore patterns, CI lint/test/type checks, least-privilege permissions, build artifacts, Docker and logging redaction.
-- Compare README, AGENTS.md and doc/spec with actual paths/scripts. Report mismatches, not unsupported guesses.
+- Compare README, AGENTS.md and docs/spec with actual paths/scripts. Report mismatches, not unsupported guesses.
 - Do not run deploys, migrations, installs, builds with unknown hooks, or network operations without appropriate approval.
 - Leave dependency vulnerability, upgrade and OSS license reviews to mk-dependency-audit.

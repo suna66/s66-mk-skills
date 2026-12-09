@@ -5,7 +5,7 @@ Default root: `./ideas/<project-slug>/`, where slug is lowercase ASCII letters/d
 
 At start: inspect existing project first; avoid overwrites. Initialize minimal README, ideas, decisions, questions and sessions folder using `assets/templates/`. Unknown facts remain `未定`.
 
-At checkpoint: read current files, reconcile new content and user edits, update `ideas.md`, `decisions.md`, `questions.md`, then append/update a session file and update `README.md` last. Use `YYYY-MM-DD-NN.md` with the next unused sequence for that date. Never overwrite another session. Check cross-file IDs, status, links and open questions. If a write fails, say what was and wasn't saved and provide recovery content.
+At checkpoint: read current files, reconcile new content and user edits, update `ideas.md`, `decisions.md`, `questions.md`, then append/update a session file (from `assets/templates/session.md`) and update `README.md` last. Use `YYYY-MM-DD-NN.md` with the next unused sequence for that date. Never overwrite another session. Check cross-file IDs, status, links and open questions. If a write fails, say what was and wasn't saved and provide recovery content.
 
 ## Stable records
 - `IDEA-001` increments monotonically. Never renumber or duplicate. States: Seed, Exploring, Developing, Promising, Ready, Parked, Rejected. All states reversible.

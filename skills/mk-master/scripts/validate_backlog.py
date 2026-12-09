@@ -20,13 +20,13 @@ def validate(path):
         if e['kind']=='TASK':
             if f.get('Type') not in TYPES: errors.append(f'{ident}: missing/invalid Type')
             if f.get('Priority') not in PRIORITIES: errors.append(f'{ident}: missing/invalid Priority')
-            if '### Description' not in Path(path).read_text(encoding='utf-8').split(f'## {ident}',1)[-1].split('\n## ',1)[0]:
+            if '### Description' not in e['body']:
                 errors.append(f'{ident}: missing Description section')
             epic = f.get('Epic','').strip()
             if epic and epic != 'TBD' and epic not in epic_ids: errors.append(f'{ident}: unknown Epic {epic}')
             for dep in dependencies(e):
                 if dep not in task_ids: errors.append(f'{ident}: unknown dependency {dep}')
-            if f.get('Status')=='blocked' and not (f.get('Blocked by') or f.get('Blocked reason')):
+            if f.get('Status')=='blocked' and not (f.get('Blocked by') or f.get('Blocked reason') or f.get('Block reason')):
                 warnings.append(f'{ident}: blocked without a reason')
         elif f.get('Priority') and f['Priority'] not in PRIORITIES:
             errors.append(f'{ident}: invalid Epic Priority')

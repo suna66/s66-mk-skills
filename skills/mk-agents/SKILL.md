@@ -1,7 +1,7 @@
 ---
 name: mk-agents
 description: >-
-  create or refine project-root agents.md instructions for coding agents by inspecting the current project directory, its technology stack, commands, conventions, and existing documentation. use when the user asks to create agents.md, set up ai coding agent rules, review agent instructions, or update project guidance. ask targeted questions for unresolved decisions, make evidence-based recommendations when the user delegates decisions (including in japanese), and iteratively update the file after human review.
+  Create or refine project-root AGENTS.md instructions for coding agents by inspecting the current project directory, its technology stack, commands, conventions, and existing documentation. Use when the user asks to create AGENTS.md, set up AI coding agent rules, review agent instructions, or update project guidance (including Japanese requests such as AGENTS.md を作成して, エージェントルールを整えて, 開発規約をまとめて). Ask targeted questions for unresolved decisions, make evidence-based recommendations when the user delegates decisions, and iteratively update the file after human review.
 ---
 
 # MK Agents: project-grounded AGENTS.md authoring
@@ -19,7 +19,7 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 ## Workflow
 ### 1. Establish project root and inspect
 - Use the current working directory as the default project root. If a different directory is explicitly provided, use that. Never claim to have inspected files without actual filesystem access.
-- Inspect root structure and a bounded set of relevant files: existing `AGENTS.md` (root and applicable nested files), README, manifests and lockfiles, build/test/lint/typecheck configuration, CI, source and test layout, `.editorconfig`, formatting rules, architecture docs, and `doc/spec/*.md` if present.
+- Inspect root structure and a bounded set of relevant files: existing `AGENTS.md` (root and applicable nested files), README, manifests and lockfiles, build/test/lint/typecheck configuration, CI, source and test layout, `.editorconfig`, formatting rules, architecture docs, and `docs/spec/*.md` if present.
 - Prefer targeted listing and reading; avoid recursively reading large generated directories (`node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, vendor, binaries), credentials and `.env` contents. Inspect filenames only when needed.
 - Determine language/framework/runtime, package manager from lockfile and manifest, directory responsibilities, documented commands, testing conventions, code style, architecture boundaries, and safety-sensitive operations.
 - If filesystem inspection is unavailable, explicitly say so and draft from user-provided information with clearly labeled assumptions. Ask for key files if necessary; do not pretend to verify.
@@ -64,4 +64,4 @@ Before delivering, verify:
 - Do not modify generated files, lockfiles, database schemas, or deployment configuration unless the task requires it and the change is explained.
 - Ask when behavior or architecture is ambiguous; if the user delegates a choice, select a minimal reversible option and state the assumption.
 - Run the narrowest available checks, then broader relevant checks when feasible; report exactly which were run and their results.
-- Use `doc/spec/` as requirements evidence if present, but never assume it exists. Follow existing decisions and flag contradictions.
+- Use `docs/spec/` as requirements evidence if present, but never assume it exists. Follow existing decisions and flag contradictions.

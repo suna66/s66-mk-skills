@@ -1,6 +1,7 @@
 ---
 name: mk-qa
-description: design and maintain software qa test plans, test scenarios, test cases, test data, requirement coverage, and regression impact analysis from specifications and designs. use for new features, specification changes, bug fixes, test design reviews, and updates to docs/qa. never execute tests or generate test code.
+description: >-
+  Design and maintain software QA test plans, test scenarios, test cases, test data, requirement coverage, and regression impact analysis from specifications and designs. Use for new features, specification changes, bug fixes, test design reviews, updates to docs/qa/, or Japanese requests such as テスト設計をして, QAシナリオを作成して, テストケースを洗い出して. Never execute tests or generate test code.
 ---
 # mk-qa
 

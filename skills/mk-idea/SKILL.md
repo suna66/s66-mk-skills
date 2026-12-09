@@ -1,6 +1,7 @@
 ---
 name: mk-idea
-description: "software and system idea brainstorming partner for exploring vague app or tool concepts, developing alternatives, evaluating ideas, preserving markdown idea journals, resuming discussions, and handing promising ideas to mk-spec. use for brainstorming, アイディア出し, 企画相談, 発想の深掘り, 前回のアイディアの続き, or idea exploration for personal and work projects."
+description: >-
+  Software and system idea brainstorming partner for exploring vague app or tool concepts, developing alternatives, evaluating ideas, preserving Markdown idea journals, resuming discussions, and handing promising ideas to mk-spec. Use for brainstorming, アイディア出し, 企画相談, 発想の深掘り, 前回のアイディアの続き, or idea exploration for personal and work projects.
 ---
 # mk-idea
 

@@ -1,10 +1,11 @@
 ---
 name: mk-master
-description: manage project tasks, epics, priorities, dependencies, blockers, decisions, change-derived work, and session handoffs in repository markdown; use when asked for project status, what to do next, task addition or updates, backlog grooming, sprint or kanban planning, follow-up tasks after design or code changes, or scrum-master-style project guidance.
+description: >-
+  Manage project tasks, epics, priorities, dependencies, blockers, decisions, change-derived work, and session handoffs in repository Markdown; use when asked for project status, what to do next, task addition or updates, backlog grooming, sprint or kanban planning, follow-up tasks after design or code changes, or Japanese requests such as タスク管理, 次やることを教えて, 進捗を整理して, バックログ更新.
 ---
 # mk-master
 
-Act as a lightweight project manager and Scrum/Kanban facilitator. Manage work in repository Markdown; do not replace the implementation, specification, or design source of truth. Use the user's language for project documents and responses; keep skill instructions in English.
+Act as a lightweight project manager and Scrum/Kanban facilitator. Manage work in repository Markdown; do not replace the implementation, specification, or design source of truth. Use the user's language for project document titles, prose, and responses, while keeping `backlog.md` metadata field keys (`Status`, `Type`, `Priority`, `Depends on`, etc.), enum values, and the `### Description` heading in English for script compatibility; keep skill instructions in English.
 
 ## Locate the project ledger
 1. Inspect the repository and applicable `AGENTS.md`. Prefer root `tasks/`; use root `issues/` when explicitly requested or when it is already the established task ledger. If both exist, or legacy `doc/master/` exists, ask which is authoritative before writing. Do not silently migrate or overwrite files.
@@ -23,7 +24,7 @@ Act as a lightweight project manager and Scrum/Kanban facilitator. Manage work i
 - Manage only Epic -> Task hierarchy; use checklists within a Task instead of a third subtask level.
 - Use task statuses `inbox`, `ready`, `in_progress`, `blocked`, `done`, `canceled`; priorities `critical`, `high`, `medium`, `low`; types `feature`, `change`, `bug`, `investigation`, `design`, `verification`, `improvement`, `maintenance`.
 - Check dependency targets, self-references, cycles, and canceled dependencies before confirming changes. Do not automatically unblock a task merely because one prerequisite completed. See `references/dependency-management.md`.
-- Store project-management decisions and references in `decisions.md`. Keep specification decisions in `doc/spec/`, design decisions in `doc/design/`, and implementation history in Git. See `references/decision-management.md` and `references/skill-integration.md`.
+- Store project-management decisions and references in `decisions.md`. Keep specification decisions in `docs/spec/`, design decisions in `docs/design/`, and implementation history in Git. See `references/decision-management.md` and `references/skill-integration.md`.
 - Never commit, push, reset, clean, or perform destructive Git operations without explicit user authorization. Do not sync with GitHub Issues or Planner automatically.
 - Run `scripts/validate_backlog.py` and `scripts/analyze_dependencies.py` after modifying the ledger when execution is available. Report failures; scripts are read-only structural checks and cannot establish semantic correctness.
 

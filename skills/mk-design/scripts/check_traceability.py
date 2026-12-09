@@ -11,7 +11,7 @@ TOKEN = re.compile(r'\bDES-[A-Z][A-Z0-9]*-\d{3,}\b')
 def check(root):
     design = root / 'docs' / 'design'
     if not design.exists():
-        return ['doc/design missing'], []
+        return ['docs/design missing'], []
     known = set()
     for f in design.rglob('*.md'):
         if any(x in f.parts for x in ('history', 'implementation', 'decisions')):
