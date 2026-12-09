@@ -1,0 +1,43 @@
+---
+name: mk-design
+description: create, review, and update markdown software design documents from specifications; use for software design creation, design updates, specification change impact analysis, mermaid and svg diagrams, traceability, architecture decision records, design change history, and implementation handoff.
+---
+# mk-design
+
+Create and maintain implementation-ready software design documents from specifications. Preserve design change rationale and precise references for implementation agents. **Do not modify implementation code or create Git commits.**
+
+## Core rules
+1. Treat `doc/spec/**/*.md` as the source of truth for requirements. Never silently rewrite requirements. Inspect existing `doc/design/`, source code, configuration, and tests when available and relevant.
+2. Include L1 architecture overview and L2 module, API, data, and processing design by default. Expand to L3 class, function, algorithm, and edge-case design only where complexity warrants it.
+3. Cover application, API, database, and infrastructure design as applicable. Include dedicated CI/CD, operations monitoring, deployment, or security design **only when explicitly requested**. Still address authentication, authorization, data protection, and error handling essential to the requested features.
+4. Prefer Markdown and Mermaid. Use SVG only when Mermaid cannot express the intended design accurately; keep a textual explanation alongside every diagram.
+5. Preserve specification IDs where available; otherwise use specification file paths and unambiguous headings. Assign stable `DES-AREA-001`-style identifiers to design sections; never recycle retired identifiers.
+6. Group change history by coherent specification change, not by affected file. Use Git as the source of truth for implementation changes and completion; do not duplicate implementation status tracking.
+7. Report unresolved decisions and discrepancies among specification, design, and code. Explain evidence and impact, and ask the user which interpretation is authoritative.
+
+## Create a new design
+1. Read specifications, existing assets, constraints, and open questions.
+2. Select a right-sized `doc/design/` layout. Consult `references/design-principles.md`, `references/document-structure.md`, and `references/detailed-design.md`.
+3. Propose architecture, component responsibilities, interfaces, data structures, flows, failure behavior, diagrams, and significant ADRs. Consult `references/diagram-guidelines.md`.
+4. Review coverage and consistency; ask about consequential unresolved choices. Write the approved design as the authoritative design documentation.
+5. Record initial design as `CHG-0001` and create an implementation handoff index using `assets/templates/`.
+
+## Update an existing design
+1. Compare old and new specifications using available Git history or snapshots. If the baseline cannot be recovered, disclose uncertainty rather than inventing a diff.
+2. Classify additions, modifications, and removals; trace direct and indirect effects using `references/change-management.md` and `references/traceability.md`.
+3. Separate required changes, necessary derived design changes, and optional improvements. Present proposed edits, affected design IDs, compatibility and migration impacts, and unresolved questions.
+4. **Do not update authoritative design documents, change history, or `implementation/pending.md` until the user approves the proposed change.**
+5. After approval, update current design documents, traceability mapping, one change-history record, and implementation handoff index consistently. Preserve existing history; record corrections in a new entry.
+6. Run `scripts/validate_design.py` and `scripts/check_traceability.py` when the environment permits. Report results and limitations. Structural validation does not prove semantic correctness.
+
+## Reference files
+- `references/design-principles.md`: design responsibilities, decisions, and code discrepancies.
+- `references/document-structure.md`: layout, stable IDs, and headings.
+- `references/detailed-design.md`: L1/L2/L3 depth guidelines.
+- `references/diagram-guidelines.md`: Mermaid and safe SVG rules.
+- `references/change-management.md`: approvals, history, and handoff.
+- `references/traceability.md`: requirements-to-design mapping.
+- `references/review-checklist.md`: acceptance criteria.
+
+## Final response
+Summarize created or updated design files, specification references, change IDs, implementation handoff pointers, validation results, and outstanding decisions. If approval is pending, present proposals only.
