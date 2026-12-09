@@ -1,6 +1,6 @@
 # Data model design
 ## DES-DATA-001 <model>
-Specification references:
+Requirement IDs or labels (no specification paths or links):
 - Attributes/types/constraints:
 - Relationships:
 - Integrity/migration:

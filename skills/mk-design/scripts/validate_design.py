@@ -11,6 +11,7 @@ ID = re.compile(r'^#{1,6}\s+(DES-[A-Z][A-Z0-9]*-\d{3,})\b', re.M)
 REF = re.compile(r'\bDES-[A-Z][A-Z0-9]*-\d{3,}\b')
 CHG = re.compile(r'\bCHG-\d{4,}\b')
 LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)]+)\)')
+SPEC_PATH = re.compile(r'(?i)(?:\b(?:docs?|specifications?)/spec/|(?:\.\./)+spec/|\b(?:docs?/)?spec/)[^\s)\]`<>]*|(?:\.\./)+specifications?/[^\s)\]`<>]*')
 
 def validate(root: Path):
     errors, warnings = [], []
@@ -22,6 +23,8 @@ def validate(root: Path):
     for f in files:
         text = f.read_text(encoding='utf-8')
         rel = f.relative_to(root)
+        for match in SPEC_PATH.finditer(text):
+            errors.append(f'{rel}: specification file path/reference prohibited: {match.group(0)}')
         if not any(x in f.parts for x in ('history', 'implementation', 'decisions')):
             for item in ID.findall(text):
                 ids[item].append(str(rel))
@@ -41,11 +44,6 @@ def validate(root: Path):
         for item in REF.findall(text):
             if item not in ids:
                 warnings.append(f'{f.relative_to(root)}: unknown design id {item} (possibly deleted)')
-    pending = design / 'implementation' / 'pending.md'
-    if pending.exists():
-        for item in REF.findall(pending.read_text(encoding='utf-8')):
-            if item not in ids:
-                warnings.append(f'{pending.relative_to(root)}: unknown design id {item}')
     for f in design.rglob('*.svg'):
         raw = f.read_text(encoding='utf-8')
         try:

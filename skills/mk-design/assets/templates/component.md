@@ -1,6 +1,6 @@
 # Component design: <name>
 ## DES-COMP-001 Responsibilities
-Specification references:
+Requirement IDs or labels (no specification paths or links):
 ## Interfaces and dependencies
 ## Processing and state
 ## Errors and edge cases

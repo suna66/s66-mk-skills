@@ -1,6 +1,6 @@
 # API design
 ## DES-API-001 <endpoint>
-Specification references:
+Requirement IDs or labels (no specification paths or links):
 - Method/path:
 - Authentication/authorization:
 - Request:
