@@ -15,9 +15,9 @@ LINK = re.compile(r'(?<!!)\[[^\]]*\]\(([^)]+)\)')
 def validate(root: Path):
     errors, warnings = [], []
     ids = defaultdict(list)
-    design = root / 'doc' / 'design'
+    design = root / 'docs' / 'design'
     if not design.is_dir():
-        return ['design directory missing: doc/design'], []
+        return ['design directory missing: docs/design'], []
     files = list(design.rglob('*.md'))
     for f in files:
         text = f.read_text(encoding='utf-8')

@@ -1,7 +1,7 @@
 ---
 name: mk-dependency-audit
 description: >-
-  audit, plan, safely fix, and verify software dependencies for node.js, python, go, rust, docker and runtime versions. inspect manifests and lockfiles, detect known vulnerabilities, outdated or deprecated packages, license conditions, and compatibility risks; write doc/audit/dependency-audit.md. use when asked to check dependency security, package upgrades, oss licenses, vulnerabilities, or japanese requests such as dependency audit, vulnerability check, or library updates.
+  audit, plan, safely fix, and verify software dependencies for node.js, python, go, rust, docker and runtime versions. inspect manifests and lockfiles, cross-check exact package versions against osv.dev and nvd cve records, detect known vulnerabilities, outdated or deprecated packages, license conditions, and compatibility risks; write doc/audit/dependency-audit.md. use when asked to check dependency security, package upgrades, oss licenses, vulnerabilities, or japanese requests such as dependency audit, vulnerability check, or library updates.
 ---
 
 # MK Dependency Audit
@@ -54,6 +54,14 @@ Inspect the current repository's dependency security, currency, compatibility an
 - Do not run `npm audit fix`, package install/update, `cargo update`, Docker pulls, or similar modifying commands in audit/plan modes.
 - In fix mode, make minimal approved edits with the project's package manager; do not rewrite unrelated dependencies. Do not change application source, CI or runtime versions beyond authorized scope.
 - Run relevant type checks, builds, tests and follow-up scans when possible and safe; document exact commands, results and skipped checks. Re-audit with comparable conditions and update issue statuses. If a change fails, report the failure and offer rollback; do not silently discard user changes.
+
+## External vulnerability database cross-check (mandatory when authorized)
+- Read [references/vulnerability-databases.md](references/vulnerability-databases.md) before any external vulnerability lookup. This step augments, not replaces, ecosystem-native audits and the existing license/compatibility review.
+- In every audit, identify exact resolved direct/transitive versions from lockfiles or trustworthy installed dependency metadata. If unavailable, report `unresolved` rather than treating declared ranges as installed versions.
+- Propose querying OSV.dev for ecosystem-specific package/version matching and NVD for CVE enrichment; **request explicit network consent first** per Approved decision 1. Never transmit entire manifests, lockfiles, proprietary repository names or secrets; disclose the package identifiers/versions to be transmitted. Do not fetch data until consent is granted.
+- After approval, query OSV by exact ecosystem/name/version or PURL (prefer batch for multiple packages), follow pagination, then retrieve full advisory records. For CVE IDs, retrieve NVD CVE API records, scores and references; use NVD CPE-based discovery only where vendor/product/version mapping is verified. Do not use keyword results alone as evidence that a package version is affected.
+- Deduplicate OSV/GHSA/CVE aliases; preserve differing severities and sources, distinguish affected version matches from potential/unverified CPE matches, and check fixed version and exploitability/reachability separately. Report timestamps, source URLs, failures, partial coverage and offline limitations. An empty API response is not proof of no vulnerabilities.
+- If authorized external calls cannot be executed in the environment, mark the cross-check `not executed` and give reproducible commands rather than fabricating findings. Never execute untrusted project scripts just to perform this lookup.
 
 ## Quality checks
 - No network activity without prior explicit approval.

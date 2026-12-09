@@ -1,7 +1,7 @@
 ---
 name: mk-spec
 description: >-
-  Refine rough software ideas, Japanese requirements memos, or existing specifications into design-ready Markdown documents under doc/spec/*.md. Use for requests such as 仕様をまとめて, 要件を詰めて, 設計できる仕様にして, 質問を洗い出して, 仕様の完成度を評価して, or review whether implementation/design can begin. Iteratively clarify open questions, preserve original requirements, and assess specification readiness at Levels 1-3.
+  Refine rough software ideas, Japanese requirements memos, or existing specifications into design-ready Markdown documents under docs/spec/*.md. Use for requests such as 仕様をまとめて, 要件を詰めて, 設計できる仕様にして, 質問を洗い出して, 仕様の完成度を評価して, or review whether implementation/design can begin. Iteratively clarify open questions, preserve original requirements, and assess specification readiness at Levels 1-3.
 ---
 
 # MK Spec: iterative software specification and readiness review
@@ -17,7 +17,7 @@ Turn vague ideas into traceable, testable specifications without inventing decis
 - Distinguish `[確定]` (confirmed), `[提案]` (recommended, not approved), and `[未決定]` (requires decision). Do not turn proposals or assumptions into confirmed requirements.
 
 ## File handling
-- If the user specifies a Markdown path, update that path. Otherwise use `doc/spec/<feature-name>.md`, with an ASCII kebab-case feature name.
+- If the user specifies a Markdown path, update that path. Otherwise use `docs/spec/<feature-name>.md`, with an ASCII kebab-case feature name.
 - Read the existing document before updating. Preserve its original request, decisions, IDs, and unrelated user-authored content. Do not silently overwrite conflicting requirements.
 - If filesystem access is available, save the actual file. If not, provide the full Markdown and intended path without claiming it was saved.
 - When updating, preserve existing IDs and record substantive decisions or changes. Do not invent dates.

@@ -17,12 +17,23 @@ Write `doc/audit/dependency-audit.md` with this structure, adapting to available
 - 未実行・失敗・オフライン・未検証: [reason]
 - 外部通信: [approved/not used, scope]
 
+## 脆弱性データベース照合
+- OSV: [実行 / 未実行 / 一部失敗]、照合日時: ...
+- NVD: [実行 / 未実行 / 一部失敗]、照合日時: ...
+- 送信情報・承認範囲: ...
+- 解決済み依存数 / 未解決数 / 照合済み数 / 未照合数: ...
+- カバレッジ上の制約・APIエラー・未取得ページ: ...
+
 ## 発見事項
 ### AUDIT-001 [簡潔な問題名]
 - 対応優先度: P1
 - 脆弱性深刻度: [source severity, or not applicable]
 - 対象: [project/package/version]
-- 根拠: [advisory ID, source and scan time; no secret values]
+- 根拠: [OSV/GHSA/CVE ID, official URL, database retrieval time; no secret values]
+- 影響バージョン照合: [confirmed affected / potential / unverified; reason]
+- CVSS: [score, specification and source, or unknown]
+- 修正済みバージョン: [verified candidate or unknown]
+- 到達可能性・悪用状況: [verified / unknown; source]
 - 影響: ...
 - 推奨対策: ...
 - 状態: 未対応 / 計画中 / 修正済 / 再検証済 / 判定保留

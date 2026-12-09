@@ -9,7 +9,7 @@ DES = re.compile(r'^#{1,6}\s+(DES-[A-Z][A-Z0-9]*-\d{3,})\b', re.M)
 TOKEN = re.compile(r'\bDES-[A-Z][A-Z0-9]*-\d{3,}\b')
 
 def check(root):
-    design = root / 'doc' / 'design'
+    design = root / 'docs' / 'design'
     if not design.exists():
         return ['doc/design missing'], []
     known = set()
