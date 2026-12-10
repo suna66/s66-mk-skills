@@ -2,13 +2,13 @@
 
 [English Version](./howto.md)
 
-このガイドでは、`s66-mk-skills` に含まれる全11スキルの全体像、開発ライフサイクルに沿った連携方法、シーン別の実践レシピ、使い込むためのコツをまとめています。
+このガイドでは、`s66-mk-skills` に含まれる全12スキルの全体像、開発ライフサイクルに沿った連携方法、シーン別の実践レシピ、使い込むためのコツをまとめています。
 
 詳しい動作、出力先、承認条件は、各スキルの `SKILL.md` を参照してください。
 
 ---
 
-## 1. 全体像：11スキルの役割とつながり
+## 1. 全体像：12スキルの役割とつながり
 
 各スキルは「情報の正本（Source of Truth）」が重複しないよう責務が分離されています。仕様・設計・QA・タスク・実装履歴をそれぞれの定位置で管理することで、ドキュメントの陳腐化や矛盾を防ぎます。
 
@@ -27,7 +27,11 @@ flowchart LR
     Fix -.-> Design
     Fix -.-> Impl
     Fix -. "回帰テスト設計" .-> QA
-    Master["mk-master<br/>(tasks/)"] -. "次の作業・スキルの提案" .-> Spec
+    Reverse["mk-reverse<br/>(docs/reverse/)"] -. "根拠付き引き継ぎ" .-> Spec
+ Reverse -.-> Design
+ Reverse -.-> QA
+ Reverse -. "タスク候補・承認後登録" .-> Master
+ Master["mk-master<br/>(tasks/)"] -. "次の作業・スキルの提案" .-> Spec
     Master -.-> Design
     Master -.-> QA
     Master -.-> Impl
@@ -40,6 +44,7 @@ flowchart LR
 
 | スキル | 役割（情報の正本） | デフォルト出力先 | 管理ID | コード変更 |
 | :--- | :--- | :--- | :--- | :--- |
+| **mk-reverse** | 既存コードの段階的・根拠付き解析、現行構造の復元、各mkスキルへの引き継ぎ | `docs/reverse/` | `REV-FR-0001`, `REV-DES-0001`, `REV-Q-0001`, `REV-CON-0001` | しない（解析成果物のみ） |
 | **mk-idea** | アイディア出し・構想の壁打ち記録 | `ideas/<slug>/` | `IDEA-001`, `DEC-001` | しない |
 | **mk-spec** | 要件定義・受け入れ条件・設計着手判定 | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | しない |
 | **mk-design** | 設計書・図（Mermaid/SVG）・ADR・変更履歴 | `docs/design/` | `DES-AREA-001`, `CHG-0001`, `ADR-0001` | しない |
@@ -64,8 +69,8 @@ flowchart LR
   - リポジトリ規約を整え、仕様を固めてから実装・検証します。大きな新機能や構造変更では、先に `mk-design` を使います。
 - **ステップ2：チーム・中規模開発セット（7スキル）** — 上記 + `mk-design`, `mk-qa`, `mk-fix`, `mk-master`
   - 設計変更履歴（`CHG-NNNN`）の追跡、テスト設計、根拠あるバグ調査、バックログ運用までを一貫管理。
-- **ステップ3：フル活用セット（全11スキル）** — 上記 + `mk-idea`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`
-  - 0→1の企画検討から定期的な品質・依存関係・セキュリティ監査まで網羅。
+- **ステップ3：フル活用セット（全12スキル）** — 上記 + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`
+  - 0→1の企画検討、既存コードの引き継ぎ、定期的な品質・依存関係・セキュリティ監査まで網羅。
 
 何を使うか迷ったら `mk-master` に相談し、目的が明確なら専門スキルを直接呼びます。`mk-master` は次の作業やスキルを提案しますが、他スキルの自動実行は前提にしません。
 
@@ -106,6 +111,34 @@ flowchart LR
 3. **見つかった課題をバックログ化する（`mk-master`）**
    > 「`docs/audit/` と `docs/security/` の指摘（`PAUD-*`, `DAUD-*`, `SEC-*`）から対応タスク候補を `mk-master` で整理して」
    - 提案された候補のうち、対応するものだけを承認して `tasks/backlog.md` に登録します。
+
+---
+
+### シーンB-2：仕様書・設計書が不明な既存プロジェクトの引き継ぎ（`mk-reverse`）
+
+ソースコードしかない、または文書の信頼性が分からない場合は、監査や実装に入る前に **`mk-reverse` で現行状態を把握する**のがおすすめです。既存の `docs/wiki/` は参照するだけで、削除・上書きしません。
+
+1. **静的解析から始める**
+   > 「`mk-reverse` の `initial` モードでこのリポジトリを段階的に解析して。主要機能・API・DB・インフラ・テスト・外部連携を根拠付きで整理し、未解析範囲も明示して」
+   - 原則としてコードや実環境は変更せず、ビルド・テスト・アプリ起動も自動実行しません。
+   - 大規模なリポジトリは重要機能単位で段階的に完了させます。
+2. **解析結果をレビューする**
+   - `docs/reverse/README.md` で解析範囲と制約を確認します。
+   - `features.md`、`architecture.md`、`evidence.md` などで実装の根拠を確認します。該当しないページは省略されます。
+   - `questions.md` と `conflicts.md` で未確定事項と矛盾を確認します。
+   - `Observed`（コード上の観測）、`Documented`（既存文書）、`Inferred`（推測）、`Unknown`（不明）、`Conflict`（矛盾）を区別します。**現行動作をそのまま正式な仕様とみなさない**ことが重要です。
+3. **専門スキルへ引き継ぐ**
+   > 「`docs/reverse/handoff/mk-spec.md` を元に `mk-spec` で現行要件のドラフトと確認事項を整理して」
+   > 「`docs/reverse/handoff/mk-design.md` を元に `mk-design` で現行設計の文書化を進めて」
+   > 「`docs/reverse/handoff/mk-qa.md` を元に `mk-qa` でテスト設計と不足ケースを整理して」
+   > 「`docs/reverse/handoff/mk-master.md` のタスク候補を確認して。登録は承認したものだけにして」
+   - 引き継ぎファイルは**ドラフト**です。正式な仕様・設計・QA・タスク正本は各専門スキルで確定します。他スキルの自動実行は前提にしません。
+4. **後日、差分再解析する**
+   > 「`mk-reverse` の `update` モードで前回からの差分を解析し、`docs/reverse/changes.md` に記録して」
+   - 既存の `REV-*` IDと人間の追記を保護します。追記部分の所有者が曖昧なら差分提案を行い、無断で上書きしません。
+   - `full` は全体再調査、`handoff` は引き継ぎ資料の再構成に使います。
+
+**使い分け：** `mk-reverse` は「何が実装されているか」、監査系スキルは「何に問題・リスクがあるか」、`mk-spec` / `mk-design` は「何を正式な仕様・設計として管理するか」を担当します。
 
 ---
 
@@ -186,6 +219,8 @@ flowchart LR
 
 | 変更 | 推奨ルート |
 | :--- | :--- |
+| 仕様・設計が不明な既存コードの引き継ぎ | `mk-reverse` → 根拠と質問のレビュー → `mk-spec` / `mk-design` / `mk-qa` → 承認後 `mk-master` |
+| 既存コードの再解析 | `mk-reverse update` → 差分・矛盾確認 → 必要な専門スキルで更新 |
 | 新規機能 | `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` |
 | 大きな仕様変更 | `mk-master` で影響整理 → `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` |
 | 小規模な仕様変更 | `mk-spec` → 必要に応じて `mk-design` / `mk-qa` → `mk-implement` |
@@ -194,7 +229,7 @@ flowchart LR
 | 依存関係更新 | `mk-dependency-audit` で影響を確認 → 承認済みの修正・検証 |
 | セキュリティ改善 | `mk-security-review` でローカルレビュー → 必要に応じて仕様・設計・QA・実装へ引き継ぎ |
 
-## 5. 使い込むための5つのコツ
+## 5. 使い込むための6つのコツ
 
 1. **`mk-spec` の Level 3 を設計着手の目安にする**
    - Level 1〜2 の段階でもドラフトとして有用ですが、`Q-xxx [高]` が残ったまま設計に進むと手戻りが増えます。Level 3 到達を一つの区切りにすると安定します。
@@ -207,3 +242,6 @@ flowchart LR
    - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
 5. **付属の検証スクリプトを活用する**
    - `mk-design` の `scripts/validate_design.py` / `scripts/check_traceability.py` にはプロジェクトルートを、`mk-master` の `scripts/validate_backlog.py` / `scripts/analyze_dependencies.py` には台帳の `backlog.md` を渡します。ID重複、ローカルリンク切れ、依存ループなどを検出する構造チェックであり、仕様や設計の内容が正しいかは別途レビューします。
+
+6. **既存コードの解析と正式仕様の確定を分ける**
+   - `mk-reverse` が示す実装事実は「正しい要求」の証明ではありません。`REV-*` とコード上の根拠を確認し、推測や矛盾は `mk-spec` / `mk-design` で解決してから正式化します。再解析時は人間の確認済み記述を保護し、未解析部分を明示します。
