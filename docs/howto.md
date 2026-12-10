@@ -10,6 +10,9 @@ This guide explains how the 11 `mk-*` skills fit together across the software de
 
 Each skill owns a distinct **source of truth** so that requirements, designs, QA cases, tasks, and implementation history never conflict or duplicate each other.
 
+- In generated design documents, refer to specifications by requirement ID or an identifiable heading; do not include specification file paths, URLs, or links. Links between design documents are allowed.
+- In QA artifacts and bug records, use IDs or identifiable descriptions rather than filesystem-path links to specifications or designs.
+
 ```mermaid
 flowchart LR
     Idea["mk-idea<br/>(ideas/&lt;slug&gt;/)"] --> Spec["mk-spec<br/>(docs/spec/)"]
@@ -80,7 +83,7 @@ You do not need to use all 11 skills on day one. Pick the tier that matches your
    > *"Use mk-qa to create an initial test plan and scenarios under `docs/qa/`."*
 6. **Implement and verify (`mk-implement`)**
    > *"Use mk-implement to implement `CHG-0001` using `docs/design/` and `docs/qa/`."*
-   - Review verification results, then explicitly request a Git commit when ready.
+   - Review verification results. Explicitly request a commit or push if you want the agent to perform it.
 
 ---
 
@@ -90,7 +93,7 @@ You do not need to use all 11 skills on day one. Pick the tier that matches your
    > *"Inspect this repository and generate `AGENTS.md` with mk-agents."*
 2. **Baseline project health (Audit skills)**
    - Repository hygiene & secrets: *"Run a project audit with mk-project-audit."*
-   - Dependencies & licenses: *"Run a dependency audit with mk-dependency-audit."* (Approve external OSV/NVD lookups when prompted if you want live CVE checks.)
+   - Dependencies & licenses: *"Run a dependency audit with mk-dependency-audit."* All external network activity requires prior approval, not just OSV/NVD lookups. Without approval, the audit uses local evidence and reports freshness limitations.
    - Security & IaC: *"Run a local security review with mk-security-review."*
 3. **Triage findings into a backlog (`mk-master`)**
    > *"Use mk-master to propose follow-up tasks from `docs/audit/` and `docs/security/` findings (`PAUD-*`, `DAUD-*`, `SEC-*`)."*
@@ -111,7 +114,7 @@ When requirements change after initial launch, follow the traceable change loop:
    > *"Use mk-qa to update test scenarios and regression coverage for `CHG-0002`."*
 4. **Implement the change (`mk-implement`)**
    > *"Use mk-implement to implement `CHG-0002`."*
-   - Include `[CHG-0002]` in the commit/PR message when you ask the agent to commit.
+   - Include the relevant change ID, such as `[CHG-0002]`, in the commit message or PR description. The change ID does not authorize a commit or push.
 5. **Reconcile tasks (`mk-master`)**
    > *"Use mk-master to mark `TASK-0012` done and check dependent tasks."*
 
@@ -122,10 +125,10 @@ When requirements change after initial launch, follow the traceable change loop:
 Choose between `mk-fix` and `mk-implement` based on certainty and scope:
 
 - **Use `mk-fix`** when the root cause is unclear, the bug may involve spec/design ambiguity, or you want a preserved investigation record (`docs/issues/BUG-NNN/`).
-  1. Investigate & plan: *"Use mk-fix to investigate why token refresh fails on concurrent requests."*
+  1. Investigate & plan: *"Use mk-fix to investigate why token refresh fails on concurrent requests and propose a fix plan."*
   2. Review `investigation.md`, `fix-plan.md`, and `verification.md`.
-  3. Explicitly approve execution: *"The fix plan in `BUG-001` looks good—proceed with the `mk-implement` handoff."*
-  4. Design regression tests: *"Use mk-qa to add regression test cases from `docs/issues/BUG-001/verification.md`."*
+  3. Explicitly request execution of the reviewed plan before any downstream skill changes specifications, designs, QA artifacts, or code, even if the original request was to fix the bug. For example: *"Execute the reviewed `BUG-001` plan. If needed, have `mk-qa` design regression cases before `mk-implement` applies the fix."*
+  4. After the fix, use `mk-fix` to record checks actually performed, checks not run, and remaining risks. If the environment cannot invoke another skill directly, use the handoff to request the next step separately.
 - **Use `mk-implement` directly** for small, localized, unambiguous defects where specs and designs are clearly valid and no formal investigation record is needed.
 
 ---
@@ -155,6 +158,8 @@ All three audit skills (`mk-project-audit`, `mk-dependency-audit`, `mk-security-
 - **`fix`:** Minimal, explicitly approved local edits only.
 - **`verify`:** Re-check existing finding IDs (`PAUD-*`, `DAUD-*`, `SEC-*`) and report resolved / unresolved / new / unverified items.
 
+`mk-security-review` also supports **`design`** for reviewing specs and architecture. **`cloud` is not supported.** The skill stays local even in `fix` mode: it never accesses live cloud accounts, deploys, or performs dynamic testing.
+
 Example sequence:
 1. *"Run `mk-dependency-audit` in audit mode."*
 2. *"Prepare a remediation plan for `DAUD-001` and `DAUD-002`."*
@@ -167,7 +172,8 @@ Example sequence:
 1. **Use `mk-spec` Level 3 as your design gate**
    - Level 1–2 specs are great for rapid drafting, but avoid starting `mk-design` until high-priority blockers (`Q-xxx [高]`) are resolved and readiness reaches Level 3.
 2. **Understand approval gates and "decide for me"**
-   - Saying *"decide for me"* / *"任せる"* lets skills pick safe, reversible defaults—it **never** authorizes major dependency upgrades, secret rotation, Git commits/pushes, live cloud access, or skipping `mk-fix` plan review. Give explicit confirmation for high-impact actions.
+   - Saying *"decide for me"* / *"任せる"* delegates only low-risk, reversible choices. `mk-implement` requires approval before large changes and pauses for high-impact changes such as changes to public API contracts or authentication/authorization models, or possible data loss, regardless of size. Commits and pushes require explicit authorization.
+   - `mk-dependency-audit` requires package-specific confirmation for major upgrades. `mk-project-audit` only proposes secret remediation and requires separate approval for directory moves.
 3. **Keep each source of truth clean**
    - Do not ask `mk-implement` to rewrite specs or designs, and do not treat `docs/design/history/` or `tasks/current.md` as a completion database. Let each artifact own its exact scope (`docs/spec/` = what, `docs/design/` = how, `docs/qa/` = what to verify, `tasks/backlog.md` = work queue, Git = implementation history).
 4. **Reference stable IDs across tools**
