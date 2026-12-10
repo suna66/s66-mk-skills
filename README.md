@@ -1,243 +1,95 @@
 # s66-mk-skills
 
-A collection of **Agent Skills** covering the software development lifecycle—ideation, specification authoring, software design, design-driven implementation, QA test design, bug investigation, task management, `AGENTS.md` generation, and project/dependency/security auditing—together with language-specific coding **Rules**.
+**11 Agent Skills and reusable coding rules** for AI-assisted software development, from exploring an idea to implementing, testing, and maintaining it.
 
-Designed for AI coding agents that support the [Agent Skills](https://agentskills.io/) specification and Markdown-based rules, including **GitHub Copilot**, **Antigravity**, and **Claude Code**.
+The skills follow the [Agent Skills specification](https://agentskills.io/) and can be used with **GitHub Copilot**, **Antigravity**, and **Claude Code**. Skills define workflows; rules define coding conventions and constraints. You can adopt either independently.
 
-> **New to `s66-mk-skills`?** See the How-To Guide for workflows, scenario playbooks, and tips: [English (`docs/howto.md`)](docs/howto.md) | [日本語 (`docs/howto.ja.md`)](docs/howto.ja.md).
+**How-to guides:** [English](docs/howto.md) · [日本語](docs/howto.ja.md)
 
----
+## Quick start
 
-## Directory Structure
+1. Clone this repository: `git clone https://github.com/suna66/s66-mk-skills.git`
+2. Copy a complete skill folder, such as `skills/mk-spec/`, into the appropriate directory in the [setup table](#install-skills).
+3. Open your target project in your agent and try: **"Use `mk-spec` to organize these requirements and tell me what still blocks design."**
 
-```text
-s66-mk-skills/
-├── skills/                  # Agent Skills for AI coding agents
-│   ├── mk-idea/             # Interactive brainstorming & Markdown idea journals
-│   ├── mk-spec/             # Iterative specification authoring & readiness review
-│   ├── mk-design/           # Markdown software design, diagrams & change history
-│   ├── mk-implement/        # Design-driven implementation, tests & Git safeguards
-│   ├── mk-qa/               # QA test plans, scenarios, cases & requirement coverage
-│   ├── mk-fix/              # Evidence-based bug investigation & gated fix planning
-│   ├── mk-master/           # Lightweight Markdown task/backlog & session handoff
-│   ├── mk-agents/           # Project-grounded AGENTS.md creation & refinement
-│   ├── mk-project-audit/    # Repository hygiene, conventions & secret audit
-│   ├── mk-dependency-audit/ # Dependency vulnerability, license & upgrade audit
-│   └── mk-security-review/  # IaC, Web API & mobile application security review
-├── rules/                   # Language-specific coding standards
-│   ├── typescript.md
-│   ├── python.md
-│   ├── go.md
-│   └── rust.md
-└── docs/
-    ├── howto.md             # How-To Guide (English)
-    ├── howto.ja.md          # How-To Guide (Japanese)
-    └── specs/               # Design specifications for each skill
-```
+For an existing project, start with `mk-agents` to document project conventions. For a larger feature, use `mk-spec` → `mk-design` → `mk-qa` → `mk-implement`. If you are unsure what to do next, ask `mk-master` to suggest a priority and the appropriate skill.
 
----
+## Install skills
 
-## Included Skills
+Copy each selected skill folder directly into a skills directory below. Keep `SKILL.md` together with any bundled `references/`, `assets/`, and `scripts/`; installing only the raw `SKILL.md` omits those files.
 
-| Skill | Description | Default Output | Example Prompts / Triggers |
-| :--- | :--- | :--- | :--- |
-| **mk-idea** | Explores vague software concepts through interactive brainstorming, evaluates alternatives, persists idea journals, and prepares handoffs to `mk-spec`. | `ideas/<slug>/` | `"Brainstorm app ideas"`, `"アイディア出し"`, `"前回のアイディアの続き"` |
-| **mk-spec** | Refines rough ideas or requirements memos into design-ready specifications, clarifies open questions, and evaluates specification readiness (Levels 1–3). | `docs/spec/*.md` | `"Refine this into a design-ready spec"`, `"Evaluate spec readiness"`, `"仕様をまとめて"` |
-| **mk-design** | Creates and updates Markdown software designs (L1–L3), Mermaid/SVG diagrams, ADRs, traceability mappings, and `CHG-NNNN` change history from specifications. | `docs/design/` | `"Create a design from specs"`, `"Analyze spec change impact"`, `"設計書を作成して"` |
-| **mk-implement** | Implements features, `CHG-ID` design changes, and bug fixes using the host coding agent with tests, verification, and Git safeguards. | Source code & tests | `"Implement CHG-0002"`, `"Implement from docs/design"`, `"設計書に沿って実装して"` |
-| **mk-qa** | Designs QA test plans, scenarios, test cases, and requirement coverage matrices from specs and designs (design-only; never executes tests or writes test code). | `docs/qa/` | `"Design QA test cases"`, `"Update test coverage"`, `"テスト設計をして"` |
-| **mk-fix** | Investigates bugs and regressions, establishes evidence-based root causes, prepares gated fix plans, and routes work to `mk-spec`/`mk-design`/`mk-implement`/`mk-qa`. | `docs/issues/<id>/` | `"Investigate this bug"`, `"Plan a safe fix"`, `"バグを調査して"` |
-| **mk-master** | Manages Epics, Tasks, priorities, dependencies, blockers, decisions, and session handoffs in repository Markdown. | `tasks/` (or `issues/`) | `"What should I work on next?"`, `"Update the backlog"`, `"タスク管理"`, `"進捗を整理して"` |
-| **mk-agents** | Inspects the current project structure, tech stack, commands, and conventions to create or refine a concise `AGENTS.md` for AI coding agents. | `AGENTS.md` | `"Create AGENTS.md"`, `"Set up AI coding agent rules"`, `"AGENTS.md を作成して"` |
-| **mk-project-audit** | Audits directory structure, coding conventions, `.gitignore`, current-file secrets, and CI configuration. | `docs/audit/project-audit.md` | `"Run a project audit"`, `"Check repository hygiene"`, `"プロジェクト監査をして"` |
-| **mk-dependency-audit** | Inspects dependencies across Node.js, Python, Go, Rust, and Docker for CVEs (OSV.dev / NVD), deprecated packages, OSS licenses, and upgrade paths. | `docs/audit/dependency-audit.md` | `"Run a dependency audit"`, `"Check vulnerabilities and OSS licenses"`, `"依存関係の監査をして"` |
-| **mk-security-review** | Performs threat modeling and static security reviews for AWS CDK, CloudFormation, Terraform, Azure Bicep/ARM, GCP IaC, Web APIs, and mobile apps (local-only; never accesses live cloud accounts or deploys). | `docs/security/*.md` | `"Run a security review"`, `"Check IaC security"`, `"セキュリティレビューをして"` |
+| Agent | Project | Personal |
+| --- | --- | --- |
+| GitHub Copilot | `.github/skills/` | `~/.copilot/skills/` (Copilot CLI) |
+| [Antigravity](https://antigravity.google/docs/customization-discovery/) | `.agents/skills/` (`.agent/skills/` also supported) | `~/.gemini/config/skills/` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` |
 
----
-
-## Included Rules
-
-| File | Language | Highlights |
-| :--- | :--- | :--- |
-| `rules/typescript.md` | TypeScript | Prohibition of `any` (use `unknown`), naming conventions, async/await, recommended ESLint & `tsconfig` settings |
-| `rules/python.md` | Python | PEP 8 compliance, type hints, import ordering, exception handling, context managers, `black` / `ruff` / `mypy` |
-| `rules/go.md` | Go | `gofmt` compliance, package & naming conventions, error wrapping, `context.Context`, concurrency, table-driven tests |
-| `rules/rust.md` | Rust | `rustfmt` & `clippy` compliance, ownership & borrowing, `Result` / `Option`, avoiding `unwrap()`, module visibility |
-
----
-
-## Setup & Usage
-
-First, clone this repository locally (using `git` or the GitHub CLI `gh`):
+For example, from the **target project root**, set the source to your clone and choose a destination from the table:
 
 ```sh
-git clone https://github.com/suna66/s66-mk-skills.git
-# or using GitHub CLI
-gh repo clone suna66/s66-mk-skills
-```
-
-Below are instructions for enabling **Skills** and **Rules** in each tool, either per project (Workspace / Project-local) or globally (Personal / User-level).
-
----
-
-### 1. GitHub Copilot
-
-GitHub Copilot (VS Code, GitHub Copilot CLI, and Copilot Coding Agent) automatically discovers skills and instructions placed in the following locations.
-
-#### Installing Skills via Copilot CLI (`copilot skill add`)
-
-You can use the **GitHub Copilot CLI** (`copilot`) to register or install skills directly without manually copying files:
-
-```sh
-# Register the cloned skills/ directory
-copilot skill add /path/to/s66-mk-skills/skills
-
-# Install a single skill from GitHub (into ~/.copilot/skills/<name>/SKILL.md)
-copilot skill add https://raw.githubusercontent.com/suna66/s66-mk-skills/main/skills/mk-spec/SKILL.md
-
-# Install a single skill into the current project (.github/skills/<name>/SKILL.md)
-copilot skill add --project https://raw.githubusercontent.com/suna66/s66-mk-skills/main/skills/mk-spec/SKILL.md
-```
-
-> **Note**: The `gh` CLI itself does not have a built-in `gh skill` subcommand—use `copilot skill add` (or `/skills add` inside an interactive Copilot CLI session) for skills, and `gh repo clone` / `gh api` when fetching `rules/*.md`.
-
-#### Manual Skills Location
-- **Project-local**: `<project-root>/.github/skills/<skill-name>/`
-- **User-level (Copilot CLI, etc.)**: `~/.copilot/skills/<skill-name>/` (`%USERPROFILE%\.copilot\skills\<skill-name>\` on Windows)
-
-```sh
-# Example: Copy all skills into a project (macOS / Linux)
 mkdir -p .github/skills
-cp -r /path/to/s66-mk-skills/skills/* .github/skills/
-
-# Example: Copy all skills for user-wide use (macOS / Linux)
-mkdir -p ~/.copilot/skills
-cp -r /path/to/s66-mk-skills/skills/* ~/.copilot/skills/
+cp -R /path/to/s66-mk-skills/skills/mk-spec .github/skills/
 ```
 
 ```powershell
-# Example: Copy all skills for user-wide use (Windows PowerShell)
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.copilot\skills"
-Copy-Item -Recurse -Force "C:\path\to\s66-mk-skills\skills\*" "$env:USERPROFILE\.copilot\skills\"
+New-Item -ItemType Directory -Force -Path '.github\skills' | Out-Null
+Copy-Item -Recurse -LiteralPath 'C:\path\to\s66-mk-skills\skills\mk-spec' -Destination '.github\skills'
 ```
 
-#### Rules Location
-For GitHub Copilot, place rules under `.github/instructions/*.instructions.md` (or in `.github/copilot-instructions.md` / `AGENTS.md` at the project root). Adding an `applyTo` frontmatter block lets Copilot automatically apply a rule when editing matching files.
+After installation, your project should contain `.github/skills/mk-spec/SKILL.md` (or the equivalent path for your agent). In Copilot CLI, `/skills` lists the skills that are available.
+
+Copilot CLI can also register the full collection without copying it: `copilot skill add /path/to/s66-mk-skills/skills`. This registers the directory in your CLI settings; it does not copy skills into a target project.
+
+## Choose a skill
+
+Paths below are relative to the **project where the skill is used**, not this repository.
+
+| Skill | Use it to… | Main output |
+| --- | --- | --- |
+| [`mk-idea`](skills/mk-idea/SKILL.md) | Explore an idea, compare options, and hand promising ideas to `mk-spec` | `ideas/<slug>/` |
+| [`mk-spec`](skills/mk-spec/SKILL.md) | Define requirements and acceptance criteria and assess design readiness | `docs/spec/<feature-name>.md` |
+| [`mk-design`](skills/mk-design/SKILL.md) | Create or update designs, diagrams, ADRs, and `CHG-*` history | `docs/design/` |
+| [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression checks without executing tests or writing test code | `docs/qa/` |
+| [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
+| [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate a bug and propose a fix plan before requesting explicit approval to execute it | `docs/issues/<id>/` |
+| [`mk-master`](skills/mk-master/SKILL.md) | Prioritize tasks, track dependencies, and save session handoffs | `tasks/` by default; `issues/` if selected or already established |
+| [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents | `AGENTS.md` |
+| [`mk-project-audit`](skills/mk-project-audit/SKILL.md) | Review repository structure, Git hygiene, CI, and secrets in current files | `docs/audit/project-audit.md` |
+| [`mk-dependency-audit`](skills/mk-dependency-audit/SKILL.md) | Review dependency vulnerabilities, licenses, and upgrade options | `docs/audit/dependency-audit.md` |
+| [`mk-security-review`](skills/mk-security-review/SKILL.md) | Review IaC, web APIs, and mobile apps locally and model threats | `docs/security/` |
+
+For exact modes and approval requirements, see each `SKILL.md`. For example, `mk-dependency-audit` requires prior approval for all external communication, `mk-security-review` does not access live cloud environments or deploy, and `mk-implement` does not commit or push without explicit authorization.
+
+## Use the coding rules
+
+The files under `rules/` are **source files**, not agent-ready configuration. Select or adapt the rules that match your project:
+
+- [Core rules](rules/core): [architecture](rules/core/architecture.md), [testing](rules/core/testing.md), [security](rules/core/security-general.md), [change management](rules/core/change-management.md), and [AI agent guidance](rules/core/ai-agent-general.md).
+- [Language rules](rules/language): [Bash](rules/language/bash.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
+
+[`rule-gen`](tools/rule-gen/README.md) converts the source rules for Copilot and Antigravity. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
 
 ```sh
-# Example: Copy the TypeScript rules to .github/instructions/
-mkdir -p .github/instructions
-cp /path/to/s66-mk-skills/rules/typescript.md .github/instructions/typescript.instructions.md
-
-# Or fetch a rule file directly with gh CLI
-mkdir -p .github/instructions
-gh api repos/suna66/s66-mk-skills/contents/rules/typescript.md -H "Accept: application/vnd.github.raw" > .github/instructions/typescript.instructions.md
+uv run --project tools/rule-gen tools/rule-gen/generate-rules.py --output "../my-project" --dry-run
 ```
 
-Example frontmatter to prepend to `.github/instructions/typescript.instructions.md`:
+Replace `../my-project` with the path to your target repository. Review the preview, then remove `--dry-run` to write the files. The generator refuses to overwrite manually maintained files at the same paths.
 
-```yaml
----
-applyTo: "**/*.{ts,tsx}"
----
-```
+| Target | Generator output |
+| --- | --- |
+| GitHub Copilot | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` |
+| Antigravity | `.agent/rules/*.md` (legacy workspace path) |
+| Claude Code | Not generated. Adapt selected rule bodies to [`CLAUDE.md` or `.claude/rules/`](https://code.claude.com/docs/en/memory) using Claude Code's own format. |
 
-> **Tip**: In Copilot Chat or Copilot CLI, ask `"Use mk-spec to organize these requirements"` or `"Run a project audit with mk-project-audit"` to trigger the corresponding skill.
+Check that your agent version recognizes the generated files before relying on them. In particular, the generator puts a comment before the YAML frontmatter, while [Antigravity's rule format](https://antigravity.google/docs/rules/) requires frontmatter at the start of each rule. If a generated rule is not loaded, use the documented format for a separate, manually maintained rule. Local files excluded from Git are not available to agents working only from the remote repository.
 
----
+## Repository map
 
-### 2. Antigravity
+- [`skills/`](skills): installable skill bundles.
+- [`rules/`](rules): source Markdown rules.
+- [`tools/rule-gen/`](tools/rule-gen): rule generator and usage notes.
+- [`docs/specs/`](docs/specs): specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
 
-For Antigravity, place skills and rules under `.agent/` in your workspace or under `~/.gemini/` for global use.
+## License
 
-#### Skills Location
-- **Workspace (Project-local)**: `<project-root>/.agent/skills/<skill-name>/`
-- **Global (User-level)**: `~/.gemini/antigravity/skills/<skill-name>/`
-
-```sh
-# Example: Copy skills into a workspace (macOS / Linux)
-mkdir -p .agent/skills
-cp -r /path/to/s66-mk-skills/skills/* .agent/skills/
-
-# Example: Copy skills globally (macOS / Linux)
-mkdir -p ~/.gemini/antigravity/skills
-cp -r /path/to/s66-mk-skills/skills/* ~/.gemini/antigravity/skills/
-```
-
-```powershell
-# Example: Copy skills globally (Windows PowerShell)
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\antigravity\skills"
-Copy-Item -Recurse -Force "C:\path\to\s66-mk-skills\skills\*" "$env:USERPROFILE\.gemini\antigravity\skills\"
-```
-
-#### Rules Location
-- **Workspace (Project-local)**: `<project-root>/.agent/rules/<rule-name>.md`
-- **Global (User-level)**: `~/.gemini/GEMINI.md` (append or merge the relevant rules as needed)
-
-```sh
-# Example: Copy language rules into a workspace (macOS / Linux)
-mkdir -p .agent/rules
-cp /path/to/s66-mk-skills/rules/typescript.md .agent/rules/
-cp /path/to/s66-mk-skills/rules/python.md .agent/rules/
-```
-
-```powershell
-# Example: Copy a language rule into a workspace (Windows PowerShell)
-New-Item -ItemType Directory -Force -Path ".agent\rules"
-Copy-Item "C:\path\to\s66-mk-skills\rules\typescript.md" ".agent\rules\"
-```
-
----
-
-### 3. Claude Code
-
-For Claude Code, place skills and rules under `.claude/skills/` and `.claude/rules/` (or `CLAUDE.md`).
-
-#### Skills Location
-- **Project-local**: `<project-root>/.claude/skills/<skill-name>/`
-- **Personal (User-level)**: `~/.claude/skills/<skill-name>/`
-
-```sh
-# Example: Copy skills into a project (macOS / Linux)
-mkdir -p .claude/skills
-cp -r /path/to/s66-mk-skills/skills/* .claude/skills/
-
-# Example: Copy skills for personal use (macOS / Linux)
-mkdir -p ~/.claude/skills
-cp -r /path/to/s66-mk-skills/skills/* ~/.claude/skills/
-```
-
-```powershell
-# Example: Copy skills for personal use (Windows PowerShell)
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills"
-Copy-Item -Recurse -Force "C:\path\to\s66-mk-skills\skills\*" "$env:USERPROFILE\.claude\skills\"
-```
-
-#### Rules Location
-- **Project-local**: `<project-root>/.claude/rules/<rule-name>.md`
-- **Personal (User-level)**: `~/.claude/rules/<rule-name>.md`
-
-```sh
-# Example: Copy language rules into a project (macOS / Linux)
-mkdir -p .claude/rules
-cp /path/to/s66-mk-skills/rules/go.md .claude/rules/
-cp /path/to/s66-mk-skills/rules/rust.md .claude/rules/
-```
-
-```powershell
-# Example: Copy language rules for personal use (Windows PowerShell)
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\rules"
-Copy-Item "C:\path\to\s66-mk-skills\rules\*.md" "$env:USERPROFILE\.claude\rules\"
-```
-
-> **Tip**: In Claude Code, invoke a skill explicitly with a slash command such as `/mk-spec`, or describe the task naturally (e.g., `"Run a project audit"`) to let Claude Code load it automatically.
-
----
-
-## Notes
-
-- If you want multiple projects to stay in sync with the latest Skills and Rules, consider creating symbolic links (`ln -s` on macOS/Linux or `New-Item -ItemType SymbolicLink` in PowerShell) instead of copying files.
-- Refer to each skill's `skills/<skill-name>/SKILL.md` for detailed execution policies and output paths (such as `docs/spec/*.md`, `docs/design/`, or `docs/audit/*.md`).
-
-
-
+[MIT](LICENSE)
