@@ -1,0 +1,9 @@
+[project]
+name = "s66-rule-gen"
+version = "0.1.0"
+description = "Generate GitHub Copilot and Antigravity rules from canonical Markdown"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false

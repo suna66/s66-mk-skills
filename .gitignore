@@ -157,4 +157,6 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 .serena
+.github
+.agent
 

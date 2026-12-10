@@ -1,3 +1,12 @@
+---
+description: Typescript coding standards
+activation: glob
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+---
+
+
 # TypeScript Coding Standards
 
 ## 1. General Principles
