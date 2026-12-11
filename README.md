@@ -1,22 +1,52 @@
-# s66-mk-skills
+# MK DevTeam
 
-**11 Agent Skills and reusable coding rules** for AI-assisted software development, from exploring an idea to implementing, testing, and maintaining it.
+**Your AI-Powered Software Development Team**
 
-The skills follow the [Agent Skills specification](https://agentskills.io/) and can be used with **GitHub Copilot**, **Antigravity**, and **Claude Code**. Skills define workflows; rules define coding conventions and constraints. You can adopt either independently.
+**Not just AI coding. A structured AI software development team.**
 
+MK DevTeam is a collection of **14 specialized Agent Skills and reusable coding rules** that bring the roles and workflows of a software development team into your AI coding agent. From exploring ideas and defining requirements to design, implementation, testing, review, verification, and maintenance, each skill has a focused responsibility.
+
+Built with **MK Skills**, following the [Agent Skills specification](https://agentskills.io/). Designed for **GitHub Copilot**, **Antigravity**, and **Claude Code**. Skills define workflows; rules define coding conventions and constraints. You can adopt either independently.
+
+**Repository:** `s66-mk-skills`  
 **How-to guides:** [English](docs/howto.md) · [日本語](docs/howto.ja.md)
+
+## Why MK DevTeam?
+
+AI coding agents are powerful, but software development requires more than writing code. MK DevTeam introduces structured engineering workflows into AI-assisted development:
+
+- **Specialized roles:** Each skill focuses on a distinct engineering responsibility.
+- **Clear ownership:** Requirements, designs, test scenarios, tasks, and implementation have defined sources of truth.
+- **Controlled changes:** Important modifications and cross-skill handoffs respect explicit approval boundaries.
+- **Quality checks:** Reviews identify potential defects, while verification detects gaps and inconsistencies across artifacts.
+- **Flexible adoption:** Use a single skill or combine skills into a development workflow.
+
+MK DevTeam is a **skill-based workflow collection**, not a promise of autonomous multi-agent orchestration. You remain in control of decisions and approvals.
 
 ## Quick start
 
-1. Clone this repository: `git clone https://github.com/suna66/s66-mk-skills.git`
-2. Copy a complete skill folder, such as `skills/mk-spec/`, into the appropriate directory in the [setup table](#install-skills).
-3. Open your target project in your agent and try: **"Use `mk-spec` to organize these requirements and tell me what still blocks design."**
+1. Clone this repository:
 
-For an existing project, start with `mk-agents` to document project conventions. For a larger feature, use `mk-spec` → `mk-design` → `mk-qa` → `mk-implement`. If you are unsure what to do next, ask `mk-master` to suggest a priority and the appropriate skill.
+   ```sh
+   git clone https://github.com/suna66/s66-mk-skills.git
+   ```
+
+2. Copy a complete skill folder, such as `skills/mk-spec/`, into the appropriate directory in the [installation table](#install-skills).
+3. Open your target project in your agent and try:
+
+   > Use `mk-spec` to organize these requirements and tell me what still blocks design.
+
+For an existing project, start with `mk-agents` to document project conventions. For a larger feature, a typical workflow is:
+
+`mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify`
+
+Use `mk-review` for focused code and design change reviews. Use `mk-verify` to check consistency across requirements, design, implementation, QA, and tasks. These steps are optional when the change does not warrant them.
+
+If you are unsure what to do next, ask `mk-master` to suggest a priority and the appropriate skill. For existing undocumented code, start with `mk-reverse` to gather evidence before formalizing requirements and designs.
 
 ## Install skills
 
-Copy each selected skill folder directly into a skills directory below. Keep `SKILL.md` together with any bundled `references/`, `assets/`, and `scripts/`; installing only the raw `SKILL.md` omits those files.
+Copy each selected skill folder directly into a skills directory below. Keep `SKILL.md` together with any bundled `references/`, `assets/`, and `scripts/`; installing only `SKILL.md` omits supporting files.
 
 | Agent | Project | Personal |
 | --- | --- | --- |
@@ -24,21 +54,31 @@ Copy each selected skill folder directly into a skills directory below. Keep `SK
 | [Antigravity](https://antigravity.google/docs/customization-discovery/) | `.agents/skills/` (`.agent/skills/` also supported) | `~/.gemini/config/skills/` |
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` |
 
-For example, from the **target project root**, set the source to your clone and choose a destination from the table:
+For example, from the **target project root**, set the source to your clone and choose a destination from the table.
+
+**Bash:**
 
 ```sh
 mkdir -p .github/skills
 cp -R /path/to/s66-mk-skills/skills/mk-spec .github/skills/
 ```
 
+**PowerShell:**
+
 ```powershell
 New-Item -ItemType Directory -Force -Path '.github\skills' | Out-Null
 Copy-Item -Recurse -LiteralPath 'C:\path\to\s66-mk-skills\skills\mk-spec' -Destination '.github\skills'
 ```
 
-After installation, your project should contain `.github/skills/mk-spec/SKILL.md` (or the equivalent path for your agent). In Copilot CLI, `/skills` lists the skills that are available.
+After installation, your project should contain `.github/skills/mk-spec/SKILL.md` (or the equivalent path for your agent). In Copilot CLI, `/skills` lists available skills.
 
-Copilot CLI can also register the full collection without copying it: `copilot skill add /path/to/s66-mk-skills/skills`. This registers the directory in your CLI settings; it does not copy skills into a target project.
+Copilot CLI can also register the full collection without copying it:
+
+```sh
+copilot skill add /path/to/s66-mk-skills/skills
+```
+
+This registers the directory in your CLI settings; it does not copy skills into a target project.
 
 ## Choose a skill
 
@@ -46,49 +86,60 @@ Paths below are relative to the **project where the skill is used**, not this re
 
 | Skill | Use it to… | Main output |
 | --- | --- | --- |
-| [`mk-idea`](skills/mk-idea/SKILL.md) | Explore an idea, compare options, and hand promising ideas to `mk-spec` | `ideas/<slug>/` |
-| [`mk-spec`](skills/mk-spec/SKILL.md) | Define requirements and acceptance criteria and assess design readiness | `docs/spec/<feature-name>.md` |
+| [`mk-idea`](skills/mk-idea/SKILL.md) | Explore ideas, compare options, and hand promising ideas to `mk-spec` | `ideas/<slug>/` |
+| [`mk-spec`](skills/mk-spec/SKILL.md) | Define requirements and acceptance criteria; assess design readiness | `docs/spec/<feature-name>.md` |
 | [`mk-design`](skills/mk-design/SKILL.md) | Create or update designs, diagrams, ADRs, and `CHG-*` history | `docs/design/` |
-| [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression checks without executing tests or writing test code | `docs/qa/` |
+| [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios without executing tests or writing test code | `docs/qa/` |
 | [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
-| [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate a bug and propose a fix plan before requesting explicit approval to execute it | `docs/issues/<id>/` |
+| [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | `docs/review/REV-NNN.md` |
+| [`mk-verify`](skills/mk-verify/SKILL.md) | Verify traceability and consistency across requirements, designs, implementation, QA, and tasks without changing source artifacts | `docs/verify/VER-NNN.md` |
+| [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate bugs and propose fix plans before requesting explicit approval to execute them | `docs/issues/<id>/` |
 | [`mk-master`](skills/mk-master/SKILL.md) | Prioritize tasks, track dependencies, and save session handoffs | `tasks/` by default; `issues/` if selected or already established |
 | [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents | `AGENTS.md` |
+| [`mk-reverse`](skills/mk-reverse/SKILL.md) | Analyze existing code and architecture, record evidence and unknowns, and prepare handoffs for formal documentation | `docs/reverse/` |
 | [`mk-project-audit`](skills/mk-project-audit/SKILL.md) | Review repository structure, Git hygiene, CI, and secrets in current files | `docs/audit/project-audit.md` |
 | [`mk-dependency-audit`](skills/mk-dependency-audit/SKILL.md) | Review dependency vulnerabilities, licenses, and upgrade options | `docs/audit/dependency-audit.md` |
-| [`mk-security-review`](skills/mk-security-review/SKILL.md) | Review IaC, web APIs, and mobile apps locally and model threats | `docs/security/` |
+| [`mk-security-review`](skills/mk-security-review/SKILL.md) | Review IaC, web APIs, and mobile apps locally; model threats | `docs/security/` |
 
-For exact modes and approval requirements, see each `SKILL.md`. For example, `mk-dependency-audit` requires prior approval for all external communication, `mk-security-review` does not access live cloud environments or deploy, and `mk-implement` does not commit or push without explicit authorization.
+### Review vs. verification
+
+- **`mk-review`** examines a bounded code or design change and reports evidence-based findings with severity, location, impact, and suggested remediation. It does not modify implementation; tests are not run by default.
+- **`mk-verify`** checks whether requirements, design decisions, implementation evidence, QA scenarios, and task records agree. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
+- **`mk-qa`** designs test scenarios, while **`mk-implement`** writes and runs tests.
+- Neither `mk-review` nor `mk-verify` automatically applies suggested fixes. Use the appropriate owning skill after approval.
+
+For exact modes and approval requirements, see each `SKILL.md`. For example, `mk-dependency-audit` requires prior approval for external communication, `mk-security-review` does not access live cloud environments or deploy, and `mk-implement` does not commit or push without explicit authorization.
 
 ## Use the coding rules
 
-The files under `rules/` are **source files**, not agent-ready configuration. Select or adapt the rules that match your project:
+The files under `rules/` are **source files**, not agent-ready configuration. Select or adapt rules that match your project:
 
-- [Core rules](rules/core): [architecture](rules/core/architecture.md), [testing](rules/core/testing.md), [security](rules/core/security-general.md), [change management](rules/core/change-management.md), and [AI agent guidance](rules/core/ai-agent-general.md).
-- [Language rules](rules/language): [Bash](rules/language/bash.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
+- [Core rules](rules/core/): [architecture](rules/core/architecture.md), [testing](rules/core/testing.md), [security](rules/core/security-general.md), [change management](rules/core/change-management.md), and [AI agent guidance](rules/core/ai-agent-general.md).
+- [Language rules](rules/language/): [Bash](rules/language/bash.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
 
-[`rule-gen`](tools/rule-gen/README.md) converts the source rules for Copilot and Antigravity. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
+[`rule-gen`](tools/rule-gen/README.md) converts source rules for Copilot and Antigravity. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
 
 ```sh
 uv run --project tools/rule-gen tools/rule-gen/generate-rules.py --output "../my-project" --dry-run
 ```
 
-Replace `../my-project` with the path to your target repository. Review the preview, then remove `--dry-run` to write the files. The generator refuses to overwrite manually maintained files at the same paths.
+Replace `../my-project` with your target repository path. Review the preview, then remove `--dry-run` to write files. The generator refuses to overwrite manually maintained files at the same paths.
 
 | Target | Generator output |
 | --- | --- |
 | GitHub Copilot | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` |
 | Antigravity | `.agent/rules/*.md` (legacy workspace path) |
-| Claude Code | Not generated. Adapt selected rule bodies to [`CLAUDE.md` or `.claude/rules/`](https://code.claude.com/docs/en/memory) using Claude Code's own format. |
+| Claude Code | Not generated. Adapt selected rule bodies to `CLAUDE.md` or [`.claude/rules/`](https://code.claude.com/docs/en/memory) using Claude Code's format. |
 
-Check that your agent version recognizes the generated files before relying on them. In particular, the generator puts a comment before the YAML frontmatter, while [Antigravity's rule format](https://antigravity.google/docs/rules/) requires frontmatter at the start of each rule. If a generated rule is not loaded, use the documented format for a separate, manually maintained rule. Local files excluded from Git are not available to agents working only from the remote repository.
+Check that your agent version recognizes generated files before relying on them. In particular, the generator puts a comment before YAML frontmatter, while [Antigravity's rule format](https://antigravity.google/docs/rules/) requires frontmatter at the start of each rule. If a generated rule is not loaded, use the documented format for a separate, manually maintained rule. Local files excluded from Git are not available to agents working only from the remote repository.
 
 ## Repository map
 
-- [`skills/`](skills): installable skill bundles.
-- [`rules/`](rules): source Markdown rules.
-- [`tools/rule-gen/`](tools/rule-gen): rule generator and usage notes.
-- [`docs/specs/`](docs/specs): specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
+- [`skills/`](skills/): Installable skill bundles.
+- [`rules/`](rules/): Source Markdown rules.
+- [`tools/rule-gen/`](tools/rule-gen/): Rule generator and usage notes.
+- [`docs/specs/`](docs/specs/): Specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
+- [`docs/howto.md`](docs/howto.md) and [`docs/howto.ja.md`](docs/howto.ja.md): English and Japanese usage guides.
 
 ## License
 

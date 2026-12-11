@@ -1,17 +1,20 @@
-# How-To Guide: Getting the Most Out of `s66-mk-skills`
+# How-To Guide: Getting the Most from `s66-mk-skills`
 
 [日本語版](./howto.ja.md)
 
-This guide covers all **12 skills** in `s66-mk-skills`, how they work together across the development lifecycle, practical recipes, and usage tips. Refer to each skill's `SKILL.md` for authoritative behavior, output paths, and approval requirements.
+This guide explains how the **14 skills** in `s66-mk-skills` fit together, how to apply them throughout the software development lifecycle, practical workflows for common situations, and tips for reliable day-to-day use.
+
+For exact behavior, output paths, modes, and approval requirements, consult each skill's `SKILL.md`.
 
 ---
 
-## 1. Overview: Roles and Relationships of the 12 Skills
+## 1. Overview: Roles and Relationships of the 14 Skills
 
-Each skill has a distinct responsibility and source of truth. Requirements, design, QA, tasks, and implementation history are maintained separately to avoid duplication and inconsistencies.
+Each skill has a distinct responsibility and respects the **source of truth** for requirements, designs, QA, tasks, and implementation history. Keeping those artifacts separate helps prevent documentation drift and contradictory changes.
 
-- **References from design to specifications** use requirement IDs or identifiable requirement names/headings. Generated design documents must not include specification file paths, URLs, or links. Links between design documents are allowed.
-- **References from QA artifacts and bug records to specifications/designs** also use stable IDs or identifiable headings/descriptions rather than file-path links.
+- **References from designs to specifications** use requirement IDs or identifiable requirement names/headings, **not** specification file paths, URLs, or links. Links between design documents are allowed.
+- **QA artifacts and bug records** also refer to requirements and designs by stable IDs or identifiable descriptions rather than direct file-path links.
+- **Verification reports** may cite repository-relative evidence locations. They do not insert cross-links into authoritative specification or design documents.
 
 ```mermaid
 flowchart LR
@@ -20,55 +23,68 @@ flowchart LR
     Spec --> QA["mk-qa<br/>(docs/qa/)"]
     Design --> QA
     Design --> Impl["mk-implement<br/>(code, tests, Git)"]
-    QA -. "Use TC cases in test implementation" .-> Impl
+    QA -. "Test cases inform test implementation" .-> Impl
+    Impl --> Review["mk-review<br/>(docs/review/)"]
+    Review --> Verify["mk-verify<br/>(docs/verify/)"]
+    Spec -. "Requirement evidence" .-> Verify
+    Design -. "Design evidence" .-> Verify
+    QA -. "QA evidence" .-> Verify
     Fix["mk-fix<br/>(docs/issues/)"] -. "Route by root cause" .-> Spec
     Fix -.-> Design
     Fix -.-> Impl
     Fix -. "Regression test design" .-> QA
-    Reverse["mk-reverse<br/>(docs/reverse/)"] -. "Evidence-backed handoff" .-> Spec
+    Reverse["mk-reverse<br/>(docs/reverse/)"] -. "Evidence-based handoff" .-> Spec
     Reverse -.-> Design
     Reverse -.-> QA
-    Reverse -. "Task candidates; register after approval" .-> Master
-    Master["mk-master<br/>(tasks/)"] -. "Suggest next work and skills" .-> Spec
+    Reverse -. "Task candidates" .-> Master
+    Master["mk-master<br/>(tasks/)"] -. "Suggest next steps" .-> Spec
     Master -.-> Design
     Master -.-> QA
     Master -.-> Impl
     Master -.-> Fix
-    Agents["mk-agents<br/>(AGENTS.md)"] -. "Development conventions" .-> Impl
-    Audit["mk-project-audit<br/>mk-dependency-audit<br/>mk-security-review"] -. "Findings (PAUD / DAUD / SEC)" .-> Master
+    Review -. "Remediation candidates" .-> Master
+    Verify -. "Gap remediation candidates" .-> Master
+    Agents["mk-agents<br/>(AGENTS.md)"] -. "Project conventions" .-> Impl
+    Audit["mk-project-audit<br/>mk-dependency-audit<br/>mk-security-review"] -. "PAUD / DAUD / SEC findings" .-> Master
 ```
 
-### Deliverables and ID Cheat Sheet
+### Artifact and ID Cheat Sheet
 
-| Skill | Responsibility / source of truth | Default output | IDs | Code changes |
-|---|---|---|---|---|
-| **mk-reverse** | Evidence-backed analysis of existing code, recovered current architecture, handoffs | `docs/reverse/` | `REV-FR-0001`, `REV-DES-0001`, `REV-Q-0001`, `REV-CON-0001` | No; analysis artifacts only |
-| **mk-idea** | Brainstorming, exploration, and idea journals | `ideas/<slug>/` | `IDEA-001`, `DEC-001` | No |
-| **mk-spec** | Requirements, acceptance criteria, design readiness | `docs/spec/*.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | No |
-| **mk-design** | Design documents, Mermaid/SVG, ADRs, change history | `docs/design/` | `DES-AREA-001`, `CHG-0001`, `ADR-0001` | No |
-| **mk-implement** | Implementation, automated tests, verification | Repository code and tests | References `CHG-NNNN`, `DES-*`, `TC-*` | **Yes** |
-| **mk-qa** | Test strategy, scenarios, cases, requirements coverage | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-Q001` | No; does not run tests or write test code |
-| **mk-fix** | Bug investigation, root cause, approval-gated fix planning | `docs/issues/<id>/` | `BUG-001` or existing ID | No; delegates implementation |
-| **mk-master** | Epics, tasks, dependencies, session handoff | Root `tasks/` by default | `EPIC-0001`, `TASK-0001`, `DEC-0001` | No |
-| **mk-agents** | Project conventions for AI coding agents | `AGENTS.md` | — | No application code changes |
-| **mk-project-audit** | Structure, conventions, `.gitignore`, current-file secret hygiene | `docs/audit/project-audit.md` | `PAUD-001` | Approved `fix` only; secrets-related changes are proposals only |
-| **mk-dependency-audit** | Vulnerabilities (OSV/NVD), licenses, dependency updates | `docs/audit/dependency-audit.md` | `DAUD-001` | Approved `fix` only |
-| **mk-security-review** | Local IaC, Web API, and mobile security review | `docs/security/`: `security-review.md`, `threat-model.md`, `security-test-plan.md` | `SEC-001`, `ST-001` | Individually approved local `fix` only |
+| Skill | Responsibility / source of truth | Default output | IDs | Changes code? |
+| :--- | :--- | :--- | :--- | :--- |
+| **mk-reverse** | Incremental evidence-based analysis of existing code and handoffs | `docs/reverse/` | `REV-FR-0001`, `REV-DES-0001`, `REV-Q-0001`, `REV-CON-0001` | No |
+| **mk-idea** | Idea exploration and decision journal | `ideas/<slug>/` | `IDEA-001`, `DEC-001` | No |
+| **mk-spec** | Requirements, acceptance criteria, design-readiness assessment | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | No |
+| **mk-design** | Designs, Mermaid/SVG diagrams, ADRs, change history | `docs/design/` | `DES-AREA-001`, `CHG-0001`, `ADR-0001` | No |
+| **mk-implement** | Feature implementation, automated tests, validation | Project code and tests | References `CHG-NNNN`, `DES-*`, `TC-*` | **Yes** |
+| **mk-qa** | Test strategy, scenarios, cases, requirement coverage | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-Q001` | No; no test execution or test code |
+| **mk-review** | Evidence-based review of Git diffs, code, and designs | `docs/review/REV-NNN.md` | `REV-F001` (finding within a report) | No; report only |
+| **mk-verify** | Static consistency and traceability across requirements, design, implementation, QA, and tasks | `docs/verify/VER-NNN.md` | `V-R001` (trace row), `VER-F001` (finding) | No; report only |
+| **mk-fix** | Bug investigation, root cause, approval-gated fix plan | `docs/issues/<id>/` | `BUG-001` or existing ID | No; delegates changes |
+| **mk-master** | Epics, tasks, dependencies, session handoffs | Root `tasks/` by default | `EPIC-0001`, `TASK-0001`, `DEC-0001` | No |
+| **mk-agents** | Project-specific agent conventions | `AGENTS.md` | N/A | No |
+| **mk-project-audit** | Structure, conventions, Git hygiene, current-file secrets | `docs/audit/project-audit.md` | `PAUD-001` | Approved `fix` only; secret fixes proposed only |
+| **mk-dependency-audit** | Vulnerabilities, licenses, dependency upgrades | `docs/audit/dependency-audit.md` | `DAUD-001` | Approved `fix` only |
+| **mk-security-review** | Local IaC, web API, mobile security review | `docs/security/` | `SEC-001`, `ST-001` | Individually approved local `fix` only |
 
-`mk-master` uses root `issues/` when explicitly specified or when it is the existing source of truth. If both `tasks/` and `issues/` exist, or legacy `doc/master/` exists, establish the authoritative location before writing.
+`mk-review` finding IDs such as `REV-F001` are distinct from `mk-reverse` IDs such as `REV-FR-0001`. An `Aligned (static)` result from `mk-verify` means that available static evidence is consistent; it does **not** prove runtime correctness or successful tests.
+
+`mk-master` uses root `issues/` when explicitly selected or already established as the source of truth. If both `tasks/` and `issues/` exist, or legacy `doc/master/` is present, confirm the authoritative location before writing.
 
 ---
 
-## 2. Gradual Adoption: You Do Not Need Every Skill Immediately
+## 2. Recommended Incremental Adoption
 
-- **Step 1: Minimal starter set (3 skills)**: `mk-agents` + `mk-spec` + `mk-implement`.
-  - Establish repository conventions, clarify requirements, then implement and verify. Add `mk-design` before major new features or structural changes.
-- **Step 2: Team / medium-size development (7 skills)**: Above + `mk-design`, `mk-qa`, `mk-fix`, `mk-master`.
-  - Track design changes (`CHG-NNNN`), design tests, investigate bugs, and manage the backlog.
-- **Step 3: Full adoption (all 12 skills)**: Above + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`.
-  - Cover ideation, inherited-codebase onboarding, and periodic quality, dependency, and security reviews.
+Start with the smallest useful set; there is no need to install every skill immediately.
 
-If unsure which skill to use, consult `mk-master`; if the goal is clear, invoke the specialist directly. `mk-master` suggests the next work and skills, but automatic execution of other skills must not be assumed.
+- **Step 1: Minimal set (3 skills):** `mk-agents` + `mk-spec` + `mk-implement`.
+  - Establish conventions, settle requirements, then implement and test. Add `mk-design` first for substantial features or architectural changes.
+- **Step 2: Team / medium-sized projects (7 skills):** the above + `mk-design`, `mk-qa`, `mk-fix`, `mk-master`.
+  - Track design changes (`CHG-NNNN`), plan tests, investigate bugs, and manage the backlog.
+- **Step 3: Full set (14 skills):** the above + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`.
+  - Cover ideation, legacy code onboarding, audits, change reviews, and cross-artifact consistency checks.
+
+When unsure what to use, ask `mk-master` for a recommendation. For a clearly scoped task, invoke the specialist directly. `mk-master` proposes next steps; it does not automatically run other skills.
 
 ---
 
@@ -76,148 +92,189 @@ If unsure which skill to use, consult `mk-master`; if the goal is clear, invoke 
 
 ### Scenario A: Starting a New Project (0 to 1)
 
-1. **Explore an idea (`mk-idea`)**
-   > "Use `mk-idea` to brainstorm a CLI tool for organizing local notes."
-   - Refine the direction interactively, then ask for a handoff to `mk-spec`.
-2. **Make the specification design-ready (`mk-spec`)**
-   > "Use `mk-spec` to develop a specification from `ideas/note-cli/handoff-to-mk-spec.md`."
-   - Resolve important questions such as `Q-001 [High]` and aim for **Level 3 (ready for design)**.
-3. **Establish agent conventions (`mk-agents`)**
-   > "Inspect the repository and use `mk-agents` to create `AGENTS.md`."
-4. **Produce the design (`mk-design`)**
-   > "Use `mk-design` to design the system based on `docs/spec/`."
-   - Review and approve the proposed structure before generating `docs/design/` and initial `CHG-0001` history.
-5. **Plan work (`mk-master`) and tests (`mk-qa`)**
+1. **Explore the idea (`mk-idea`)**
+   > "Use `mk-idea` to explore a CLI tool for organizing local notes."
+   - Narrow down the concept through discussion. When ready, request a handoff to `mk-spec`.
+2. **Define design-ready requirements (`mk-spec`)**
+   > "Use `mk-spec` to turn `ideas/note-cli/handoff-to-mk-spec.md` into a specification."
+   - Resolve high-priority questions such as `Q-001 [High]`; aim for **Level 3 (ready for design)**.
+3. **Document agent conventions (`mk-agents`)**
+   > "Inspect this repository and create `AGENTS.md` with `mk-agents`."
+4. **Create the design (`mk-design`)**
+   > "Use `mk-design` to design the feature based on `docs/spec/`."
+   - Review and approve the proposed structure before creating `docs/design/` and initial `CHG-0001` history.
+5. **Plan work and tests (`mk-master`, `mk-qa`)**
    > "Use `mk-master` to propose initial tasks from the specification and design."
-   > "Use `mk-qa` to write the test strategy and scenarios under `docs/qa/`."
-6. **Implement and verify (`mk-implement`)**
-   > "Use `mk-implement` to implement `CHG-0001` following the design and `docs/qa/`."
-   - Review build/test results. Explicitly request any Git commit or push operations.
+   > "Use `mk-qa` to create a test strategy and scenarios under `docs/qa/`."
+6. **Implement and run tests (`mk-implement`)**
+   > "Use `mk-implement` to implement `CHG-0001` based on the design and `docs/qa/`."
+   - Inspect build and test results. Explicitly authorize commits or pushes when desired.
+7. **Review and verify (`mk-review`, `mk-verify`)**
+   > "Use `mk-review` to review the Git changes without modifying code."
+   > "Use `mk-verify` to check requirements, design, implementation, QA, and task consistency."
+   - Review reports are not substitutes for actual test results.
 
-### Scenario B: Adopting the Skills in an Existing Project
+### Scenario B: Introducing Skills into an Existing Project
 
-1. **Document existing conventions (`mk-agents`)**
-   > "Inspect the repository structure, commands, and conventions, then create `AGENTS.md` with `mk-agents`."
-2. **Run health checks (three audit skills)**
-   - Structure, secrets, Git hygiene: "Run `mk-project-audit`."
-   - Dependencies, CVEs, licenses: "Run `mk-dependency-audit`." External requests, including registry or license lookups and OSV/NVD checks, require prior approval. If not approved, use local information and disclose freshness limits.
-   - Security and IaC: "Run a local security review with `mk-security-review`."
-3. **Convert findings into proposed backlog items (`mk-master`)**
+1. **Capture conventions (`mk-agents`)**
+   > "Inspect the repository's structure, commands, and conventions, and create `AGENTS.md`."
+2. **Perform a baseline health check (three audit skills)**
+   - Structure, secrets, and Git hygiene: "Run `mk-project-audit`."
+   - Dependencies, CVEs, licenses: "Run `mk-dependency-audit`." External communication, including registry and license lookups, requires prior approval. Without approval, use local evidence and report freshness limitations.
+   - Local security and IaC: "Run `mk-security-review`."
+3. **Create backlog candidates (`mk-master`)**
    > "Use `mk-master` to organize task candidates from `PAUD-*`, `DAUD-*`, and `SEC-*` findings in `docs/audit/` and `docs/security/`."
-   - Register only approved candidates in `tasks/backlog.md`.
+   - Approve selected candidates before adding them to `tasks/backlog.md`.
 
-### Scenario B-2: Inheriting a Project with Missing or Unreliable Specs (`mk-reverse`)
+### Scenario B-2: Taking Over a Project with Unknown Specs or Designs (`mk-reverse`)
 
-When only source code is available, or existing documentation may be outdated, **use `mk-reverse` to establish the current state before making changes or running audits**. It may read existing `docs/wiki/` content but does not delete or overwrite it.
+If source code is available but documentation is missing or unreliable, use `mk-reverse` to understand the observed system before treating it as a specification. Existing `docs/wiki/` content is reference-only; do not delete or overwrite it.
 
-1. **Begin with static analysis**
-   > "Run `mk-reverse` in `initial` mode. Analyze this repository incrementally, documenting key features, APIs, database, infrastructure, tests, and integrations with evidence. Explicitly list unexamined areas."
-   - Do not change source code or live environments. Builds, tests, and application startup are not executed by default.
-   - For large repositories, complete analysis in prioritized feature-sized batches.
-2. **Review the evidence**
+1. **Start with static analysis**
+   > "Run `mk-reverse` in `initial` mode. Analyze features, APIs, databases, infrastructure, tests, and integrations incrementally, citing evidence and unexamined areas."
+   - Do not change code or live environments, or automatically build, test, or start the application.
+   - Break large repositories into manageable feature scopes.
+2. **Review the analysis**
    - Read `docs/reverse/README.md` for scope and limitations.
-   - Review `features.md`, `architecture.md`, and `evidence.md` where relevant; irrelevant pages may be omitted.
-   - Review `questions.md` and `conflicts.md` for uncertainties and contradictions.
-   - Distinguish `Observed` (code observations), `Documented` (existing documentation), `Inferred` (hypotheses), `Unknown`, and `Conflict`. **Current behavior is not automatically an approved requirement.**
-3. **Hand off to specialist skills**
-   > "Use `mk-spec` with `docs/reverse/handoff/mk-spec.md` to draft current requirements and questions."
-   > "Use `mk-design` with `docs/reverse/handoff/mk-design.md` to document the current design."
-   > "Use `mk-qa` with `docs/reverse/handoff/mk-qa.md` to identify test scenarios and gaps."
-   > "Review task candidates in `docs/reverse/handoff/mk-master.md`; register only the ones I approve."
-   - Handoff files are **draft inputs**. Each specialist owns its formal deliverables. Do not assume skills can automatically invoke one another.
-4. **Reanalyze changes later**
-   > "Run `mk-reverse` in `update` mode to analyze changes since the last run and record them in `docs/reverse/changes.md`."
-   - Preserve existing `REV-*` IDs and human annotations. If ownership of text is unclear, propose a diff instead of overwriting it.
+   - Examine `features.md`, `architecture.md`, and `evidence.md` where applicable.
+   - Check `questions.md` and `conflicts.md` for unresolved issues.
+   - Distinguish **Observed**, **Documented**, **Inferred**, **Unknown**, and **Conflict**. Observed behavior is not automatically the intended requirement.
+3. **Handoff to specialist skills**
+   > "Use `docs/reverse/handoff/mk-spec.md` with `mk-spec` to draft requirements and open questions."
+   > "Use `docs/reverse/handoff/mk-design.md` with `mk-design` to document the existing architecture."
+   > "Use `docs/reverse/handoff/mk-qa.md` with `mk-qa` to design tests and identify missing scenarios."
+   > "Review task candidates in `docs/reverse/handoff/mk-master.md`; register only approved tasks."
+   - Handoff files are **drafts**, not authoritative specifications, designs, QA plans, or tasks. Run each specialist explicitly if cross-skill invocation is unavailable.
+4. **Update the analysis later**
+   > "Run `mk-reverse` in `update` mode and record changes in `docs/reverse/changes.md`."
+   - Preserve existing `REV-*` IDs and human edits. Propose changes instead of overwriting ambiguous ownership.
    - Use `full` for a comprehensive reanalysis and `handoff` to rebuild handoff drafts.
 
-**Division of responsibility:** `mk-reverse` establishes **what is implemented**; audit skills investigate **risks and problems**; `mk-spec` and `mk-design` establish **what is formally approved**.
+**Distinction:** `mk-reverse` asks "What exists?"; audits ask "What is risky?"; `mk-spec` and `mk-design` decide what becomes authoritative.
 
-### Scenario C: Feature Additions and Specification Changes
+### Scenario C: Feature Additions and Requirement Changes
 
-For substantial changes, first ask `mk-master` to identify affected areas, documents, tests, and tasks.
+Use stable IDs to track changes and reduce rework. For broad changes, first ask `mk-master` to organize affected documents, tests, and tasks.
 
 1. **Update requirements (`mk-spec`)**
-   > "Add passkey login to `docs/spec/auth.md` using `mk-spec` and reassess specification readiness."
-2. **Analyze and update the design (`mk-design`)**
-   > "Use `mk-design` to assess the specification change and propose design updates."
-   - Review impact and approve before recording formal design changes and a new `CHG-NNNN` entry.
-3. **Update test design incrementally (`mk-qa`)**
-   > "Use `mk-qa` to update test cases and regression impact for `CHG-0002`."
-   - Retain existing case IDs where their testing intent is unchanged; record additions, modifications, retirements, and impact.
-4. **Implement the change (`mk-implement`)**
+   > "Add passkey login to `docs/spec/auth.md` with `mk-spec` and reassess readiness."
+2. **Assess and update design (`mk-design`)**
+   > "Use `mk-design` to analyze the specification change and propose design updates."
+   - Review the impact and approve changes before updating authoritative designs and adding a `CHG-NNNN` entry.
+3. **Update test design (`mk-qa`)**
+   > "Use `mk-qa` to update test cases and regression scope for `CHG-0002`."
+   - Retain existing case IDs where test intent is unchanged; record additions, modifications, and retirements.
+4. **Implement (`mk-implement`)**
    > "Use `mk-implement` to implement `CHG-0002`."
-   - When explicitly requesting a commit or push, include the change ID (e.g. `[CHG-0002]`) in the commit message or PR description.
-5. **Update task status (`mk-master`)**
-   > "Check the completion criteria for `TASK-0012`, mark it `done`, and review dependent tasks."
+   - Include `[CHG-0002]` in commit messages or PR descriptions when relevant; commits and pushes still require explicit authorization.
+5. **Review the change (`mk-review`)**
+   > "Review the Git diff for `CHG-0002` with `mk-review`; include severity and evidence, but do not fix code."
+   - Findings go to `docs/review/REV-NNN.md`. Tests are not run by default.
+6. **Verify artifact consistency (`mk-verify`)**
+   > "Use `mk-verify` to check passkey-login requirements, design, implementation, QA, and task records."
+   - Traceability and gaps go to `docs/verify/VER-NNN.md`. Unknowns are not treated as passing.
+7. **Update task status (`mk-master`)**
+   > "Check unresolved review and verification findings before deciding whether `TASK-0012` meets its completion criteria."
 
 ### Scenario D: Bug Investigation and Fixes
 
-Choose `mk-fix` or direct `mk-implement` according to uncertainty and scope.
+Choose based on how well the cause is understood.
 
-**Unknown root cause, possible specification/design impact, or need for an investigation record: `mk-fix`**
-
-1. Investigate: "Use `mk-fix` to investigate token refresh failures during concurrent requests and propose a fix plan."
-2. Review `docs/issues/BUG-001/` and its `investigation.md`, `fix-plan.md`, and `verification.md`. Even if the initial request says "fix it," subsequent changes to specifications, designs, QA, or code must wait for explicit approval of the reviewed plan.
-3. Approve execution: "Execute the reviewed plan for `BUG-001`. Update requirements/design as needed, have `mk-qa` design reproduction and regression tests before the fix when appropriate, then use `mk-implement` to implement the fix and tests."
-4. Record actual verification, unperformed checks, and residual risks in `verification.md` through `mk-fix`. If the environment cannot invoke other skills, pass the handoff information to each skill manually.
-
-**Clear, localized implementation defect with no specification/design change: `mk-implement` directly**
-
-> "Use `mk-implement` to fix this boundary-value bug and add a regression test."
+- **Unknown cause, possible requirement/design impact, or need for an investigation record: use `mk-fix`.**
+  1. > "Use `mk-fix` to investigate token refresh failures under concurrent requests and propose a fix plan."
+  2. Review `docs/issues/BUG-001/investigation.md`, `fix-plan.md`, and `verification.md`. Even if the initial request says "fix it," do not start downstream changes until the plan has been reviewed and execution explicitly approved.
+  3. > "Execute the approved `BUG-001` plan. Update requirements/design as needed, use `mk-qa` for regression scenarios, and `mk-implement` for code and tests."
+  4. Record actual checks, unperformed checks, and residual risks in `verification.md`. If the agent cannot invoke another skill, hand off explicitly.
+  5. Optionally use `mk-review` for the patch and `mk-verify` when multiple artifacts changed.
+- **Clear, localized implementation bug with no specification or design change: use `mk-implement` directly.**
+  > "Use `mk-implement` to fix this boundary-condition bug and add a regression test."
 
 ### Scenario E: Daily Work and Session Handoffs
 
-Use `mk-master` as a lightweight coordinator across sessions.
+Use `mk-master` as a lightweight project coordinator.
 
-- **Start:** "Use `mk-master` to summarize progress and suggest what to do next."
-  - Re-read the authoritative `backlog.md` and propose up to three next tasks based on dependencies and blockers.
-- **Finish:** "That's all for today. Use `mk-master` to save the handoff."
-  - Save confirmed progress, outstanding issues, and next actions in `current.md`; `backlog.md` remains the source of truth for task states.
-- **Pause/resume ideation:** "Save today's brainstorming" → later, "Continue the previous idea using `mk-idea`."
+- **Start of day:**
+  > "Use `mk-master` to summarize progress and recommend what to do next."
+  - Reload `backlog.md`, consider blockers and dependencies, and suggest up to three tasks.
+- **End of day:**
+  > "We're done for today. Save a handoff with `mk-master`."
+  - Store confirmed progress, unresolved issues, and next actions in `current.md`; task status remains authoritative in `backlog.md`.
+- **Pause/resume ideation:**
+  > "Save our progress for today." Then: "Continue the previous idea with `mk-idea`."
 
-### Scenario F: Periodic Audits and Safe Fixes
+### Scenario F: Periodic Audits and Safe Remediation
 
 The three audit skills (`mk-project-audit`, `mk-dependency-audit`, `mk-security-review`) share these modes:
 
-- **`audit` (default):** Inspect without changing audited targets; create or update reports as needed.
-- **`plan`:** Produce prioritized fixes, risks, verification, and rollback plans without applying fixes.
-- **`fix`:** Apply minimal changes within explicitly approved scope.
-- **`verify`:** Recheck `PAUD-*`, `DAUD-*`, or `SEC-*` findings and report resolved, unresolved, new, or unverified items.
+- **`audit` (default):** inspect without changing the audited material; create/update reports as appropriate.
+- **`plan`:** propose prioritized fixes, risks, verification steps, and rollback plans.
+- **`fix`:** apply only explicitly approved, narrowly scoped changes.
+- **`verify`:** recheck existing `PAUD-*`, `DAUD-*`, or `SEC-*` findings and report resolved, unresolved, new, or unverified items.
 
-`mk-security-review` also supports **`design`** for specification and architectural threat review. **`cloud` is not supported**. Work, including `fix`, remains local; do not connect to live cloud environments, deploy, or run dynamic tests.
+`mk-security-review` also offers **`design`** for threat analysis of specifications and architecture. **`cloud` is unsupported**: it does not connect to live cloud resources, deploy, or run dynamic cloud tests. Fixes are local only.
 
 Example:
 1. "Run `mk-dependency-audit` in `audit` mode."
 2. "Prepare a `plan` for `DAUD-001` and `DAUD-002`."
 3. "Apply only the approved patch update for `DAUD-001` in `fix` mode, then `verify`."
 
-### Scenario G: When You Are Not Sure Where to Start
+### Scenario F-2: Pre-Merge Review and Artifact Consistency
 
-> "Use `mk-master` to review the current status and blockers, then propose the highest-priority work, which skills to use, and the recommended order. Show the plan first."
+1. **Review the diff (`mk-review`)**
+   > "Use `mk-review` to review staged, unstaged, and untracked changes, prioritizing newly introduced defects."
+   - State the target and comparison baseline. Classify findings as `Critical`, `High`, `Medium`, `Low`, or `Info` and include location, trigger, impact, suggested fix, and confidence.
+   - Default to read-only inspection. Only the report may be written; tests are not executed by default.
+2. **Decide what to fix**
+   > "Assess the evidence for `REV-F001` and propose a handoff to `mk-implement` if remediation is needed."
+   - Use `mk-fix` for further root-cause investigation and `mk-spec` / `mk-design` for requirement/design corrections. No automatic fixes.
+3. **Trace requirements to artifacts (`mk-verify`)**
+   > "Use `mk-verify` to trace `FR-001` through design, implementation, QA, and tasks, reporting contradictions and missing evidence."
+   - Distinguish `Aligned (static)`, `Mismatch`, `Missing evidence`, `Ambiguous`, `Stale`, and `Not applicable`.
+   - Map by requirement IDs and content, not new file-path links between specs and designs. The report may contain evidence locations.
+4. **Recheck after approved fixes**
+   > "Re-review the changed diff with `mk-review`, then recheck the affected requirements with `mk-verify`."
+   - Neither replaces runtime tests. Refer to test execution evidence from `mk-implement`.
+
+**Distinction:** `mk-review` assesses **change quality and defects**; `mk-verify` assesses **cross-artifact consistency and traceability**; `mk-qa` designs **how to test**; `mk-implement` **changes code and executes tests**.
+
+### Scenario G: When You Do Not Know Where to Start
+
+> "Use `mk-master` to assess current progress and blockers, then propose the next priority, suitable skills, and order of work. Show the plan first."
 
 ---
 
-## 4. Choose a Workflow Based on Change Size
+## 4. Recommended Routes by Change Size
 
-| Situation | Recommended workflow |
-|---|---|
-| Inherit source code with unknown specs/design | `mk-reverse` → review evidence/questions → `mk-spec` / `mk-design` / `mk-qa` → approved tasks in `mk-master` |
-| Reanalyze an existing codebase | `mk-reverse update` → review changes/conflicts → update relevant specialist artifacts |
-| New feature | `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` |
-| Major specification change | `mk-master` impact review → `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` |
-| Minor specification change | `mk-spec` → `mk-design` / `mk-qa` if needed → `mk-implement` |
-| Minor UI fix / local refactor | `mk-implement`; add other skills if requirements, design, or regression risk is affected |
-| Bug with unknown cause | `mk-fix` investigation/plan → approval → relevant spec/design/QA updates → `mk-implement` → `mk-fix` verification record |
-| Dependency update | `mk-dependency-audit` impact review → approved fix and verification |
-| Security improvement | `mk-security-review` local review → handoff to requirements, design, QA, or implementation as needed |
+| Situation | Recommended route |
+| :--- | :--- |
+| Taking over undocumented code | `mk-reverse` → review evidence/questions → `mk-spec` / `mk-design` / `mk-qa` → approved `mk-master` tasks |
+| Reanalyzing existing code | `mk-reverse update` → examine changes/conflicts → update through owning skills |
+| New feature | `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
+| Major requirement change | `mk-master` impact planning → `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
+| Small requirement change | `mk-spec` → `mk-design` / `mk-qa` as needed → `mk-implement` → focused `mk-review` / `mk-verify` |
+| Minor UI fix or local refactor | `mk-implement`; add `mk-review` and other skills if behavior, design, or regression risk warrants it |
+| Bug with unknown cause | `mk-fix` investigation/plan → approval → relevant specs/design/QA → `mk-implement` → `mk-fix` verification record; optionally `mk-review` / `mk-verify` |
+| Git diff or PR review | `mk-review` → inspect findings → approved `mk-implement` / `mk-fix` remediation → re-review |
+| Cross-artifact consistency check | `mk-verify` → inspect traceability and evidence gaps → hand off to authoritative skill owners |
+| Dependency update | `mk-dependency-audit` → impact assessment → approved fix and verification |
+| Security improvement | `mk-security-review` (local) → hand off to specs, design, QA, and implementation as appropriate |
 
 ---
 
-## 5. Six Tips for Effective Use
+## 5. Seven Tips for Effective Use
 
-1. **Use `mk-spec` Level 3 as a design-readiness milestone.** Levels 1–2 can still be useful drafts, but unresolved high-priority `Q-*` items create rework. Aim to resolve them before design.
-2. **Respect approval gates and the boundary of "decide for me."** Delegation covers low-risk, reversible decisions. Major `mk-implement` changes, public API or authentication/authorization changes, and potential data loss require review before implementation. Commits and pushes require explicit instructions. Major dependency upgrades need per-package approval; `mk-project-audit` only proposes secrets-related fixes, and directory moves need separate approval.
-3. **Keep sources of truth separate.** If implementation reveals a requirement conflict, return it to `mk-spec` rather than silently editing specifications. Keep task states in `backlog.md`, implementation history in Git, and design change handoffs in `docs/design/history/`. Do not recreate an implementation-progress ledger such as `implementation/pending.md` under design documents.
-4. **Use stable IDs in prompts, commits, and PRs.** Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, and `REV-FR-0001`. IDs make scope and traceability clearer.
-5. **Use bundled validation scripts.** Pass the project root to `mk-design`'s `scripts/validate_design.py` / `scripts/check_traceability.py`, and the authoritative `backlog.md` to `mk-master`'s `scripts/validate_backlog.py` / `scripts/analyze_dependencies.py`. These are structural checks for duplicate IDs, broken local links, and dependency cycles, not proof that requirements or designs are correct.
-6. **Separate code observations from approved requirements.** `mk-reverse` findings are not proof of intended behavior. Review `REV-*` evidence, resolve hypotheses and conflicts through `mk-spec` / `mk-design`, protect human-confirmed notes on reanalysis, and disclose unexamined areas.
+1. **Use `mk-spec` Level 3 as a design-readiness milestone.**
+   - Level 1–2 drafts can be useful, but unresolved high-priority `Q-xxx [High]` questions increase rework. Aim for Level 3 before committing to a substantial design.
+2. **Respect approval gates and the limits of "decide for me."**
+   - Delegating low-risk, reversible decisions is fine. Large changes, public API or authentication/authorization changes, and potential data loss require confirmation before implementation. Commits and pushes require explicit instructions.
+   - Major dependency upgrades require package-by-package approval. `mk-project-audit` proposes secret-related remediation rather than applying it; directory moves require separate approval.
+3. **Do not mix sources of truth.**
+   - If implementation reveals a requirement conflict, hand it back to `mk-spec` rather than silently rewriting the spec. Task status belongs in `backlog.md`; implementation history belongs in Git. `docs/design/history/` tracks design changes, not implementation progress. Do not create `implementation/pending.md` as a design-side progress ledger.
+4. **Include stable IDs in prompts, commits, and PR descriptions.**
+   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`. IDs help agents find the correct scope and evidence.
+5. **Use bundled structural validation scripts.**
+   - Pass the project root to `mk-design` scripts `scripts/validate_design.py` and `scripts/check_traceability.py`; pass `backlog.md` to `mk-master` scripts `scripts/validate_backlog.py` and `scripts/analyze_dependencies.py`. These catch structural issues such as duplicate IDs, broken local links, and dependency cycles; they do not prove requirements or design correctness.
+6. **Separate reverse engineering from formal requirements.**
+   - What `mk-reverse` observes in code is not proof of intended behavior. Review `REV-*` evidence and resolve inferences or conflicts with `mk-spec` / `mk-design` before making them authoritative. Preserve human-confirmed notes on reanalysis and disclose unexamined areas.
+7. **Do not confuse review and static verification with runtime testing.**
+   - `mk-review` evaluates bounded changes; `mk-verify` checks artifact relationships. Neither automatically edits code or runs tests. After resolving findings, use `mk-implement` for needed test execution and document what was not run.
