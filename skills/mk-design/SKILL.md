@@ -17,7 +17,7 @@ Create and maintain implementation-ready software design documents from specific
 7. Report unresolved decisions and discrepancies among specification, design, and code. Explain evidence and impact, and ask the user which interpretation is authoritative.
 
 ## Create a new design
-1. Read specifications, existing assets, constraints, and open questions.
+1. Read specifications, existing assets, constraints, and open questions (if `docs/reverse/handoff/mk-design.md` exists, treat it as observed-code draft input, not authoritative design).
 2. Select a right-sized `docs/design/` layout. Consult `references/design-principles.md`, `references/document-structure.md`, and `references/detailed-design.md`.
 3. Propose architecture, component responsibilities, interfaces, data structures, flows, failure behavior, diagrams, and significant ADRs. Consult `references/diagram-guidelines.md`.
 4. Review coverage and consistency, including checking that no generated design document contains a specification path or link; ask about consequential unresolved choices. Write the approved design as the authoritative design documentation.
@@ -41,6 +41,7 @@ Do not create or maintain `docs/design/implementation/pending.md` (or legacy `do
 - `references/change-management.md`: approvals, history, and handoff.
 - `references/traceability.md`: requirements-to-design mapping.
 - `references/review-checklist.md`: acceptance criteria.
+- `references/artifact-dictionary.md`: default output paths, IDs, and cross-skill read rules for other `mk-*` skills (project `AGENTS.md` overrides defaults).
 
 ## Final response
 Summarize created or updated design files, specification references, change IDs, affected design IDs and change-history pointers, validation results, and outstanding decisions. If approval is pending, present proposals only.

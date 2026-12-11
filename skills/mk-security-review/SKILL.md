@@ -15,14 +15,14 @@ Review application and cloud IaC security together, focusing on trust boundaries
 - Use [references/aws-cdk-security.md](references/aws-cdk-security.md) for AWS CDK/CloudFormation, [references/terraform-security.md](references/terraform-security.md) for Terraform/OpenTofu, [references/azure-iac-security.md](references/azure-iac-security.md) for Azure Bicep/ARM, and [references/gcp-iac-security.md](references/gcp-iac-security.md) for Google Cloud IaC. Multiple technologies may coexist.
 - Use [references/web-api-security.md](references/web-api-security.md), [references/mobile-security.md](references/mobile-security.md), and [references/threat-modeling.md](references/threat-modeling.md) when applicable.
 - Follow project-provided company security policies when available. Otherwise label assessments as general best-practice reviews, not company compliance certifications.
-- Refer to mk-dependency-audit for dependency CVEs/licenses and mk-project-audit for Git secret/.gitignore hygiene. Do not silently repeat or claim completion of those scans.
+- Refer to mk-dependency-audit for dependency CVEs/licenses and mk-project-audit for Git secret/.gitignore hygiene. Do not silently repeat or claim completion of those scans. When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Non-negotiable safety boundaries
 1. **Local only:** never call AWS, Azure, Google Cloud or any other live cloud API. `cloud` mode is not implemented. This also excludes apparently read-only `terraform plan`, Azure `what-if`, `gcloud terraform vet`, remote data sources, backend refreshes and similar cloud-dependent commands.
 2. **No deployments:** never run `terraform apply`, `terraform destroy`, `tofu apply`, `cdk deploy`, `az deployment ... create`, `gcloud infra-manager ...` deployment operations, or any cloud-changing command.
 3. **Safe static checks:** review source, existing synthesized templates, and offline local scanners. Inspect effects before `cdk synth`, `terraform init/validate`, `bicep build`, or any command that may execute code, download providers/modules, write artifacts or contact services. Ask for authorization before external network access, installation or potentially consequential side effects. If not authorized, perform manual/static review and mark checks not run.
 4. **Sensitive artifacts:** Terraform state/plan files and parameter files can contain secrets. Never print, copy into reports, upload or persist them without a specific safe handling plan. Do not include secret values, internal URLs, tokens or credentials in outputs.
-5. **Source fixes:** only modify local code on explicit `fix` request. For IAM/RBAC/network/firewall/public exposure/security settings require separate approval for each change scope. Approval to edit does not authorize deployment or account access.
+5. **Source fixes:** only modify local code on explicit `fix` request. For IAM/RBAC/network/firewall/public exposure/security settings require separate approval for each change scope. Approval to edit does not authorize deployment, account access, or Git commit/push/destructive operations.
 6. **No dynamic testing:** produce security test plans, but do not send active probes or perform penetration tests in this version.
 7. **Delegation:** 'decide for me' permits low-risk reversible design choices, not cloud access, major authorization changes or external data transmission.
 
@@ -31,7 +31,7 @@ Review application and cloud IaC security together, focusing on trust boundaries
 - `design`: review specs and architecture for missing security requirements and threat scenarios.
 - `plan`: prioritize remediation with alternatives, affected paths, regression tests and rollback.
 - `fix`: implement only separately approved local source changes; verify without deploying.
-- `verify`: recheck existing `SEC-xxx` findings with comparable local evidence.
+- `verify`: recheck existing `SEC-NNN` findings with comparable local evidence.
 - `cloud`: unsupported in this version; explain limitation and offer local IaC review.
 
 ## Workflow

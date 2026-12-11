@@ -1,6 +1,7 @@
 ---
 name: mk-integrate
-description: audit project-wide consistency across code, architecture, design documents, terminology, and library choices. use for periodic team-development integration audits, duplicate code and overlapping dependency detection, unused existing utilities, misplaced responsibilities, documentation drift, or requests to run mk-integrate in incremental, full, or scope mode. track recurring findings and propose approved handoffs without fixing source artifacts.
+description: >-
+  Audit project-wide consistency across code, architecture, design documents, terminology, and library choices. Use for periodic team-development integration audits, duplicate code and overlapping dependency detection, unused existing utilities, misplaced responsibilities, documentation drift, requests to run mk-integrate in incremental, full, or scope mode, or Japanese requests such as 統合監査をして, 重複コードや重複ライブラリを確認して, 設計とのズレを横断監査して. Track recurring findings and propose approved handoffs without fixing source artifacts.
 ---
 
 # mk-integrate
@@ -22,7 +23,7 @@ Audit a collaboratively developed repository for **cross-cutting consistency**, 
 3. **First run or missing trustworthy baseline:** ask the user to confirm the baseline audit scope before scanning. Do not silently switch to full-repository mode. If the user has already explicitly selected `full` or a concrete `scope`, that is sufficient confirmation.
 4. For `full`, inspect the entire agreed repository within practical bounds; declare partial coverage. For `scope`, inspect specified paths/features and the relevant cross-cutting dependencies.
 5. Resolve include/exclude precedence: **explicit user instructions > project rules/configuration > default exclusions**. By default exclude `node_modules/`, generated/build outputs, caches, vendored third-party code, and binaries. Inspect generated artifacts only when relevant to hand-written contract mismatches. Record exclusions.
-6. Read [references/audit-rubric.md](references/audit-rubric.md). For dependency/library issues, also read [references/library-audit.md](references/library-audit.md). For persistence, read [references/report-and-ledger.md](references/report-and-ledger.md).
+6. Read [references/audit-rubric.md](references/audit-rubric.md). For dependency/library issues, also read [references/library-audit.md](references/library-audit.md). For persistence, read [references/report-and-ledger.md](references/report-and-ledger.md). When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Audit workflow
 
@@ -41,6 +42,7 @@ Audit a collaboratively developed repository for **cross-cutting consistency**, 
 - Distinguish `approved`, `predominant in use`, `parallel use`, and `unknown rationale`. Do not infer an approval from frequency alone.
 - Identify existing libraries or project utilities bypassed by ad hoc code, but do not assume library use is always superior.
 - Do not perform CVE, license, version currency, or package upgrade audits; route these to `mk-dependency-audit`.
+- Respect skill boundaries: `mk-review` handles localized diff/PR defect reviews; `mk-verify` traces requirements-to-artifact alignment; `mk-project-audit` checks repository hygiene, conventions, CI, and current-file secrets (and supports approved hygiene fixes); `mk-integrate` focuses on read-only, project-wide structural consistency, duplicate logic, and overlapping library/technical choices.
 - Avoid network access and registry queries by default. Clearly disclose missing evidence when library semantics cannot be established locally.
 
 ## Reporting rules

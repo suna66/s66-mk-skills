@@ -1,6 +1,7 @@
 ---
 name: mk-verify
-description: verify traceability, completeness, and consistency across software requirements, designs, implementation, qa scenarios, decisions, and project tasks. use for specification implementation alignment, requirement coverage verification, release readiness evidence checks, change consistency checks, and requests such as "mk-verify" or "整合性を検証して". generate evidence-backed gap reports without modifying source artifacts or running tests.
+description: >-
+  Verify traceability, completeness, and consistency across software requirements, designs, implementation, QA scenarios, decisions, and project tasks. Use for specification-implementation alignment, requirement coverage verification, release readiness evidence checks, change consistency checks, and requests such as "mk-verify", 整合性を検証して, トレーサビリティを確認して. Generate evidence-backed gap reports without modifying source artifacts or running tests.
 ---
 
 # mk-verify
@@ -20,7 +21,7 @@ Verify cross-artifact consistency and traceability using repository evidence. Th
 1. Prefer user-selected feature, requirement IDs, changed files, or artifact set. Otherwise inspect repository conventions (`AGENTS.md`, `docs/spec/`, `docs/design/`, `docs/qa/`, relevant source/tests, `tasks/` or established `issues/`).
 2. If no feature is specified, use a bounded, clearly declared scope: relevant changed artifacts first; otherwise ask which feature or set to verify if a full-project scan is impractical.
 3. Capture a baseline (commit or working tree), applicable requirements, approved design decisions, implementation evidence, QA scenarios, and task state. Include available artifacts only; never assume absent directories are errors without context.
-4. Read [references/verification-rules.md](references/verification-rules.md) and [references/report-template.md](references/report-template.md).
+4. Read [references/verification-rules.md](references/verification-rules.md), [references/report-template.md](references/report-template.md), and [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides default paths).
 
 ## Workflow
 
@@ -29,7 +30,7 @@ Verify cross-artifact consistency and traceability using repository evidence. Th
 3. **Check completeness:** detect requirements with missing design/implementation/QA evidence; identify orphan implementation or test scenarios only when relevant to the chosen scope. A missing artifact is a gap, not automatically a functional failure.
 4. **Check consistency:** identify contradictions in behavior, interfaces, validation rules, data models, acceptance criteria, ADR decisions, and task completion claims. Distinguish confirmed mismatch from ambiguity or insufficient evidence.
 5. **Evaluate change impact:** for changed requirements/design/code, determine whether dependent artifacts need updates. Compare before/after only when reliable baseline evidence exists.
-6. **Classify:** `Mismatch`, `Missing evidence`, `Ambiguous`, `Stale`, `Verified by static evidence`, or `Not applicable`; assign Critical/High/Medium/Low based on impact and confidence, not document count. "Verified" means evidence alignment only, not test-passed.
+6. **Classify:** `Aligned (static)`, `Mismatch`, `Missing evidence`, `Ambiguous`, `Stale`, or `Not applicable`; assign Critical/High/Medium/Low based on impact and confidence, not document count. `Aligned (static)` means static evidence alignment only, not test-passed.
 7. **Report:** include a traceability matrix, prioritized gaps with precise evidence locations, unanswered questions, limitations, and recommended owners. Use [references/report-template.md](references/report-template.md).
 8. **Handoff:** recommend `mk-spec` for requirement corrections, `mk-design` for design/ADR corrections, `mk-qa` for test scenarios, `mk-implement` for code/test changes, `mk-master` for task tracking, `mk-review` for detailed change review, and `mk-fix` for investigated defects. Do not automatically invoke mutations; obtain explicit approval before downstream edits.
 
@@ -42,7 +43,7 @@ Verify cross-artifact consistency and traceability using repository evidence. Th
 
 ## Boundaries
 
-- `mk-review`: localized code/design quality and defects; `mk-verify`: relationships and consistency among project artifacts.
+- `mk-review`: localized code/design quality and defects; `mk-verify`: relationships and consistency among project artifacts; `mk-integrate`: project-wide structural drift, duplicate logic, and overlapping library audits.
 - `mk-qa`: designs scenarios; `mk-verify`: checks their mapping to requirements.
 - `mk-implement`: changes and tests code; `mk-verify`: observes static evidence only.
 - `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`: specialized audits, not substituted by verification.

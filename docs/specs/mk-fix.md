@@ -120,9 +120,9 @@
 docs/
   issues/
     BUG-001/
-    investigation.md
-    fix-plan.md
-    verification.md
+      investigation.md
+      fix-plan.md
+      verification.md
 ```
 
 | ファイル | 内容 |
@@ -159,6 +159,9 @@ Investigating
 ## 再現条件・環境
 ...
 
+## 証拠
+- 観測されたログ・スタックトレース・コード位置・関連差分（機密値は除外）
+
 ## 原因仮説
 | 仮説 | 支持証拠 | 反証・確認方法 | 状態 |
 |---|---|---|---|
@@ -192,15 +195,23 @@ Investigating
 - 直接: ...
 - 間接: ...
 - 回帰: ...
+- 互換性・データ・セキュリティ: ...
 - 未確定: ...
 
 ## 後続スキル
+- mk-spec: 必要/不要と理由
 - mk-design: 必要/不要と理由
 - mk-implement: 必要/不要と理由
 - mk-qa: 回帰テスト設計の引き継ぎ
+- mk-master: 候補タスクの引き継ぎ（直接編集しない）
 
 ## 受け入れ条件
 ...
+
+## 実行承認
+- 状態: Pending review / Approved for listed scope / Superseded
+- ユーザー承認根拠: ...
+- 承認範囲: ...
 
 ## 引き継ぎ状態
 Not started
@@ -221,8 +232,11 @@ Not started
 ## mk-qaへの引き継ぎ
 - 対象機能、テスト観点、期待結果、未確定事項
 
-## 未実施・残存リスク
-...
+## 未実施の確認
+- ...
+
+## 残存リスク
+- ...
 ```
 
 ## 10. 状態管理

@@ -2,18 +2,19 @@
 
 [English Version](./howto.md)
 
-このガイドでは、`s66-mk-skills` に含まれる全14スキルの全体像、開発ライフサイクルに沿った連携方法、シーン別の実践レシピ、使い込むためのコツをまとめています。
+このガイドでは、`s66-mk-skills` に含まれる全15スキルの全体像、開発ライフサイクルに沿った連携方法、シーン別の実践レシピ、使い込むためのコツをまとめています。
 
 詳しい動作、出力先、承認条件は、各スキルの `SKILL.md` を参照してください。
 
 ---
 
-## 1. 全体像：14スキルの役割とつながり
+## 1. 全体像：15スキルの役割とつながり
 
 各スキルは「情報の正本（Source of Truth）」が重複しないよう責務が分離されています。仕様・設計・QA・タスク・実装履歴をそれぞれの定位置で管理することで、ドキュメントの陳腐化や矛盾を防ぎます。
 
 - **設計書から仕様書への参照**には、要求IDまたは識別できる要件名・見出しを使います。生成する設計書には仕様書のパス・URL・リンクを書きません。設計書同士のリンクは可能です。
 - **QA成果物・不具合記録から仕様書や設計書を参照**するときも、ファイルパスリンクではなく、該当するIDや識別できる見出し・説明を使います。
+- **検証レポート・統合監査レポート**にはリポジトリ内の証拠位置を記載できますが、仕様書や設計書の正本側に相互パスリンクを挿入しません。
 
 ```mermaid
 flowchart LR
@@ -44,6 +45,7 @@ flowchart LR
     Master -.-> Impl
     Master -.-> Fix
     Agents["mk-agents<br/>(AGENTS.md)"] -. "開発規約" .-> Impl
+    Integrate["mk-integrate<br/>(docs/integration/)"] -. "横断整合性の指摘 (INT-F*)" .-> Master
     Audit["mk-project-audit<br/>mk-dependency-audit<br/>mk-security-review"] -. "指摘事項 (PAUD / DAUD / SEC)" .-> Master
 ```
 
@@ -65,6 +67,7 @@ flowchart LR
 | **mk-project-audit** | 構成・規約・`.gitignore`・現行ファイル機密監査 | `docs/audit/project-audit.md` | `PAUD-001` | 承認済みの `fix` のみ（機密は提案のみ） |
 | **mk-dependency-audit** | 脆弱性（OSV/NVD）・ライセンス・依存更新監査 | `docs/audit/dependency-audit.md` | `DAUD-001` | 承認済みの `fix` のみ |
 | **mk-security-review** | ローカルIaC・Web API・モバイルのセキュリティ監査 | `docs/security/` の `security-review.md`、`threat-model.md`、`security-test-plan.md` | `SEC-001`, `ST-001` | 個別承認済みのローカル `fix` のみ |
+| **mk-integrate** | チーム開発におけるコード・設計・用語・ライブラリ選定の横断整合性監査 | `docs/integration/reports/INT-NNN.md`、`docs/integration/findings.md` | `INT-01`〜`INT-07`（分類）, `INT-F001`（指摘ID） | しない（報告書・台帳のみ） |
 
 `mk-review` の `REV-F*` は `mk-reverse` の `REV-FR-*` 等とは別の名前空間です。`mk-verify` の「Aligned (static)」は静的証拠の整合を意味し、テスト成功や実行時の正しさを保証しません。
 
@@ -80,8 +83,8 @@ flowchart LR
   - リポジトリ規約を整え、仕様を固めてから実装・検証します。大きな新機能や構造変更では、先に `mk-design` を使います。
 - **ステップ2：チーム・中規模開発セット（7スキル）** — 上記 + `mk-design`, `mk-qa`, `mk-fix`, `mk-master`
   - 設計変更履歴（`CHG-NNNN`）の追跡、テスト設計、根拠あるバグ調査、バックログ運用までを一貫管理。
-- **ステップ3：フル活用セット（全14スキル）** — 上記 + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`
-  - 0→1の企画検討、既存コードの引き継ぎ、定期的な品質・依存関係・セキュリティ監査に加え、コード・設計レビューと成果物間の整合性確認まで網羅。
+- **ステップ3：フル活用セット（全15スキル）** — 上記 + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`, `mk-integrate`
+  - 0→1の企画検討、既存コードの引き継ぎ、定期的な品質・依存関係・セキュリティ監査に加え、コード・設計レビュー、成果物間の整合性確認、横断的な統合監査まで網羅。
 
 何を使うか迷ったら `mk-master` に相談し、目的が明確なら専門スキルを直接呼びます。`mk-master` は次の作業やスキルを提案しますが、他スキルの自動実行は前提にしません。
 
@@ -108,6 +111,10 @@ flowchart LR
 6. **実装と検証（`mk-implement`）**
    > 「`mk-implement` で `CHG-0001` を設計書と `docs/qa/` に沿って実装して」
    - ビルド・テスト結果を確認します。コミットやプッシュを行う場合は、必要な Git 操作を明示的に指示します。
+7. **レビューと整合性確認（`mk-review`、`mk-verify`）**
+   > 「`mk-review` でGit差分をレビューして（コードは変更しないで）」
+   > 「`mk-verify` で要件・設計・実装・QA・タスクの整合性を確認して」
+   - レビュー・検証レポートは実際のテスト実行結果の代替にはなりません。
 
 ---
 
@@ -190,6 +197,7 @@ flowchart LR
   2. `docs/issues/BUG-001/` の `investigation.md`、`fix-plan.md`、`verification.md` を確認します。最初に「修正して」と伝えた場合でも、計画の提示後、レビューした範囲の実行を明示的に依頼するまでは、仕様・設計・QA・コードを変更する後続作業には進みません。
   3. 実行を明示指示：「`BUG-001` のレビュー済み修正計画を実行して。計画に沿って必要な仕様・設計の更新を行い、必要なら修正前に `mk-qa` で再現・回帰テストを設計してから、`mk-implement` で修正とテストを実装して」
   4. 修正後は実際に行った検証と未実施の検証を分け、残存リスクとともに `mk-fix` で `verification.md` に記録します。環境が他スキルの呼び出しに対応しない場合は、引き継ぎ情報を受け取って対象スキルを個別に呼びます。
+  5. 必要に応じて、修正パッチに `mk-review` を、複数成果物にまたがる変更に `mk-verify` を実行します。
 - **原因が明確で局所的な実装ミス（仕様・設計の変更なし） → `mk-implement` を直接利用**
   > 「`mk-implement` でこの境界値バグを修正して、回帰テストを追加して」
 
@@ -243,7 +251,18 @@ flowchart LR
    > 「修正後の差分を `mk-review` で再レビューし、`mk-verify` で該当要件の整合性を再確認して」
    - いずれも実際の動作検証の代替ではありません。テスト結果は `mk-implement` の実行記録を参照します。
 
-**使い分け：** `mk-review` は「変更の品質・欠陥」、`mk-verify` は「複数成果物の対応関係・矛盾」、`mk-qa` は「どうテストするか」、`mk-implement` は「修正とテスト実行」を担当します。
+**使い分け：** `mk-review` は「変更の品質・欠陥」、`mk-verify` は「複数成果物の対応関係・矛盾」、`mk-integrate` は「プロジェクト全体の構造的一貫性・重複実装・ライブラリ選定の重複」、`mk-qa` は「どうテストするか」、`mk-implement` は「修正とテスト実行」を担当します。
+
+### シーンF-3：定期的な横断統合監査（`mk-integrate`）
+
+複数機能や複数メンバーで並行開発が進んだ段階で、コードを変更せずに重複ロジック・設計ドリフト・用語ゆれ・重複ライブラリを点検します。
+
+1. **監査を実行する（`incremental` / `full` / `scope`）**
+   > 「`mk-integrate` を `incremental` モードで実行して（初回は `full` または `scope` を確認）、重複ロジック・重複ライブラリ・設計上のズレを監査して」
+   - 不変レポート `docs/integration/reports/INT-NNN.md` を作成し、指摘台帳 `docs/integration/findings.md` を更新します。
+2. **指摘を整理し担当スキルへ引き継ぐ**
+   - `INT-FNNN` の状態（`New`, `Existing`, `Resolved`, `Reopened`, `Accepted`, `Unverified`）を確認します。
+   - 承認した対応のみ担当スキル（アーキテクチャ・ライブラリ方針は `mk-design`、コード整理は `mk-implement`、脆弱性・ライセンス・更新は `mk-dependency-audit`、タスク登録は `mk-master`）へ引き継ぎます。
 
 ---
 
@@ -263,9 +282,10 @@ flowchart LR
 | 大きな仕様変更 | `mk-master` で影響整理 → `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
 | 小規模な仕様変更 | `mk-spec` → 必要に応じて `mk-design` / `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
 | 軽微なUI修正・局所的なリファクタリング | `mk-implement`。仕様・設計・回帰への影響があれば該当スキルを追加 |
-| 原因不明のバグ | `mk-fix` で調査・計画 → 実行指示 → 必要な仕様・設計・QA更新 → `mk-implement` → `mk-fix` で検証記録 |
+| 原因不明のバグ | `mk-fix` で調査・計画 → 実行指示 → 必要な仕様・設計・QA更新 → `mk-implement` → `mk-fix` で検証記録（必要に応じて `mk-review` / `mk-verify`） |
 | Git差分・PRのレビュー | `mk-review` → 指摘を確認 → 承認後に `mk-implement` / `mk-fix` 等で対応 → 再レビュー |
 | 仕様・設計・実装・QAの整合性確認 | `mk-verify` → トレーサビリティと証拠不足を確認 → 各正本の担当スキルへ引き継ぎ |
+| チーム開発の横断整合性・重複ライブラリ監査 | `mk-integrate`（`incremental` / `full` / `scope`）→ `INT-FNNN` を整理 → `mk-design` / `mk-implement` / `mk-dependency-audit` / `mk-master` へ引き継ぎ |
 | 依存関係更新 | `mk-dependency-audit` で影響を確認 → 承認済みの修正・検証 |
 | セキュリティ改善 | `mk-security-review` でローカルレビュー → 必要に応じて仕様・設計・QA・実装へ引き継ぎ |
 
@@ -279,7 +299,7 @@ flowchart LR
 3. **情報の正本を混ぜない**
    - 実装中に仕様の矛盾に気づいたら、`mk-implement` で勝手に仕様書を書き換えず `mk-spec` に差し戻します。タスク状態は台帳の `backlog.md`、実装履歴は Git に記録します。`docs/design/history/` は設計変更の引き継ぎに使い、`implementation/pending.md` のような実装進捗台帳は設計書側に作りません。
 4. **プロンプトやコミットにIDを明記する**
-   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
+   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
 5. **付属の検証スクリプトを活用する**
    - `mk-design` の `scripts/validate_design.py` / `scripts/check_traceability.py` にはプロジェクトルートを、`mk-master` の `scripts/validate_backlog.py` / `scripts/analyze_dependencies.py` には台帳の `backlog.md` を渡します。ID重複、ローカルリンク切れ、依存ループなどを検出する構造チェックであり、仕様や設計の内容が正しいかは別途レビューします。
 

@@ -2,19 +2,19 @@
 
 [日本語版](./howto.ja.md)
 
-This guide explains how the **14 skills** in `s66-mk-skills` fit together, how to apply them throughout the software development lifecycle, practical workflows for common situations, and tips for reliable day-to-day use.
+This guide explains how the **15 skills** in `s66-mk-skills` fit together, how to apply them throughout the software development lifecycle, practical workflows for common situations, and tips for reliable day-to-day use.
 
 For exact behavior, output paths, modes, and approval requirements, consult each skill's `SKILL.md`.
 
 ---
 
-## 1. Overview: Roles and Relationships of the 14 Skills
+## 1. Overview: Roles and Relationships of the 15 Skills
 
 Each skill has a distinct responsibility and respects the **source of truth** for requirements, designs, QA, tasks, and implementation history. Keeping those artifacts separate helps prevent documentation drift and contradictory changes.
 
 - **References from designs to specifications** use requirement IDs or identifiable requirement names/headings, **not** specification file paths, URLs, or links. Links between design documents are allowed.
 - **QA artifacts and bug records** also refer to requirements and designs by stable IDs or identifiable descriptions rather than direct file-path links.
-- **Verification reports** may cite repository-relative evidence locations. They do not insert cross-links into authoritative specification or design documents.
+- **Verification and integration audit reports** may cite repository-relative evidence locations. They do not insert cross-links into authoritative specification or design documents.
 
 ```mermaid
 flowchart LR
@@ -45,6 +45,7 @@ flowchart LR
     Review -. "Remediation candidates" .-> Master
     Verify -. "Gap remediation candidates" .-> Master
     Agents["mk-agents<br/>(AGENTS.md)"] -. "Project conventions" .-> Impl
+    Integrate["mk-integrate<br/>(docs/integration/)"] -. "Cross-cutting consistency findings" .-> Master
     Audit["mk-project-audit<br/>mk-dependency-audit<br/>mk-security-review"] -. "PAUD / DAUD / SEC findings" .-> Master
 ```
 
@@ -64,8 +65,9 @@ flowchart LR
 | **mk-master** | Epics, tasks, dependencies, session handoffs | Root `tasks/` by default | `EPIC-0001`, `TASK-0001`, `DEC-0001` | No |
 | **mk-agents** | Project-specific agent conventions | `AGENTS.md` | N/A | No |
 | **mk-project-audit** | Structure, conventions, Git hygiene, current-file secrets | `docs/audit/project-audit.md` | `PAUD-001` | Approved `fix` only; secret fixes proposed only |
-| **mk-dependency-audit** | Vulnerabilities, licenses, dependency upgrades | `docs/audit/dependency-audit.md` | `DAUD-001` | Approved `fix` only |
-| **mk-security-review** | Local IaC, web API, mobile security review | `docs/security/` | `SEC-001`, `ST-001` | Individually approved local `fix` only |
+| **mk-dependency-audit** | Vulnerabilities (OSV/NVD), licenses, dependency upgrades | `docs/audit/dependency-audit.md` | `DAUD-001` | Approved `fix` only |
+| **mk-security-review** | Local IaC, web API, mobile security review | `docs/security/` (`security-review.md`, `threat-model.md`, `security-test-plan.md`) | `SEC-001`, `ST-001` | Individually approved local `fix` only |
+| **mk-integrate** | Project-wide consistency audit across code, architecture, docs, terminology, and libraries | `docs/integration/reports/INT-NNN.md`, `docs/integration/findings.md` | `INT-01`–`INT-07` (categories), `INT-F001` (findings) | No; report and findings ledger only |
 
 `mk-review` finding IDs such as `REV-F001` are distinct from `mk-reverse` IDs such as `REV-FR-0001`. An `Aligned (static)` result from `mk-verify` means that available static evidence is consistent; it does **not** prove runtime correctness or successful tests.
 
@@ -81,8 +83,8 @@ Start with the smallest useful set; there is no need to install every skill imme
   - Establish conventions, settle requirements, then implement and test. Add `mk-design` first for substantial features or architectural changes.
 - **Step 2: Team / medium-sized projects (7 skills):** the above + `mk-design`, `mk-qa`, `mk-fix`, `mk-master`.
   - Track design changes (`CHG-NNNN`), plan tests, investigate bugs, and manage the backlog.
-- **Step 3: Full set (14 skills):** the above + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`.
-  - Cover ideation, legacy code onboarding, audits, change reviews, and cross-artifact consistency checks.
+- **Step 3: Full set (15 skills):** the above + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`, `mk-integrate`.
+  - Cover ideation, legacy code onboarding, audits, change reviews, cross-artifact consistency checks, and periodic team-wide integration audits.
 
 When unsure what to use, ask `mk-master` for a recommendation. For a clearly scoped task, invoke the specialist directly. `mk-master` proposes next steps; it does not automatically run other skills.
 
@@ -235,7 +237,18 @@ Example:
    > "Re-review the changed diff with `mk-review`, then recheck the affected requirements with `mk-verify`."
    - Neither replaces runtime tests. Refer to test execution evidence from `mk-implement`.
 
-**Distinction:** `mk-review` assesses **change quality and defects**; `mk-verify` assesses **cross-artifact consistency and traceability**; `mk-qa` designs **how to test**; `mk-implement` **changes code and executes tests**.
+**Distinction:** `mk-review` assesses **change quality and defects**; `mk-verify` assesses **cross-artifact consistency and traceability**; `mk-integrate` audits **project-wide structural consistency and library/utility overlap**; `mk-qa` designs **how to test**; `mk-implement` **changes code and executes tests**.
+
+### Scenario F-3: Periodic Team Integration Audit (`mk-integrate`)
+
+When multiple features or contributors evolve in parallel, run `mk-integrate` to catch duplicated logic, architectural drift, naming divergence, and overlapping libraries without modifying code:
+
+1. **Run an audit (`incremental`, `full`, or `scope`)**
+   > "Run `mk-integrate` in `incremental` mode (or confirm `full`/`scope` on the first run) to check for duplicate logic, overlapping libraries, and architectural drift."
+   - Writes an immutable report to `docs/integration/reports/INT-NNN.md` and updates the finding register in `docs/integration/findings.md`.
+2. **Triage and hand off**
+   - Review `INT-FNNN` findings (`New`, `Existing`, `Resolved`, `Reopened`, `Accepted`, `Unverified`).
+   - Route approved actions to owning skills (`mk-design` for architecture/library policy, `mk-implement` for approved refactors, `mk-dependency-audit` for CVE/license/upgrade checks, `mk-master` for approved tasks).
 
 ### Scenario G: When You Do Not Know Where to Start
 
@@ -256,6 +269,7 @@ Example:
 | Bug with unknown cause | `mk-fix` investigation/plan → approval → relevant specs/design/QA → `mk-implement` → `mk-fix` verification record; optionally `mk-review` / `mk-verify` |
 | Git diff or PR review | `mk-review` → inspect findings → approved `mk-implement` / `mk-fix` remediation → re-review |
 | Cross-artifact consistency check | `mk-verify` → inspect traceability and evidence gaps → hand off to authoritative skill owners |
+| Periodic team integration & library overlap audit | `mk-integrate` (`incremental` / `full` / `scope`) → triage `INT-FNNN` findings → hand off to `mk-design` / `mk-implement` / `mk-dependency-audit` / `mk-master` |
 | Dependency update | `mk-dependency-audit` → impact assessment → approved fix and verification |
 | Security improvement | `mk-security-review` (local) → hand off to specs, design, QA, and implementation as appropriate |
 
@@ -271,7 +285,7 @@ Example:
 3. **Do not mix sources of truth.**
    - If implementation reveals a requirement conflict, hand it back to `mk-spec` rather than silently rewriting the spec. Task status belongs in `backlog.md`; implementation history belongs in Git. `docs/design/history/` tracks design changes, not implementation progress. Do not create `implementation/pending.md` as a design-side progress ledger.
 4. **Include stable IDs in prompts, commits, and PR descriptions.**
-   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`. IDs help agents find the correct scope and evidence.
+   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`, `INT-F001`. IDs help agents find the correct scope and evidence.
 5. **Use bundled structural validation scripts.**
    - Pass the project root to `mk-design` scripts `scripts/validate_design.py` and `scripts/check_traceability.py`; pass `backlog.md` to `mk-master` scripts `scripts/validate_backlog.py` and `scripts/analyze_dependencies.py`. These catch structural issues such as duplicate IDs, broken local links, and dependency cycles; they do not prove requirements or design correctness.
 6. **Separate reverse engineering from formal requirements.**

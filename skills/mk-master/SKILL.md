@@ -24,7 +24,7 @@ Act as a lightweight project manager and Scrum/Kanban facilitator. Manage work i
 - Manage only Epic -> Task hierarchy; use checklists within a Task instead of a third subtask level.
 - Use task statuses `inbox`, `ready`, `in_progress`, `blocked`, `done`, `canceled`; priorities `critical`, `high`, `medium`, `low`; types `feature`, `change`, `bug`, `investigation`, `design`, `verification`, `improvement`, `maintenance`.
 - Check dependency targets, self-references, cycles, and canceled dependencies before confirming changes. Do not automatically unblock a task merely because one prerequisite completed. See `references/dependency-management.md`.
-- Store project-management decisions and references in `decisions.md`. Keep specification decisions in `docs/spec/`, design decisions in `docs/design/`, and implementation history in Git. See `references/decision-management.md` and `references/skill-integration.md`.
+- Store project-management decisions and references in `decisions.md`. Keep specification decisions in `docs/spec/`, design decisions in `docs/design/`, and implementation history in Git. See `references/decision-management.md`, `references/skill-integration.md`, and [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 - Never commit, push, reset, clean, or perform destructive Git operations without explicit user authorization. Do not sync with GitHub Issues or Planner automatically.
 - Run `scripts/validate_backlog.py` and `scripts/analyze_dependencies.py` after modifying the ledger when execution is available. Report failures; scripts are read-only structural checks and cannot establish semantic correctness.
 

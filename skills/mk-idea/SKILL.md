@@ -28,7 +28,7 @@ Help the user think, not merely generate a list. Follow the user's language (nor
 - Do not store passwords, secrets, or unnecessary personal data; abstract sensitive details.
 
 ## Handoff
-Only when the user explicitly requests specification work, create `./ideas/<slug>/handoff-to-mk-spec.md` from [handoff template](assets/templates/handoff-to-mk-spec.md). Include selected ideas, rationale, deferred alternatives, assumptions and open questions. Invoke mk-spec when available and requested; follow its own output conventions. Never imply a handoff equals finalized requirements.
+Only when the user explicitly requests specification work, create `./ideas/<slug>/handoff-to-mk-spec.md` from [handoff template](assets/templates/handoff-to-mk-spec.md). Include selected ideas, rationale, deferred alternatives, assumptions and open questions. Invoke mk-spec when available and requested; follow its own output conventions (see [references/artifact-dictionary.md](references/artifact-dictionary.md); project `AGENTS.md` overrides defaults). Never imply a handoff equals finalized requirements.
 
 ## Boundaries
 Do not auto-implement, force prioritization, fabricate market evidence, or automatically search/synchronize in the background. When file access is unavailable, state the limitation and provide files instead. User's most recent explicit direction overrides older notes; preserve the change history.

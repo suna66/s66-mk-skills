@@ -9,8 +9,8 @@ Implement software using the host coding agent's native editing, command, and te
 
 ## Establish the task
 1. Inspect the working tree (`git status` when available) before edits. Preserve all pre-existing user changes; never discard or overwrite them. Read applicable `AGENTS.md` instructions and project conventions.
-2. Determine the mode: **new implementation**, **CHG-ID design change**, or **bug fix**. Consult `references/design-integration.md` for locating requirements, design, and change history.
-3. Read relevant `docs/spec/`, `docs/design/`, `docs/qa/` (if present, as test design input), existing code, tests, and configuration. For a CHG-ID, resolve `docs/design/history/*.md`, affected DES-IDs, and paths. If a reference is missing, inspect available sources and disclose the gap rather than inventing requirements.
+2. Determine the mode: **new implementation**, **CHG-ID design change**, or **bug fix** (for localized defects with a clear cause and no spec/design change; route unclear root causes, spec/design ambiguity, or formal investigations to `mk-fix`). Consult `references/design-integration.md` for locating requirements, design, and change history.
+3. Read relevant `docs/spec/`, `docs/design/`, `docs/qa/` (if present, as test design input), `docs/issues/<id>/fix-plan.md` (when executing an `mk-fix` handoff), existing code, tests, and configuration. When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults). For a CHG-ID, resolve `docs/design/history/*.md`, affected DES-IDs, and paths. If a reference is missing, inspect available sources and disclose the gap rather than inventing requirements.
 4. Classify prospective changes as required, related, optional, or out-of-scope. Implement required and necessary related changes only. Follow `references/implementation-workflow.md` and `references/implementation-rules.md`.
 
 ## Approval gate
@@ -18,6 +18,7 @@ Implement software using the host coding agent's native editing, command, and te
 - For large changes, present the proposed files, approach, compatibility impact, and risks; obtain user approval **before implementation**.
 - Regardless of size, pause affected work for destructive changes, potential data loss, changes to public API contracts, authentication/authorization models, significant architecture decisions, or material spec/design conflicts. Explain alternatives and ask for a decision.
 - If no design exists, allow small fixes. Recommend `mk-design` before substantial new functionality or structural changes.
+- When executing a bug fix handed off from `mk-fix`, verify explicit `Execution approval` for the listed scope in `docs/issues/<id>/fix-plan.md` before editing code.
 - Make minor internal choices independently; do not silently amend specifications or authoritative design documents. See `references/error-handling.md`.
 
 ## Implement and verify

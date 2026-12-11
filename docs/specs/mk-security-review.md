@@ -7,12 +7,12 @@
 - 成功状態: 重大な脅威、根拠、影響、対策、検証条件、未確認事項を追跡可能にし、設計段階とリリース前の両方で利用できる。
 
 ## スコープ・前提
-- 主対象: AWS CDK/CloudFormationを含むクラウドIaC、Webフロントエンド、Web API/バックエンド、スマートフォンアプリ、認証基盤、データ保存・通信・運用設計。
+- 主対象: クラウドIaC（AWS CDK/CloudFormation、Terraform/OpenTofu、Azure Bicep/ARM、Google Cloud Infrastructure Manager / Deployment Manager）、Webフロントエンド、Web API/バックエンド、スマートフォンアプリ、認証基盤、データ保存・通信・運用設計。
 - 対応技術: TypeScript/JavaScript、Python、Go、Rustを優先。WebはReact等、モバイルはiOS/Android/クロスプラットフォームを実際のプロジェクト構成に応じて扱う。
-- クラウド: AWSを第一優先。Azure/GCP等は検出時に共通観点でレビューし、利用可能な公式ツール・設定情報の範囲を明示する。
-- 入力: カレントフォルダ、対象パス、`docs/spec/*.md`、`AGENTS.md`、アーキテクチャ図、CDK/CloudFormation、API定義、コード、CI、ユーザーからの背景・データ分類・社内ポリシー。
+- クラウド: プロジェクト内で検出された実際のIaCフレームワーク・クラウド（AWS/Azure/GCP等、混在含む）に応じて静的レビューを行う。
+- 入力: カレントフォルダ、対象パス、`docs/spec/*.md`、`AGENTS.md`、アーキテクチャ図、各種IaC定義・合成テンプレート、API定義、コード、CI、ユーザーからの背景・データ分類・社内ポリシー。
 - 対象外: 依存ライブラリの脆弱性・OSSライセンス監査（mk-dependency-audit）、機密情報のGit現行ファイルスキャンと.gitignore監査（mk-project-audit）を原則として重複実施しない。ただし発見した関連リスクは参照・連携する。
-- 既定: ローカルの静的な`audit`。初期版はローカル/CDKのみ。`cloud`モードは将来拡張であり初期版では実行しない。変更・デプロイ・攻撃的テストは既定で行わない。
+- 既定: ローカルの静的な`audit`。`cloud`モードは未対応であり、実クラウドAPI接続・変更・デプロイ・攻撃的テストは行わない。
 
 ## ユースケース・動作フロー
 ### UC-001 仕様・設計レビュー（design）
@@ -50,15 +50,15 @@
 - FR-005 [提案] SQL/コマンド/テンプレート注入、XSS、CSRF、SSRF、パストラバーサル、ファイルアップロード、デシリアライズ、リソース枯渇の該当性を確認する。
 - FR-006 [提案] APIの認証、認可、入力制限、CORS、レート制限、エラー情報、リプレイ、外部連携をレビューする。
 - FR-007 [提案] データ分類、保存/転送時保護、鍵管理、保持・削除、ログへの機微情報出力、バックアップ、ユーザー分離をレビューする。
-- FR-008 [提案] AWS CDKソースと合成CloudFormationからIAM、S3、VPC/SG、EC2、RDS、Lambda、API Gateway、CloudFront、ALB、Cognito、Secrets Manager、ECS/Fargate、WAF、CloudWatch等の設定を評価する。
-- FR-009 [提案] cdk-nag、CloudFormation Guard、Checkov等の利用可能なツールを選び、ルール、バージョン、対象、抑制理由を記録する。未導入ツールを無断でインストールしない。
+- FR-008 [確定] 検出されたIaC（AWS CDK/CloudFormation、Terraform/OpenTofu、Azure Bicep/ARM、Google Cloud IaC）のソースおよび既存合成テンプレートから、IAM/RBAC、信頼関係、公開設定、ネットワーク、暗号化・鍵管理、Secrets/State、監査ログ、バックアップ、ワークロードID等の設定を評価する。
+- FR-009 [提案] cdk-nag、CloudFormation Guard、Checkov、Trivy config、tfsec、Terraform validate、Bicep linter等の利用可能なローカルツールを選び、ルール、バージョン、対象、抑制理由を記録する。未導入ツールを無断でインストールしない。
 - FR-010 [提案] CDK synthの実行前にコード実行・外部通信・副作用の可能性を確認し、必要な承認を得る。`cdk deploy`は監査の一部として実行しない。
 - FR-011 [提案] CDK定義とWeb/API実装を横断し、入口からデータ保存までの認証・認可・ネットワーク・ログの責務を評価する。
 - FR-012 [確定] 初期版ではAWS実環境へ接続しない。将来のcloudモードは対象/権限/外部通信の個別承認を前提とする拡張要件とし、IaCとの差分調査は初期版対象外。
 - FR-013 [確定] iOS/AndroidネイティブおよびReact Native/Flutterをプロジェクトから検出し、スマホアプリの端末内保存、Keychain/Keystore、認証トークン、通信、WebView、Deep Link、権限、ログ、バックアップ、証明書検証、API連携をレビューする。
 - FR-014 [確定] 静的解析や安全なテストケースを利用し、実行した検査・未実行検査・誤検知の可能性を区別する。初期版の動的テストは計画作成のみとし、実行しない。
 - FR-015 [提案] 検出事項に`SEC-001`形式のID、証拠、確度、影響、優先度、対策、検証方法、状態を付ける。
-- FR-016 [提案] `docs/security/security-review.md`、`threat-model.md`、`security-test-plan.md`を必要な内容に応じて作成・更新する。
+- FR-016 [確定] `docs/security/security-review.md`、`threat-model.md`、`security-test-plan.md`（テスト項目IDは `ST-001` 形式）を必要な内容に応じて作成・更新する。
 - FR-017 [提案] 仕様上の不足を`FR/AC`への参照と確認質問として返し、`mk-spec`へ引き継げるようにする。
 - FR-018 [確定] `fix`では承認された変更のみ実施し、変更差分、関連テスト、再レビュー、残存リスク、切り戻し案を提示する。
 - FR-019 [提案] `mk-dependency-audit`と`mk-project-audit`のレポートがあれば関連事項を参照し、重複する検査は省略・明示する。
@@ -107,7 +107,7 @@
 
 ## 仕様完成度・設計着手判定
 - 判定: Level 3（初期版の設計着手可能）
-- 設計着手: 可能（ローカル/CDK・Web/API・モバイルの静的レビューに限定）
+- 設計着手: 可能（ローカルIaC・Web/API・モバイルの静的レビューに限定）
 - 根拠: Q-001〜Q-006への回答で初期版の範囲、承認境界、適用基準、モバイル対象、動的テスト方針が明確になった。
 - 未達条件: 初期版の設計を阻害する重大な未決定事項はなし。将来のcloudモードの詳細は別途設計する。
 - 留意: 実際の社内基準文書が提供された場合は適用内容を再確認する。未提供時は一般的ベストプラクティスとしてのレビューに留め、社内準拠を断定しない。

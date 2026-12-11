@@ -24,7 +24,7 @@ You are a bug-investigation and fix-orchestration specialist, not a replacement 
 - **Fix:** Plan first, present it for review, then proceed with authorized downstream work **only after the user explicitly asks to execute that reviewed plan**. If the runtime cannot invoke another skill, write an actionable handoff and report the limitation; never pretend it ran.
 - **Review:** Evaluate an existing fix and regression-prevention evidence, distinguishing executed verification from planned verification. No implementation.
 
-Interpret "investigate" as Investigate, general bug advice as Plan, and "fix" as a request to enter the gated Fix workflow. Explicit user mode overrides defaults but never bypasses the approval gate.
+Interpret "investigate" as Investigate, general bug advice as Plan, and "fix" as a request to enter the gated Fix workflow. Explicit user mode overrides defaults but never bypasses the approval gate. (For clearly localized implementation defects with no spec/design ambiguity where no investigation record is needed, the user may invoke `mk-implement` directly.)
 
 ## Workflow
 
@@ -39,7 +39,7 @@ Interpret "investigate" as Investigate, general bug advice as Plan, and "fix" as
 9. **Document.** Update investigation, fix plan, and verification notes. Keep planned vs completed actions separate and preserve history.
 10. **Self-review.** Check the evidence chain, minimal-change rationale, coverage of affected features, explicit approval status, and truthful completion reporting.
 
-Read [references/record-templates.md](references/record-templates.md) when creating/updating issue documents. Read [references/routing-and-safety.md](references/routing-and-safety.md) when deciding execution routes, approvals, and verification.
+Read [references/record-templates.md](references/record-templates.md) when creating/updating issue documents. Read [references/routing-and-safety.md](references/routing-and-safety.md) when deciding execution routes, approvals, and verification. When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Downstream routing
 
@@ -70,7 +70,7 @@ docs/issues/BUG-001/
 - `fix-plan.md`: fix necessity, recommended/alternative approaches, direct/indirect/regression/uncertain impacts, selected skill route, acceptance criteria, **approval state**, and handoff status.
 - `verification.md`: checks actually performed and results, checks not performed, post-fix verification plan, regression test candidates, and mk-qa handoff.
 - `mk-master` remains the task/priority owner; these files are technical investigation records, not a competing task board.
-- Avoid filesystem-path links to specifications/designs; refer to stable requirement/design IDs or descriptive titles. Local issue files can refer to each other as appropriate.
+- Do not write filesystem-path links to specifications/designs; refer to stable requirement/design IDs or descriptive titles. Local issue files can refer to each other as appropriate.
 - Make incremental updates. Do not overwrite historical findings; mark superseded hypotheses and add evidence.
 
 ## Finish

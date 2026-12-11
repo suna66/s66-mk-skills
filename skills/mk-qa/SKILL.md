@@ -30,7 +30,8 @@ Honor an explicitly requested mode. Inspect existing artifacts before writing; p
 2. Specifications, then designs; inspect relevant change logs.
 3. Existing `docs/qa/` artifacts for update/review.
 4. Available Git diffs/history to identify changes, without treating code changes as new specifications.
-5. Source code and existing test assets when useful to uncover risks or inconsistencies.
+5. `docs/issues/<id>/verification.md` (`mk-fix` regression handoffs) and `docs/reverse/handoff/mk-qa.md` (observed-code draft input) when present.
+6. Source code and existing test assets when useful to uncover risks or inconsistencies.
 
 If materials are incomplete, proceed with supported cases and record missing decisions. Ask only for blocking decisions; otherwise write explicit open questions in the plan. Do not modify upstream documents.
 
@@ -47,7 +48,7 @@ If materials are incomplete, proceed with supported cases and record missing dec
 9. Self-review for coverage gaps, ambiguous outcomes, missing data, duplicates, inconsistent IDs, and stale mappings. Fix supported defects and document unresolved risks.
 10. Save the Markdown deliverables and summarize added/changed/retired cases, open questions, and files updated.
 
-For detailed document schemas and example case format, read [references/output-format.md](references/output-format.md). For update/impact rules and review checklist, read [references/change-and-review.md](references/change-and-review.md).
+For detailed document schemas and example case format, read [references/output-format.md](references/output-format.md). For update/impact rules and review checklist, read [references/change-and-review.md](references/change-and-review.md). When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Output contract
 

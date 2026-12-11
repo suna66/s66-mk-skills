@@ -1,7 +1,7 @@
 # mk-implement 仕様書 v0.2.0
 
 - 状態: 主要方針確定・Skill実装前
-- 対象: GitHub Copilot / Google Antigravity CLI
+- 対象: GitHub Copilot / Google Antigravity / Claude Code
 - Skill内部の指示言語: 英語
 - 仕様書: 日本語
 
@@ -17,7 +17,7 @@
 - Skillはエージェント固有の `/implement` コマンドの存在を前提としない。
 
 ## 3. 対応環境・配置
-GitHub CopilotとGoogle Antigravity CLIで共通利用できるAgent Skills形式を基本とする。推奨配置は `.agents/skills/mk-implement/SKILL.md`。エージェント別の機能差は利用環境で確認し、固有機能が使えない場合も標準のファイル操作・テスト実行で動作する。
+GitHub Copilot、Google Antigravity、Claude Codeで共通利用できるAgent Skills形式を基本とする。推奨配置は各エージェントのスキルディレクトリ（例: `.github/skills/mk-implement/`、`.agents/skills/mk-implement/`、`.claude/skills/mk-implement/`）。エージェント別の機能差は利用環境で確認し、固有機能が使えない場合も標準のファイル操作・テスト実行で動作する。
 
 ## 4. 他Skillとの責任分担
 | Skill | 担当 |
@@ -25,6 +25,7 @@ GitHub CopilotとGoogle Antigravity CLIで共通利用できるAgent Skills形�
 | mk-spec | 仕様定義、要件と未決定事項の整理 |
 | mk-design | 設計書、設計変更履歴、CHG-ID、実装向け参照情報 |
 | mk-agents | AGENTS.mdと開発規約 |
+| mk-qa | テスト方針・シナリオ・ケース設計（テストコードは生成しない） |
 | mk-implement | 実装、変更範囲管理、テスト、設計整合性確認 |
 | mk-project-audit | プロジェクト構成・機密情報・Git管理監査 |
 | mk-dependency-audit | 依存ライブラリ・ライセンス・脆弱性監査 |
@@ -66,7 +67,7 @@ GitHub CopilotとGoogle Antigravity CLIで共通利用できるAgent Skills形�
 - 仕様・設計・コードの不一致は記録して報告し、設計書を勝手に変更しない。
 
 ## 9. テスト・検証
-必要なテストは自動作成する。既存フレームワークを優先し、`docs/qa/` に設計済みテストケースがある場合はそれを入力として活用しながら、正常系、異常系、境界条件、状態遷移、回帰を対象にする。技術構成に応じてビルド、型チェック、Lint、単体/結合テストを実行する。設計との整合性も確認する。
+必要なテストは自動作成する。既存フレームワークを優先し、`docs/qa/` に設計済みテストケース（`TC-`）がある場合はそれを入力として自動テストへ展開しながら、正常系、異常系、境界条件、状態遷移、回帰を対象にする（`mk-implement` から `docs/qa/` ファイル自体は編集しない）。技術構成に応じてビルド、型チェック、Lint、単体/結合テストを実行する。設計との整合性も確認する。
 
 既存テストが失敗している場合、今回の変更によるものかを調査する。無関係なら報告のみとし、勝手に広範囲を修正しない。実行できない検証は「未実行」と理由を記載し、成功扱いしない。テストを通すために必要な検証を削除しない。
 
@@ -94,6 +95,7 @@ GitHub CopilotとGoogle Antigravity CLIで共通利用できるAgent Skills形�
 ```text
 mk-implement/
   SKILL.md
+  agents/ui_metadata.yaml
   references/
     design-integration.md
     implementation-workflow.md
@@ -107,7 +109,7 @@ mk-implement/
 初期バージョンで専用スクリプトは必須としない。
 
 ## 14. 受け入れ基準
-- [ ] CopilotとAntigravityで共通の実装手順として利用できる。
+- [ ] GitHub Copilot、Antigravity、Claude Codeで共通の実装手順として利用できる。
 - [ ] AGENTS.md、仕様書、設計書を必要に応じ参照する。
 - [ ] CHG-IDから設計IDと関連ファイルを追跡できる。
 - [ ] 小規模変更は自律実装し、大規模・重大変更は承認を得る。

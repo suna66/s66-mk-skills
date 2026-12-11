@@ -1,6 +1,7 @@
 ---
 name: mk-review
-description: review git diffs, pull requests, source code, and technical designs for correctness, maintainability, security, performance, and specification alignment. use for code review, design review, pre-merge checks, review of ai-generated changes, or requests such as "mk-review", "review my changes", and "コードレビュー". produce evidence-based findings and a markdown review report without modifying project code.
+description: >-
+  Review Git diffs, pull requests, source code, and technical designs for correctness, maintainability, security, performance, and specification alignment. Use for code review, design review, pre-merge checks, review of AI-generated changes, or requests such as "mk-review", "review my changes", コードレビュー, 差分レビュー, and 設計レビュー. Produce evidence-based findings and a Markdown review report without modifying project code.
 ---
 
 # mk-review
@@ -21,7 +22,7 @@ Perform an independent, evidence-based review of a bounded change. Report action
 2. For default git review, inspect both staged and unstaged changes (`git diff --cached`, `git diff`) and untracked file names (`git ls-files --others --exclude-standard`). Inspect untracked contents when relevant and safely available. Do not silently ignore untracked files. If the repository is clean, say so and ask for a target rather than manufacturing findings.
 3. For PR/branch review, establish the correct base branch or merge-base before comparing. If unknown, state the assumed base. Avoid conflating unrelated changes.
 4. Bound the review to the requested change and its directly affected call sites, interfaces, tests, and architecture. State any excluded or unavailable areas.
-5. Read [references/review-checklist.md](references/review-checklist.md) for review lenses and [references/report-format.md](references/report-format.md) for reporting requirements.
+5. Read [references/review-checklist.md](references/review-checklist.md) for review lenses and [references/report-format.md](references/report-format.md) for reporting requirements. When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Review workflow
 
@@ -46,6 +47,7 @@ Perform an independent, evidence-based review of a bounded change. Report action
 | --- | --- |
 | `mk-review` | Assess existing code/design changes; findings and recommendations only. |
 | `mk-verify` | Cross-artifact traceability and consistency of specs, design, implementation, QA, and tasks. |
+| `mk-integrate` | Project-wide structural consistency, duplicate logic, and overlapping library audits across team work. |
 | `mk-qa` | Design test cases and regression scenarios; no test execution. |
 | `mk-implement` | Apply approved code/test changes and run tests. |
 | `mk-fix` | Investigate a reported bug and prepare a fix plan with approval gate. |

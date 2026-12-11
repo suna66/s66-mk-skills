@@ -15,6 +15,7 @@ Inspect the current repository's dependency security, currency, compatibility an
 - Report at `docs/audit/dependency-audit.md` (latest report in one file). Save historical snapshots only when needed or requested, and never overwrite existing historical records silently.
 - If filesystem or required tools are unavailable, do not claim to have scanned, fixed or verified anything. Offer evidence-based partial results and label unverified checks.
 - Distinguish confirmed facts from recommendations, uncertainty and information unavailable due to offline conditions.
+- When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Approved decisions (mandatory)
 1. **External network access:** ask the user BEFORE any external communication, including registry, vulnerability DB, package download, remote metadata, license websites or cloud services. Explain destination/purpose and what project information may be transmitted. Approval for one bounded operation does not authorize unrelated transmissions. If declined, work offline and mark freshness limitations.
@@ -52,7 +53,7 @@ Inspect the current repository's dependency security, currency, compatibility an
 - For each change: identify the manifest/lockfile and transitive impacts, affected code and CI, expected API breakage, test strategy and rollback.
 - Confirm major upgrades individually. Confirm any network access before executing commands that may contact registries or fetch metadata. Verify that package scripts or build hooks will not execute unexpectedly; ask if execution is risky.
 - Do not run `npm audit fix`, package install/update, `cargo update`, Docker pulls, or similar modifying commands in audit/plan modes.
-- In fix mode, make minimal approved edits with the project's package manager; do not rewrite unrelated dependencies. Do not change application source, CI or runtime versions beyond authorized scope.
+- In fix mode, make minimal approved edits with the project's package manager; do not rewrite unrelated dependencies. Do not change application source, CI or runtime versions beyond authorized scope. Do not commit, push, or run destructive Git operations without explicit user authorization.
 - Run relevant type checks, builds, tests and follow-up scans when possible and safe; document exact commands, results and skipped checks. Re-audit with comparable conditions and update issue statuses. If a change fails, report the failure and offer rollback; do not silently discard user changes.
 
 ## External vulnerability database cross-check (mandatory when authorized)

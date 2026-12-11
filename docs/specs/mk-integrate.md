@@ -105,8 +105,7 @@ docs/integration/
 - 不具合調査: `mk-fix`
 - タスク管理: `mk-master`
 - 脆弱性・ライセンス・アップグレード: `mk-dependency-audit`
-- 仕様から実装・QAへの網羅的追跡: `mk-verify`
-- 個別の変更品質レビュー: `mk-review`
+- セキュリティ境界・設定上の懸念: `mk-security-review`
 
 ### FR-008 監査範囲と効率
 

@@ -15,6 +15,7 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 - Prioritize explicit user decisions over inferred conventions. Distinguish `verified from repository`, `user-provided`, and `proposed` guidance.
 - Never invent scripts, versions, paths, commands, test coverage, or CI behavior. If uncertain, qualify or ask.
 - Avoid inserting secrets, tokens, private URLs, personal data, or environment values into `AGENTS.md`.
+- When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Workflow
 ### 1. Establish project root and inspect

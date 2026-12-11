@@ -3,7 +3,7 @@
 - Version: 0.2.0
 - Status: Skill実装用設計案（Q1〜Q12の方針反映）
 - Skill instructions: English
-- Project documents and conversation: User's preferred language (Japanese by default)
+- Project documents and conversation: User's preferred language (keep `backlog.md` metadata field keys, enum values, and `### Description` heading in English for validation script compatibility)
 - Intended agents: GitHub Copilot / Google Antigravity
 
 ## 1. 目的と位置付け
@@ -35,8 +35,7 @@ project/
 │   ├── README.md
 │   ├── backlog.md
 │   ├── decisions.md
-│   ├── current.md
-│   └── history/           # only when necessary
+│   └── current.md
 ├── docs/
 │   ├── spec/
 │   └── design/
@@ -46,8 +45,7 @@ project/
 - `README.md`: 保存先、管理ルール、タスク種別・状態・ID規則、主要リンク。
 - `backlog.md`: Epic/Taskの正本。初期版は単一ファイル。
 - `decisions.md`: プロジェクト運営上の判断・判断待ちのインデックス。仕様・設計の決定内容を重複コピーしない。
-- `current.md`: 現在の重点、作業中タスク、ブロッカー、次回への引き継ぎ。状態の正本ではない。
-- `history/`: 特別に重要な管理判断の補足のみ。細かな更新はGit履歴に任せる。
+- `current.md`: 現在の重点、作業中タスク、ブロッカー、次回への引き継ぎ。状態の正本ではない。細かな更新履歴はGitに任せる。
 
 ### 2.2 初期化ルール
 - 初回は既存の管理ファイルとGitの作業ツリーを確認する。
@@ -67,7 +65,7 @@ project/
 - 連番は既存ファイル内の使用済み最大値より大きい番号を採用する。削除済みIDの再利用を防ぐため、Gitで追える記録を維持する。
 
 ### 3.3 Epic項目
-必須: ID、タイトル、目的、状態。任意: 優先度、関連Task、期限、説明。
+必須: ID、タイトル、Status（検証対象）。標準記載: Goal。任意: Priority。
 
 ### 3.4 Task項目
 必須: ID、タイトル、Type、Status、Priority、Description。
@@ -213,14 +211,16 @@ B (proposal, not yet approved)
 ### 終了処理
 1. 作業中のTask、確認済み完了、未解決課題を整理する。
 2. 新たな派生Taskは候補として提示し、承認後にbacklogへ追加する。
-3. `current.md`に重点、作業中Task ID、ブロッカー、次の推奨アクション、参照先を保存する。
+3. `current.md`に現在の重点、作業中Task ID、ブロッカー・未解決質問、次の推奨アクション、最終確認日時を保存する。
 4. Git履歴・仕様・設計の内容を複製しない。次回はbacklogとGitを再確認する。
 
 ## 12. 他Skillとの連携
 - `mk-idea`: アイデアをEpic/Task候補として取り込む。
 - `mk-spec`: 要件、未決定事項を参照する。
-- `mk-design`: DES-ID、CHG-ID、変更影響と実装引き継ぎを参照する。
+- `mk-design`: DES-ID、CHG-ID、設計変更履歴（`docs/design/history/`）を参照する。
 - `mk-implement`: 実装結果、変更ファイル、テスト結果、Git証跡を参照し、Taskを再評価する。
+- `mk-qa`: `docs/qa/test-plan.md` の未カバー要件・未解決質問・回帰テスト設計のフォローアップをTask候補にする（QA成果物は直接編集しない）。
+- `mk-fix`: `docs/issues/<issue-id>/` を参照する調査・修正フォローアップをTask候補にする（技術調査記録を重複管理せず、AI由来タスクは承認後に登録する）。
 - `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`: 指摘事項から修正候補を作る。
 
 他Skillを自動実行することは初期版の必須機能としない。成果物が存在すれば読み、必要に応じて利用を提案する。Skillが使えない場合は存在しない結果を捏造しない。
@@ -234,7 +234,8 @@ B (proposal, not yet approved)
 
 ## 14. 検証スクリプト
 Skillには必要に応じ以下を同梱する。
-- `scripts/validate_backlog.py`: Task/Epic ID重複、必須項目、Type/Status/Priority、参照先の存在、形式不正を検出。
+- `scripts/backlog_lib.py`: `backlog.md` の読み取り専用パーサ（共通ライブラリ）。
+- `scripts/validate_backlog.py`: Task/Epic ID重複、必須項目（Status、およびTaskのType/Priority/`### Description`）、参照先の存在、形式不正を検出。
 - `scripts/analyze_dependencies.py`: 自己依存、存在しない依存先、循環依存を検出し、ブロッカー候補を報告。
 
 スクリプトは読み取り・検証を基本とし、明示指示なくデータを自動修正しない。意味的な正しさはAIレビューで補う。
@@ -260,6 +261,7 @@ mk-master/
 │   ├── current.md
 │   └── decisions.md
 └── scripts/
+    ├── backlog_lib.py
     ├── validate_backlog.py
     └── analyze_dependencies.py
 ```

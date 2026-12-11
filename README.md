@@ -4,7 +4,7 @@
 
 **Not just AI coding. A structured AI software development team.**
 
-MK DevTeam is a collection of **14 specialized Agent Skills and reusable coding rules** that bring the roles and workflows of a software development team into your AI coding agent. From exploring ideas and defining requirements to design, implementation, testing, review, verification, and maintenance, each skill has a focused responsibility.
+MK DevTeam is a collection of **15 specialized Agent Skills and reusable coding rules** that bring the roles and workflows of a software development team into your AI coding agent. From exploring ideas and defining requirements to design, implementation, testing, review, verification, and maintenance, each skill has a focused responsibility.
 
 Built with **MK Skills**, following the [Agent Skills specification](https://agentskills.io/). Designed for **GitHub Copilot**, **Antigravity**, and **Claude Code**. Skills define workflows; rules define coding conventions and constraints. You can adopt either independently.
 
@@ -100,6 +100,7 @@ Paths below are relative to the **project where the skill is used**, not this re
 | [`mk-project-audit`](skills/mk-project-audit/SKILL.md) | Review repository structure, Git hygiene, CI, and secrets in current files | `docs/audit/project-audit.md` |
 | [`mk-dependency-audit`](skills/mk-dependency-audit/SKILL.md) | Review dependency vulnerabilities, licenses, and upgrade options | `docs/audit/dependency-audit.md` |
 | [`mk-security-review`](skills/mk-security-review/SKILL.md) | Review IaC, web APIs, and mobile apps locally; model threats | `docs/security/` |
+| [`mk-integrate`](skills/mk-integrate/SKILL.md) | Audit project-wide consistency across code, architecture, docs, terminology, and overlapping libraries without editing source artifacts | `docs/integration/` |
 
 ### Review vs. verification
 
@@ -138,6 +139,8 @@ Check that your agent version recognizes generated files before relying on them.
 - [`skills/`](skills/): Installable skill bundles.
 - [`rules/`](rules/): Source Markdown rules.
 - [`tools/rule-gen/`](tools/rule-gen/): Rule generator and usage notes.
+- [`tools/sync-artifact-dictionary/`](tools/sync-artifact-dictionary/): Syncs `docs/artifact-dictionary.md` into every skill's `references/artifact-dictionary.md`.
+- [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md): Canonical dictionary of output paths, entrypoints, IDs, statuses, and cross-skill reading rules.
 - [`docs/specs/`](docs/specs/): Specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
 - [`docs/howto.md`](docs/howto.md) and [`docs/howto.ja.md`](docs/howto.ja.md): English and Japanese usage guides.
 

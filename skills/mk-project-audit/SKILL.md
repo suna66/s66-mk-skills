@@ -15,6 +15,7 @@ Audit the current project's structure, conventions, Git hygiene, current-file se
 - Maintain the latest report at `docs/audit/project-audit.md`. Use stable `PAUD-001` IDs for new findings (and preserve any existing `PAUD-` or legacy `AUDIT-` IDs across verification runs). Do not overwrite unrelated existing report content without reconciliation.
 - Distinguish confirmed findings, suspected findings, and unverified conditions. Record checks actually executed and checks skipped or unavailable. Zero detections never proves absence of secrets.
 - Do not claim to have inspected the repository when filesystem access is unavailable; ask for relevant project files or give a clearly limited review.
+- When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Approved policy (mandatory)
 1. **Secrets scope:** scan current working-tree files only, including relevant tracked and untracked files. NEVER scan historical commits, Git object databases, reflogs, stashes or old revisions. Explain that historical secrets may still exist, but do not inspect them.
@@ -49,7 +50,7 @@ Audit the current project's structure, conventions, Git hygiene, current-file se
 - Evaluate folder responsibility, naming consistency, architecture boundaries, circular dependencies, oversized modules, duplication and test layout. Avoid prescribing a universal directory template.
 - Prefer existing ESLint/Prettier, Ruff/mypy/Pyright, gofmt/go vet, rustfmt/Clippy configuration. Run non-modifying checks only when tools are installed and their side effects are understood; do not run formatting fixes in audit mode.
 - Review build/test scripts, runtime and toolchain declarations, CI checks and permissions, configuration consistency, environment variable examples, logging redaction, generated artifacts and documentation accuracy.
-- Do not duplicate dependency CVE/license audits: route these to `mk-dependency-audit` and flag only integration/configuration concerns here.
+- Do not duplicate specialized audits: route dependency CVE/license checks to `mk-dependency-audit`, deep threat modeling/IaC/application security reviews to `mk-security-review`, and periodic team-wide duplicate-logic/overlapping-library integration audits to `mk-integrate`. Flag only repository hygiene or configuration concerns here.
 
 ### 4. Report with evidence
 - Use [references/report-template.md](references/report-template.md). Give each finding a stable ID, P0-P3 remediation priority, category, confidence (confirmed/suspected/unverified), evidence, impact, remediation and status.
@@ -57,7 +58,7 @@ Audit the current project's structure, conventions, Git hygiene, current-file se
 - List exact commands performed and results, and state if scanners, tests or CI checks could not be run. Do not include credentials in the report.
 
 ### 5. Fix and re-verify
-- Before changes, inspect the working tree; do not overwrite existing user modifications. Present change scope, side effects, validation plan and rollback.
+- Before changes, inspect the working tree; do not overwrite existing user modifications. Present change scope, side effects, validation plan and rollback. Do not commit, push, or run destructive Git operations without explicit user authorization.
 - Apply only approved non-secret changes. For secret findings, provide an actionable patch suggestion without applying it. For directory moves, request distinct approval.
 - After authorized edits, run the smallest relevant checks then broader checks when feasible; record commands and results. Re-audit current files, update finding states and document residual risks.
 - If verification fails, report it rather than claiming success; never silently revert user changes.

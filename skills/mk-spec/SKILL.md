@@ -15,12 +15,14 @@ Turn vague ideas into traceable, testable specifications without inventing decis
 - Keep stable identifiers such as FR-001, NFR-001, UC-001, AC-001, Q-001 in ASCII.
 - Preserve the original user's initial request verbatim in the `元要求` section. Do not translate or rewrite it.
 - Distinguish `[確定]` (confirmed), `[提案]` (recommended, not approved), and `[未決定]` (requires decision). Do not turn proposals or assumptions into confirmed requirements.
+- Maintain loose coupling: do not insert filesystem-path links from generated specifications to `docs/design/`, `docs/qa/`, or `docs/issues/`; refer to related concepts by stable IDs or descriptive labels.
 
 ## File handling
 - If the user specifies a Markdown path, update that path. Otherwise use `docs/spec/<feature-name>.md`, with an ASCII kebab-case feature name.
 - Read the existing document before updating. Preserve its original request, decisions, IDs, and unrelated user-authored content. Do not silently overwrite conflicting requirements.
 - If filesystem access is available, save the actual file. If not, provide the full Markdown and intended path without claiming it was saved.
 - When updating, preserve existing IDs and record substantive decisions or changes. Do not invent dates.
+- When referencing outputs from other `mk-*` skills (such as `mk-idea` or `mk-reverse` handoffs), consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Workflow
 1. **Understand the intent.** Identify problem, outcome, actors, triggers, existing behavior, constraints, in-scope/out-of-scope, and dependencies. If evidence is missing, say so.

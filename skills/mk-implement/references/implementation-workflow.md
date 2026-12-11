@@ -13,6 +13,8 @@
 - Never maintain a parallel completion status (nor update any legacy `pending.md`). Git is authoritative for implementation history.
 
 ## Bug fix
+- Use this mode directly only for localized defects with a clear root cause and valid specs/designs; when the cause is unclear, specs/designs may be affected, or a formal investigation record is needed, route to `mk-fix` first.
+- When implementing an `mk-fix` handoff, read `docs/issues/<id>/fix-plan.md` and confirm explicit `Execution approval` for the approved scope before editing code.
 - Reproduce or otherwise establish the reported defect when feasible.
 - Read relevant requirements/design; isolate root cause; make the smallest sufficient change.
 - Add a regression test where feasible; run affected tests and broader checks proportional to risk.
