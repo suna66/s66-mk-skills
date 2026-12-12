@@ -1,6 +1,6 @@
 # rule-gen
 
-`rules/**/*.md` の原本から GitHub Copilot / Antigravity 用のルールを生成します。Python 3.11+、uv、追加依存なし。
+`rules/**/*.md` の原本から GitHub Copilot / Antigravity 用のルールを生成します。`--with-skills` を付けると、ルールと一緒にスキルも配置できます。Python 3.11+、uv、追加依存なし。
 
 ## 配置
 
@@ -8,7 +8,9 @@
 git-root/
 ├── rules/
 │   ├── core/security-general.md
-│   └── languages/typescript.md
+│   └── language/typescript.md
+├── skills/
+│   └── mk-spec/SKILL.md
 └── tools/rule-gen/
     ├── generate-rules.py
     ├── pyproject.toml
@@ -28,9 +30,21 @@ uv run --project tools/rule-gen tools/rule-gen/generate-rules.py --check
 
 `-o` / `--output` の既定値は**コマンド実行時のカレントディレクトリ**。相対パスも同ディレクトリ基準です。入力はスクリプトから2階層上の `rules/` を参照します。`--check` は差分がある場合終了コード1、入力・衝突エラーは2、差分なしは0です。
 
+### スキルもコピーする
+
+```bash
+uv run --project tools/rule-gen tools/rule-gen/generate-rules.py -o ../another-project --with-skills --dry-run
+uv run --project tools/rule-gen tools/rule-gen/generate-rules.py -o ../another-project --with-skills
+uv run --project tools/rule-gen tools/rule-gen/generate-rules.py -o ../another-project --with-skills --check
+```
+
+このリポジトリの `skills/` 直下で `SKILL.md` を持つスキルを、付属ファイルごと `.github/skills/<スキル名>/` と `.agents/skills/<スキル名>/` にコピーします（Pythonのキャッシュは除外）。既存の同一ファイルはそのまま、内容が異なるファイルがあれば書き込み前にエラーで中止します。追加ファイルはコピーしますが、コピー先のファイルは削除しません。更新で衝突した場合は、既存の変更を確認し、必要に応じてバックアップしたうえで衝突を解消してから再実行してください。
+
+`--dry-run` と `--check` は、ルールとスキルの両方が対象です。コピーが必要なファイルがあれば `--check` は1、衝突があれば2を返します。`--with-skills` を指定しなければ、従来どおりルールのみを処理します。Antigravity のルール出力先 `.agent/rules/` は変わりません。
+
 ## 原本の書式
 
-`rules/languages/typescript.md`：
+`rules/language/typescript.md`：
 
 ```markdown
 ---
@@ -65,12 +79,12 @@ activation: always
 
 - `always`: `.github/copilot-instructions.md` に辞書順で統合、`.agent/rules/<名前>.md` に `always_on` で生成。
 - `glob`: `.github/instructions/<名前>.instructions.md` に `applyTo` で生成、`.agent/rules/<名前>.md` に `trigger: glob` で生成。
-- `<名前>` は `rules/` からの相対パスのディレクトリ区切りを `-` に置換したものです。例：`languages/typescript.md` → `languages-typescript`。
+- `<名前>` は `rules/` からの相対パスのディレクトリ区切りを `-` に置換したものです。例：`language/typescript.md` → `language-typescript`。
 - `AGENTS.md` は生成しません。
 
 ## 安全対策
 
-- 自動生成コメントを持つファイルだけ更新・削除します。既存の手動作成ファイルと衝突したら全体を中止します。
+- ルールは自動生成コメントを持つファイルだけ更新・削除します。既存の手動作成ファイルと衝突したら全体を中止します。
 - 原本の削除により不要になった**識別コメント付き**の生成ファイルは削除します。
 - すべての原本を検証し、衝突を確認してから書き込みます。個々のファイルは一時ファイルから置換します。ただし、複数ファイル全体のトランザクションやロールバックは保証しません。
 - `--dry-run` は予定を表示、`--check` はCI等の差分検査に使用します。

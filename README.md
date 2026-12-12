@@ -46,6 +46,8 @@ If you are unsure what to do next, ask `mk-master` to suggest a priority and the
 
 ## Install skills
 
+To install all bundled skills for Copilot and Antigravity in one project, use [`rule-gen --with-skills`](tools/rule-gen/README.md#スキルもコピーする). It copies skills to `.github/skills/` and `.agents/skills/` alongside rule generation. For individual skills or Claude Code, use the manual setup below.
+
 Copy each selected skill folder directly into a skills directory below. Keep `SKILL.md` together with any bundled `references/`, `assets/`, and `scripts/`; installing only `SKILL.md` omits supporting files.
 
 | Agent | Project | Personal |
