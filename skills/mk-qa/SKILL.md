@@ -30,7 +30,7 @@ Honor an explicitly requested mode. Inspect existing artifacts before writing; p
 2. Specifications, then designs; inspect relevant change logs.
 3. Existing `docs/qa/` artifacts for update/review.
 4. Available Git diffs/history to identify changes, without treating code changes as new specifications.
-5. `docs/issues/<id>/verification.md` (`mk-fix` regression handoffs) and `docs/reverse/handoff/mk-qa.md` (observed-code draft input) when present.
+5. `docs/issues/<id>/verification.md` (`mk-fix` regression handoffs), `docs/qa/executions/RUN-NNNN/report.md` (`mk-tester` feedback on ambiguous or defective cases, read-only), and `docs/reverse/handoff/mk-qa.md` (observed-code draft input) when present.
 6. Source code and existing test assets when useful to uncover risks or inconsistencies.
 
 If materials are incomplete, proceed with supported cases and record missing decisions. Ask only for blocking decisions; otherwise write explicit open questions in the plan. Do not modify upstream documents.
@@ -52,7 +52,7 @@ For detailed document schemas and example case format, read [references/output-f
 
 ## Output contract
 
-All artifacts belong under `docs/qa/` (unless the user explicitly requests another root):
+All QA **design** artifacts belong under `docs/qa/` (unless the user explicitly requests another root). `docs/qa/executions/` is owned by `mk-tester` for execution reports and evidence—treat it as read-only and never conflate execution results with QA design states or planned coverage:
 
 ```text
 docs/qa/
@@ -75,7 +75,7 @@ docs/qa/
 ## Handoffs
 
 - Report specification/testability issues for mk-spec, design issues for mk-design, and candidate tasks for mk-master within `docs/qa/test-plan.md`. Never directly edit those other skills' files.
-- Provide QA cases as input for later implementation or test automation, but do not perform that work here.
+- Provide QA cases as input for live Web/API execution by `mk-tester` (`docs/qa/executions/RUN-NNNN/`) or persistent test automation by `mk-implement`, without performing execution or automation here.
 - Consider available security review findings when designing security tests, without replacing a security audit.
 
 ## Completion checks

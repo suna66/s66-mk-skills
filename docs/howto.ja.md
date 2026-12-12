@@ -2,19 +2,20 @@
 
 [English Version](./howto.md)
 
-このガイドでは、`s66-mk-skills` に含まれる全15スキルの全体像、開発ライフサイクルに沿った連携方法、シーン別の実践レシピ、使い込むためのコツをまとめています。
+このガイドでは、`s66-mk-skills` に含まれる全16スキルの全体像、開発ライフサイクルに沿った連携方法、シーン別の実践レシピ、使い込むためのコツをまとめています。
 
 詳しい動作、出力先、承認条件は、各スキルの `SKILL.md` を参照してください。
 
 ---
 
-## 1. 全体像：15スキルの役割とつながり
+## 1. 全体像：16スキルの役割とつながり
 
 各スキルは「情報の正本（Source of Truth）」が重複しないよう責務が分離されています。仕様・設計・QA・タスク・実装履歴をそれぞれの定位置で管理することで、ドキュメントの陳腐化や矛盾を防ぎます。
 
 - **設計書から仕様書への参照**には、要求IDまたは識別できる要件名・見出しを使います。生成する設計書には仕様書のパス・URL・リンクを書きません。設計書同士のリンクは可能です。
 - **QA成果物・不具合記録から仕様書や設計書を参照**するときも、ファイルパスリンクではなく、該当するIDや識別できる見出し・説明を使います。
 - **検証レポート・統合監査レポート**にはリポジトリ内の証拠位置を記載できますが、仕様書や設計書の正本側に相互パスリンクを挿入しません。
+- **テスト設計・実行・恒久自動テストの分離**: `mk-qa` はテスト設計と計画カバレッジ（`docs/qa/`）、`mk-tester` は稼働中のWeb/APIに対する既存ケースの実行結果と証跡（`docs/qa/executions/RUN-NNNN/`）、`mk-implement` は恒久的な自動テストコードを担当します。QAの設計状態（`Confirmed`/`Needs clarification`/`Retired`）と実行判定（`PASS`/`FAIL`/`BLOCKED`/`SKIPPED`/`INCONCLUSIVE`）を混同しません。
 
 ```mermaid
 flowchart LR
@@ -24,6 +25,10 @@ flowchart LR
     Design --> QA
     Design --> Impl["mk-implement<br/>(コード・テスト・Git)"]
     QA -. "TC-ケースをテスト実装へ活用" .-> Impl
+    QA -. "既存のTC-ケース" .-> Tester["mk-tester<br/>(docs/qa/executions/)"]
+    Impl -. "稼働中のWeb/API対象" .-> Tester
+    Tester -. "FAIL時の不具合候補" .-> Fix
+    Tester -. "曖昧・不備ケースの差し戻し" .-> QA
     Impl --> Review["mk-review<br/>(docs/review/)"]
     Review --> Verify["mk-verify<br/>(docs/verify/)"]
     Spec -. "要件の証拠" .-> Verify
@@ -56,9 +61,10 @@ flowchart LR
 | **mk-reverse** | 既存コードの段階的・根拠付き解析、現行構造の復元、各mkスキルへの引き継ぎ | `docs/reverse/` | `REV-FR-0001`, `REV-DES-0001`, `REV-Q-0001`, `REV-CON-0001` | しない（解析成果物のみ） |
 | **mk-idea** | アイディア出し・構想の壁打ち記録 | `ideas/<slug>/` | `IDEA-001`, `DEC-001` | しない |
 | **mk-spec** | 要件定義・受け入れ条件・設計着手判定 | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | しない |
-| **mk-design** | 設計書・図（Mermaid/SVG）・ADR・変更履歴 | `docs/design/` | `DES-AREA-001`, `CHG-0001`, `ADR-0001` | しない |
+| **mk-design** | 設計書・図（Mermaid/SVG）・ADR・変更履歴、単独の技術調査（research） | `docs/design/`（技術調査: `docs/design/research/RES-NNNN.md`） | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | しない（承認時のPoCは `research/RES-NNNN/poc/` に隔離） |
 | **mk-implement** | 機能実装・自動テスト作成・検証 | リポジトリのコード・テスト | `CHG-NNNN`, `DES-*`, `TC-*` を参照 | **する** |
-| **mk-qa** | テスト方針・シナリオ・ケース・要求カバレッジ | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-Q001` | しない（テスト実行・テストコード作成もしない） |
+| **mk-qa** | テスト方針・シナリオ・ケース・要求カバレッジ | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-REF-001`, `QA-Q001` | しない（テスト実行・テストコード作成もしない） |
+| **mk-tester** | 既存 `mk-qa` ケースの稼働中 Web UI / HTTP API に対する実行と証跡記録 | `docs/qa/executions/RUN-NNNN/` | `RUN-0001`（`SC-*`, `TC-*`, `QA-REF-*`, `QA-QNNN` を参照） | しない（テスト設計変更・恒久テストコード作成もしない） |
 | **mk-review** | Git差分・コード・設計の根拠付き品質レビュー、重大度別指摘と修正提案 | `docs/review/REV-NNN.md` | `REV-F001`（報告書内の指摘ID） | しない（報告書のみ） |
 | **mk-verify** | 仕様・設計・実装・QA・タスク間のトレーサビリティと整合性の静的検証 | `docs/verify/VER-NNN.md` | `V-R001`（報告書内の要件行）, `VER-F001`（指摘ID） | しない（報告書のみ） |
 | **mk-fix** | バグ調査・原因特定・承認ゲート付き修正計画 | `docs/issues/<id>/` | `BUG-001`（または既存ID） | しない（委譲する） |
@@ -83,8 +89,8 @@ flowchart LR
   - リポジトリ規約を整え、仕様を固めてから実装・検証します。大きな新機能や構造変更では、先に `mk-design` を使います。
 - **ステップ2：チーム・中規模開発セット（7スキル）** — 上記 + `mk-design`, `mk-qa`, `mk-fix`, `mk-master`
   - 設計変更履歴（`CHG-NNNN`）の追跡、テスト設計、根拠あるバグ調査、バックログ運用までを一貫管理。
-- **ステップ3：フル活用セット（全15スキル）** — 上記 + `mk-idea`, `mk-reverse`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`, `mk-integrate`
-  - 0→1の企画検討、既存コードの引き継ぎ、定期的な品質・依存関係・セキュリティ監査に加え、コード・設計レビュー、成果物間の整合性確認、横断的な統合監査まで網羅。
+- **ステップ3：フル活用セット（全16スキル）** — 上記 + `mk-idea`, `mk-reverse`, `mk-tester`, `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`, `mk-review`, `mk-verify`, `mk-integrate`
+  - 0→1の企画検討、既存コードの引き継ぎ、稼働中Web/APIのQAケース実行、定期的な品質・依存関係・セキュリティ監査に加え、コード・設計レビュー、成果物間の整合性確認、横断的な統合監査まで網羅。
 
 何を使うか迷ったら `mk-master` に相談し、目的が明確なら専門スキルを直接呼びます。`mk-master` は次の作業やスキルを提案しますが、他スキルの自動実行は前提にしません。
 
@@ -108,9 +114,9 @@ flowchart LR
 5. **タスク整理（`mk-master`）とテスト設計（`mk-qa`）**
    > 「`mk-master` で仕様書と設計書から初期タスク案を出して」
    > 「`mk-qa` で `docs/qa/` にテスト方針とテストシナリオを設計して」
-6. **実装と検証（`mk-implement`）**
+6. **実装と検証（`mk-implement`、必要に応じて `mk-tester`）**
    > 「`mk-implement` で `CHG-0001` を設計書と `docs/qa/` に沿って実装して」
-   - ビルド・テスト結果を確認します。コミットやプッシュを行う場合は、必要な Git 操作を明示的に指示します。
+   - ビルド・テスト結果を確認します。稼働中の Web UI / HTTP API に対して `mk-qa` のケースを証跡付きで実行したい場合は、`mk-tester` で `docs/qa/executions/RUN-NNNN/` に結果を残せます。コミットやプッシュを行う場合は、必要な Git 操作を明示的に指示します。
 7. **レビューと整合性確認（`mk-review`、`mk-verify`）**
    > 「`mk-review` でGit差分をレビューして（コードは変更しないで）」
    > 「`mk-verify` で要件・設計・実装・QA・タスクの整合性を確認して」
@@ -251,9 +257,20 @@ flowchart LR
    > 「修正後の差分を `mk-review` で再レビューし、`mk-verify` で該当要件の整合性を再確認して」
    - いずれも実際の動作検証の代替ではありません。テスト結果は `mk-implement` の実行記録を参照します。
 
-**使い分け：** `mk-review` は「変更の品質・欠陥」、`mk-verify` は「複数成果物の対応関係・矛盾」、`mk-integrate` は「プロジェクト全体の構造的一貫性・重複実装・ライブラリ選定の重複」、`mk-qa` は「どうテストするか」、`mk-implement` は「修正とテスト実行」を担当します。
+**使い分け：** `mk-review` は「変更の品質・欠陥」、`mk-verify` は「複数成果物の対応関係・矛盾」、`mk-integrate` は「プロジェクト全体の構造的一貫性・重複実装・ライブラリ選定の重複」、`mk-qa` は「どうテストするか」、`mk-tester` は「既存 `mk-qa` ケースの稼働中 Web/API での実行と証跡記録」、`mk-implement` は「修正と恒久自動テストの実装・実行」を担当します。
 
-### シーンF-3：定期的な横断統合監査（`mk-integrate`）
+### シーンF-3：稼働中 Web/API の QA ケース実行（`mk-tester`）
+
+`docs/qa/scenarios/*.md` に設計済みケースがあり、許可された検証環境でアプリや HTTP API が稼働しているときは、恒久テストコードを作らずに `mk-tester` でその場実行と証跡記録を行えます。
+
+1. **対象ケースと環境を指定して実行する**
+   > 「`mk-tester` で `SC-AUTH-001` を `http://localhost:3000` に対して実行し、`docs/qa/executions/` に証跡付きで記録して」
+   - 対象URL、環境、認証、許可された操作範囲、利用可能なツール（Playwright CLI/MCP や HTTP クライアント/`curl` 等）を確認します。前提不足やツール未導入時は実行を装わず `BLOCKED` として記録します。
+2. **`RUN-NNNN/report.md` を確認して引き継ぐ**
+   - ケース単位の判定（`PASS` / `FAIL` / `BLOCKED` / `SKIPPED` / `INCONCLUSIVE`）とマスク済み証跡を確認します。
+   - `FAIL` は不具合候補として `mk-fix` へ、期待結果の曖昧さやケース不備（`Needs clarification` / `INCONCLUSIVE`）は `mk-qa` へ引き継ぎます。
+
+### シーンF-4：定期的な横断統合監査（`mk-integrate`）
 
 複数機能や複数メンバーで並行開発が進んだ段階で、コードを変更せずに重複ロジック・設計ドリフト・用語ゆれ・重複ライブラリを点検します。
 
@@ -284,6 +301,7 @@ flowchart LR
 | 軽微なUI修正・局所的なリファクタリング | `mk-implement`。仕様・設計・回帰への影響があれば該当スキルを追加 |
 | 原因不明のバグ | `mk-fix` で調査・計画 → 実行指示 → 必要な仕様・設計・QA更新 → `mk-implement` → `mk-fix` で検証記録（必要に応じて `mk-review` / `mk-verify`） |
 | Git差分・PRのレビュー | `mk-review` → 指摘を確認 → 承認後に `mk-implement` / `mk-fix` 等で対応 → 再レビュー |
+| 稼働中 Web UI / HTTP API のQAケース実行 | `mk-qa`（既存 `SC-`/`TC-` ケース）→ `mk-tester`（`RUN-NNNN`）→ `FAIL` 候補は `mk-fix`、曖昧ケースは `mk-qa` へ引き継ぎ |
 | 仕様・設計・実装・QAの整合性確認 | `mk-verify` → トレーサビリティと証拠不足を確認 → 各正本の担当スキルへ引き継ぎ |
 | チーム開発の横断整合性・重複ライブラリ監査 | `mk-integrate`（`incremental` / `full` / `scope`）→ `INT-FNNN` を整理 → `mk-design` / `mk-implement` / `mk-dependency-audit` / `mk-master` へ引き継ぎ |
 | 依存関係更新 | `mk-dependency-audit` で影響を確認 → 承認済みの修正・検証 |
@@ -299,12 +317,12 @@ flowchart LR
 3. **情報の正本を混ぜない**
    - 実装中に仕様の矛盾に気づいたら、`mk-implement` で勝手に仕様書を書き換えず `mk-spec` に差し戻します。タスク状態は台帳の `backlog.md`、実装履歴は Git に記録します。`docs/design/history/` は設計変更の引き継ぎに使い、`implementation/pending.md` のような実装進捗台帳は設計書側に作りません。
 4. **プロンプトやコミットにIDを明記する**
-   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
+   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`RUN-0001`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
 5. **付属の検証スクリプトを活用する**
    - `mk-design` の `scripts/validate_design.py` / `scripts/check_traceability.py` にはプロジェクトルートを、`mk-master` の `scripts/validate_backlog.py` / `scripts/analyze_dependencies.py` には台帳の `backlog.md` を渡します。ID重複、ローカルリンク切れ、依存ループなどを検出する構造チェックであり、仕様や設計の内容が正しいかは別途レビューします。
 
 6. **既存コードの解析と正式仕様の確定を分ける**
    - `mk-reverse` が示す実装事実は「正しい要求」の証明ではありません。`REV-*` とコード上の根拠を確認し、推測や矛盾は `mk-spec` / `mk-design` で解決してから正式化します。再解析時は人間の確認済み記述を保護し、未解析部分を明示します。
 
-7. **レビューと静的整合性検証を、動作確認と混同しない**
-   - `mk-review` は差分を根拠付きで評価し、`mk-verify` は成果物の追跡関係を検証します。いずれも自動的にコード修正やテスト実行を行いません。レビュー指摘と証拠不足を解消した後も、必要なテストは `mk-implement` で実施し、未実施項目を明記します。
+7. **レビュー・静的検証・テスト設計と、動作確認を混同しない**
+   - `mk-review` は差分評価、`mk-verify` は成果物の静的追跡、`mk-qa` はテスト設計と計画カバレッジ（`coverage.md`）であり、いずれもテスト実行は行いません。恒久自動テストの実行は `mk-implement`、稼働中 Web/API に対する既存 QA ケースの実行と証跡記録は `mk-tester`（`RUN-NNNN`）を使い分け、未実施項目を明記します。

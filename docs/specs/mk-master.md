@@ -220,6 +220,7 @@ B (proposal, not yet approved)
 - `mk-design`: DES-ID、CHG-ID、設計変更履歴（`docs/design/history/`）を参照する。
 - `mk-implement`: 実装結果、変更ファイル、テスト結果、Git証跡を参照し、Taskを再評価する。
 - `mk-qa`: `docs/qa/test-plan.md` の未カバー要件・未解決質問・回帰テスト設計のフォローアップをTask候補にする（QA成果物は直接編集しない）。
+- `mk-tester`: `docs/qa/executions/RUN-NNNN/report.md` の `FAIL` / `BLOCKED` 等から承認後にフォローアップTaskを登録する（実行記録は直接編集しない）。
 - `mk-fix`: `docs/issues/<issue-id>/` を参照する調査・修正フォローアップをTask候補にする（技術調査記録を重複管理せず、AI由来タスクは承認後に登録する）。
 - `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`: 指摘事項から修正候補を作る。
 

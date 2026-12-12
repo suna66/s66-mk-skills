@@ -19,6 +19,7 @@
 - 必要なMermaid図および `docs/design/diagrams/*.svg`
 - 設計変更単位の `docs/design/history/*.md`（実装Skill向けの引き継ぎコンテキストを兼ねる）
 - 重要な判断のADR（必要時）
+- 単独の技術調査レポート `docs/design/research/RES-NNNN.md`（research モード時・非正本。承認時のみ `research/RES-NNNN/poc/` に隔離PoC）
 - 未決定事項と検証結果
 
 ## 3. 対象範囲と責務
@@ -38,6 +39,7 @@ docs/design/
   diagrams/
   decisions/
   history/
+  research/       # research モード時のみ（RES-NNNN.md、承認時のみ RES-NNNN/poc/）
 ```
 小規模プロジェクトでは不要なディレクトリを作らず、ファイルを統合する。`README.md` に全体目次、対象範囲、設計IDの参照先を記す。
 
@@ -93,9 +95,10 @@ docs/design/
 - 図の意味、制約、凡例はMarkdown本文にも記す。図だけを唯一の仕様根拠にしない。
 - Mermaid/SVGは利用可能な検証手段で構文・表示を確認し、未検証ならその旨を報告する。
 
-## 12. ADR
+## 12. ADR と技術調査（research モード）
 - 重大な技術選択・変更のみ `decisions/ADR-0001-*.md` に記録する。
 - 項目: 状況、決定、代替案、判断理由、トレードオフ、影響、関連設計ID。
+- 設計確定前の単独技術調査・ライブラリ比較・実現可能性調査では `research` モードを用い、`docs/design/research/RES-NNNN.md` に根拠付きの調査レポートを出力する（非正本）。調査のみで正式設計・ADR・`CHG-*` を自動更新しない。PoC作成・実行は明示承認を必須とし、`docs/design/research/RES-NNNN/poc/` に隔離する。
 - 日常的な軽微な判断は設計書本文に理由を記す。
 
 ## 13. レビュー・受け入れ基準

@@ -17,6 +17,7 @@ Execute existing `mk-qa` test cases **in the current session**, not by generatin
 - Do not turn a failure into an approved `BUG-*`, infer root cause, or fix code. Prepare evidence-backed candidates for mk-fix; refer ambiguous or defective cases to mk-qa.
 - `Confirmed`, `Needs clarification`, `Retired` are **design states**, never execution results. `coverage.md` represents **planned requirements-to-test coverage**, not executed or passed coverage.
 - Do not create file-path links between QA documents and specification/design documents. Refer to those artifacts through stable IDs or brief descriptions.
+- When referencing outputs from other `mk-*` skills, consult [references/artifact-dictionary.md](references/artifact-dictionary.md) (project `AGENTS.md` overrides defaults).
 
 ## Select execution scope and tools
 

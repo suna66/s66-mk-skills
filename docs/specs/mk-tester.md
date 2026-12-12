@@ -1,7 +1,7 @@
 # mk-tester 仕様書
 
 - バージョン: 0.2.0（mk-qa整合版）
-- 状態: Draft（実装前）
+- 状態: 実装済み（`skills/mk-tester/` と整合）
 - 対象: MK DevTeam
 - 言語: ユーザー向け成果物は日本語、SKILL.md 内部指示は英語
 
@@ -176,12 +176,15 @@ docs/qa/
 - **拡張性**: 将来のPC/モバイル操作をアダプター単位で追加できる。
 - **非侵襲性**: アプリコード、QA原本、正式な設計・仕様・タスク正本を変更しない。
 
-## 14. スキル実装構成（予定）
+## 14. スキル実装構成
 
 ```text
 mk-tester/
   SKILL.md
+  agents/
+    ui_metadata.yaml
   references/
+    artifact-dictionary.md
     execution-workflow.md
     web-ui.md
     http-api.md

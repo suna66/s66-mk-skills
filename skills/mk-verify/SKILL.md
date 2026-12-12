@@ -32,7 +32,7 @@ Verify cross-artifact consistency and traceability using repository evidence. Th
 5. **Evaluate change impact:** for changed requirements/design/code, determine whether dependent artifacts need updates. Compare before/after only when reliable baseline evidence exists.
 6. **Classify:** `Aligned (static)`, `Mismatch`, `Missing evidence`, `Ambiguous`, `Stale`, or `Not applicable`; assign Critical/High/Medium/Low based on impact and confidence, not document count. `Aligned (static)` means static evidence alignment only, not test-passed.
 7. **Report:** include a traceability matrix, prioritized gaps with precise evidence locations, unanswered questions, limitations, and recommended owners. Use [references/report-template.md](references/report-template.md).
-8. **Handoff:** recommend `mk-spec` for requirement corrections, `mk-design` for design/ADR corrections, `mk-qa` for test scenarios, `mk-implement` for code/test changes, `mk-master` for task tracking, `mk-review` for detailed change review, and `mk-fix` for investigated defects. Do not automatically invoke mutations; obtain explicit approval before downstream edits.
+8. **Handoff:** recommend `mk-spec` for requirement corrections, `mk-design` for design/ADR corrections, `mk-qa` for test scenarios, `mk-tester` for live Web/API execution of existing `mk-qa` cases, `mk-implement` for code/test changes, `mk-master` for task tracking, `mk-review` for detailed change review, and `mk-fix` for investigated defects. Do not automatically invoke mutations; obtain explicit approval before downstream edits.
 
 ## Output
 
@@ -44,7 +44,7 @@ Verify cross-artifact consistency and traceability using repository evidence. Th
 ## Boundaries
 
 - `mk-review`: localized code/design quality and defects; `mk-verify`: relationships and consistency among project artifacts; `mk-integrate`: project-wide structural drift, duplicate logic, and overlapping library audits.
-- `mk-qa`: designs scenarios; `mk-verify`: checks their mapping to requirements.
+- `mk-qa`: designs scenarios; `mk-tester`: executes existing `mk-qa` Web/API cases with evidence (`docs/qa/executions/RUN-NNNN/`); `mk-verify`: checks cross-artifact mapping and static consistency.
 - `mk-implement`: changes and tests code; `mk-verify`: observes static evidence only.
 - `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`: specialized audits, not substituted by verification.
 

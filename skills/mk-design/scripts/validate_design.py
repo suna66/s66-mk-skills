@@ -25,7 +25,7 @@ def validate(root: Path):
         rel = f.relative_to(root)
         for match in SPEC_PATH.finditer(text):
             errors.append(f'{rel}: specification file path/reference prohibited: {match.group(0)}')
-        if not any(x in f.parts for x in ('history', 'implementation', 'decisions')):
+        if not any(x in f.parts for x in ('history', 'implementation', 'decisions', 'research')):
             for item in ID.findall(text):
                 ids[item].append(str(rel))
         for link in LINK.findall(text):

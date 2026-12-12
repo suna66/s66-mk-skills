@@ -1,7 +1,7 @@
 ---
 name: mk-design
 description: >-
-  create, review, and update markdown software designs under docs/design/ and perform standalone evidence-based technical research before design decisions. use for design creation and updates, specification change impact analysis, architecture decisions, mermaid/svg diagrams, technology and library comparisons, official documentation research, feasibility investigations, and research reports (設計書作成, 設計更新, 技術調査, ライブラリ比較, 実現可能性調査).
+  Create, review, and update Markdown software designs under docs/design/ and perform standalone evidence-based technical research before design decisions. Use for design creation and updates, specification change impact analysis, architecture decisions, Mermaid/SVG diagrams, technology and library comparisons, official documentation research, feasibility investigations, and research reports (設計書作成, 設計更新, 技術調査, ライブラリ比較, 実現可能性調査).
 ---
 
 # mk-design

@@ -79,6 +79,7 @@
 - mk-spec: 要件・受け入れ条件の修正
 - mk-design: 設計・ADRの修正
 - mk-qa: テスト設計・回帰シナリオ更新
+- mk-tester: 既存 `mk-qa` ケースの稼働中 Web/API 実行と証跡記録（`docs/qa/executions/RUN-NNNN/`）
 - mk-implement: 実装・テストコード変更と実行
 - mk-master: タスク登録・依存関係管理
 - mk-fix: 不具合原因の調査

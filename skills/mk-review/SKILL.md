@@ -49,6 +49,7 @@ Perform an independent, evidence-based review of a bounded change. Report action
 | `mk-verify` | Cross-artifact traceability and consistency of specs, design, implementation, QA, and tasks. |
 | `mk-integrate` | Project-wide structural consistency, duplicate logic, and overlapping library audits across team work. |
 | `mk-qa` | Design test cases and regression scenarios; no test execution. |
+| `mk-tester` | Execute existing `mk-qa` Web/API cases against running targets with evidence (`docs/qa/executions/RUN-NNNN/`); no persistent test code. |
 | `mk-implement` | Apply approved code/test changes and run tests. |
 | `mk-fix` | Investigate a reported bug and prepare a fix plan with approval gate. |
 | `mk-security-review` | Broad threat modeling and application/IaC security review. |

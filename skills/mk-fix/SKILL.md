@@ -29,7 +29,7 @@ Interpret "investigate" as Investigate, general bug advice as Plan, and "fix" as
 ## Workflow
 
 1. **Resume or create record.** Check `docs/issues/` for the issue ID or equivalent report. Prefer an existing issue ID; otherwise allocate the next unused `BUG-NNN` without overwriting prior records. Read prior investigation and current status before updating.
-2. **Characterize the issue.** Record symptoms, expected vs actual behavior, impact/severity, occurrence frequency, environment/version, reproduction steps, and relevant error output. Ask for the most diagnostic missing detail only if necessary.
+2. **Characterize the issue.** Record symptoms, expected vs actual behavior, impact/severity, occurrence frequency, environment/version, reproduction steps, and relevant error output (including `mk-tester` failure candidates and evidence under `docs/qa/executions/RUN-NNNN/` when present). Ask for the most diagnostic missing detail only if necessary.
 3. **Establish intended behavior.** Read applicable specifications, designs, `AGENTS.md`, and relevant source. Flag missing or contradictory requirements; a behavior consistent with the specification may be `Not a bug` even if undesirable.
 4. **Form competing hypotheses.** For each plausible cause record supporting evidence, disconfirming evidence, a safe discriminating check, and status. Check logs, stack traces, diffs, configuration, dependencies, state transitions, concurrency, and data paths as relevant.
 5. **Verify safely.** Read-only inspection and static analysis are allowed. Safe local reproduction/test commands are allowed within project rules; avoid production changes, destructive operations, unapproved network side effects, and credential exposure. Record what was actually run and observed. If not reproduced, say so.
@@ -51,7 +51,7 @@ Read [references/record-templates.md](references/record-templates.md) when creat
 | Behavior matches the current specification | Record `Not a bug`; propose `mk-spec` only if a change is desired |
 | Cause still uncertain | Continue investigation or request targeted evidence; do not launch speculative fixes |
 
-After a fix is planned, propose `mk-qa` for regression test **design** using reproduction conditions, failure mode, affected features, and expected behavior. `mk-qa` does not execute tests. Provide candidate tasks to `mk-master` without editing its files. Use security-review findings when relevant, but do not replace a security audit.
+After a fix is planned, propose `mk-qa` for regression test **design** using reproduction conditions, failure mode, affected features, and expected behavior (`mk-qa` does not execute tests), and propose `mk-tester` when post-fix live Web/API re-execution of `mk-qa` cases is warranted. Provide candidate tasks to `mk-master` without editing its files. Use security-review findings when relevant, but do not replace a security audit.
 
 When downstream skill invocation is supported and authorized, follow its own instructions and report the real outcome. Otherwise create a handoff in the issue plan, naming the intended skill and exact task. Do not assume that writing a skill name automatically invokes it.
 

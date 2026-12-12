@@ -4,7 +4,7 @@
 
 **Not just AI coding. A structured AI software development team.**
 
-MK DevTeam is a collection of **15 specialized Agent Skills and reusable coding rules** that bring the roles and workflows of a software development team into your AI coding agent. From exploring ideas and defining requirements to design, implementation, testing, review, verification, and maintenance, each skill has a focused responsibility.
+MK DevTeam is a collection of **16 specialized Agent Skills and reusable coding rules** that bring the roles and workflows of a software development team into your AI coding agent. From exploring ideas and defining requirements to design, implementation, testing, review, verification, and maintenance, each skill has a focused responsibility.
 
 Built with **MK Skills**, following the [Agent Skills specification](https://agentskills.io/). Designed for **GitHub Copilot**, **Antigravity**, and **Claude Code**. Skills define workflows; rules define coding conventions and constraints. You can adopt either independently.
 
@@ -38,7 +38,7 @@ MK DevTeam is a **skill-based workflow collection**, not a promise of autonomous
 
 For an existing project, start with `mk-agents` to document project conventions. For a larger feature, a typical workflow is:
 
-`mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify`
+`mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-tester` (for running Web/API QA cases) → `mk-review` → `mk-verify`
 
 Use `mk-review` for focused code and design change reviews. Use `mk-verify` to check consistency across requirements, design, implementation, QA, and tasks. These steps are optional when the change does not warrant them.
 
@@ -90,8 +90,9 @@ Paths below are relative to the **project where the skill is used**, not this re
 | --- | --- | --- |
 | [`mk-idea`](skills/mk-idea/SKILL.md) | Explore ideas, compare options, and hand promising ideas to `mk-spec` | `ideas/<slug>/` |
 | [`mk-spec`](skills/mk-spec/SKILL.md) | Define requirements and acceptance criteria; assess design readiness | `docs/spec/<feature-name>.md` |
-| [`mk-design`](skills/mk-design/SKILL.md) | Create or update designs, diagrams, ADRs, and `CHG-*` history | `docs/design/` |
+| [`mk-design`](skills/mk-design/SKILL.md) | Create or update designs, diagrams, ADRs, and `CHG-*` history; run standalone technical research (`RES-*`) | `docs/design/` (`research/RES-NNNN.md`) |
 | [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios without executing tests or writing test code | `docs/qa/` |
+| [`mk-tester`](skills/mk-tester/SKILL.md) | Execute existing `mk-qa` Web UI and HTTP API test cases against running apps and record evidence-backed results without creating persistent test code | `docs/qa/executions/RUN-NNNN/` |
 | [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
 | [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | `docs/review/REV-NNN.md` |
 | [`mk-verify`](skills/mk-verify/SKILL.md) | Verify traceability and consistency across requirements, designs, implementation, QA, and tasks without changing source artifacts | `docs/verify/VER-NNN.md` |
@@ -108,7 +109,7 @@ Paths below are relative to the **project where the skill is used**, not this re
 
 - **`mk-review`** examines a bounded code or design change and reports evidence-based findings with severity, location, impact, and suggested remediation. It does not modify implementation; tests are not run by default.
 - **`mk-verify`** checks whether requirements, design decisions, implementation evidence, QA scenarios, and task records agree. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
-- **`mk-qa`** designs test scenarios, while **`mk-implement`** writes and runs tests.
+- **`mk-qa`** designs test scenarios and planned coverage, **`mk-tester`** executes existing `mk-qa` Web/API cases against running targets with evidence (`RUN-NNNN`) without generating persistent test code, and **`mk-implement`** writes and runs persistent automated tests alongside production code.
 - Neither `mk-review` nor `mk-verify` automatically applies suggested fixes. Use the appropriate owning skill after approval.
 
 For exact modes and approval requirements, see each `SKILL.md`. For example, `mk-dependency-audit` requires prior approval for external communication, `mk-security-review` does not access live cloud environments or deploy, and `mk-implement` does not commit or push without explicit authorization.
