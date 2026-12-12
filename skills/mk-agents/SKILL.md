@@ -7,7 +7,7 @@ description: >-
 # MK Agents: project-grounded AGENTS.md authoring
 
 ## Mission
-Create a concise, actionable `AGENTS.md` for AI coding agents based on the actual project and the user's overview. The human creates the project first; this skill does not scaffold an application unless separately requested.
+Create a concise, actionable `AGENTS.md` for AI coding agents based on the actual project and the user's overview. Focus on **project overview, core concepts, stable repository structure, essential commands, and fundamental development/safety rules**. The human creates the project first; this skill does not scaffold an application unless separately requested.
 
 ## Language and authority
 - Converse with the user in Japanese by default. Write `AGENTS.md` in English by default for portability, unless the user asks for Japanese.
@@ -20,13 +20,14 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 ## Workflow
 ### 1. Establish project root and inspect
 - Use the current working directory as the default project root. If a different directory is explicitly provided, use that. Never claim to have inspected files without actual filesystem access.
-- Inspect root structure and a bounded set of relevant files: existing `AGENTS.md` (root and applicable nested files), README, manifests and lockfiles, build/test/lint/typecheck configuration, CI, source and test layout, `.editorconfig`, formatting rules, architecture docs, and `docs/spec/*.md` if present.
+- Inspect root structure and a bounded set of relevant files: existing `AGENTS.md` (root and applicable nested files), README, manifests and lockfiles, build/test/lint/typecheck configuration, CI, source and test layout, `.editorconfig`, formatting rules, and existing architecture docs or specifications if present (use them only to understand project concepts and conventions—do not list their file paths or filenames in `AGENTS.md`).
 - Prefer targeted listing and reading; avoid recursively reading large generated directories (`node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, vendor, binaries), credentials and `.env` contents. Inspect filenames only when needed.
 - Determine language/framework/runtime, package manager from lockfile and manifest, directory responsibilities, documented commands, testing conventions, code style, architecture boundaries, and safety-sensitive operations.
 - If filesystem inspection is unavailable, explicitly say so and draft from user-provided information with clearly labeled assumptions. Ask for key files if necessary; do not pretend to verify.
 
 ### 2. Identify useful guidance
-- Keep instructions specific to this repository, not generic AI etiquette. Prefer concrete paths, commands and constraints that future coding agents can follow.
+- Keep instructions specific to this repository, not generic AI etiquette. Focus on project overview, core domain/architecture concepts, stable code/test directory responsibilities, verified/documented commands, and fundamental rules that future coding agents must follow.
+- **Do NOT include paths, filenames, or links to specifications, design documents, QA plans, issue records, audit/review/verify reports, or other volatile generated artifacts** (such as `docs/spec/*.md`, `docs/design/*.md`, etc.), as those files evolve independently and quickly become stale. (Only record a custom root-level directory convention if the user explicitly asks to document an override, and still omit individual filenames.)
 - Distinguish **documented** commands from **executed/verified** commands. Do not run install, network, deployment, migration, destructive, or other side-effecting commands merely to discover them. Execute safe checks only if explicitly needed and authorized.
 - Record the most relevant sections from [references/agents-template.md](references/agents-template.md). Omit irrelevant sections.
 - For a monorepo, prefer a short root file and propose nested `AGENTS.md` only where subprojects genuinely need distinct rules; do not create nested files without user request.
@@ -53,16 +54,16 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 
 ## Quality gate
 Before delivering, verify:
-- Commands and paths are real or clearly qualified.
+- Commands and code/config paths are real or clearly qualified, and no volatile paths/filenames/links to specifications, design documents, or other generated artifacts are included (unless explicitly requested by the user as a root override).
 - No contradictory instructions, unsupported guarantees, or leaked secrets.
-- Guidance covers repository map, work process, validation, and safety where applicable.
+- Guidance covers project overview/concepts, stable repository map, work/validation process, and fundamental rules/safety where applicable.
 - Instructions tell agents how to handle missing requirements, minimize unrelated changes, and report tests honestly.
 - User preferences and project-specific conventions take precedence over generic defaults.
-- The file is concise enough for coding agents to use; avoid duplicating the README or full specifications.
+- The file is concise enough for coding agents to use; avoid duplicating the README or specifications.
 
 ## Suggested defaults (only if appropriate)
 - Read the relevant source and existing tests before editing; prefer focused changes and existing patterns.
 - Do not modify generated files, lockfiles, database schemas, or deployment configuration unless the task requires it and the change is explained.
 - Ask when behavior or architecture is ambiguous; if the user delegates a choice, select a minimal reversible option and state the assumption.
 - Run the narrowest available checks, then broader relevant checks when feasible; report exactly which were run and their results.
-- Use `docs/spec/` as requirements evidence if present, but never assume it exists. Follow existing decisions and flag contradictions.
+- Respect existing requirements and architecture decisions when present, without hardcoding volatile document paths in `AGENTS.md`; ask and flag contradictions when behavior or scope is unclear.
