@@ -255,7 +255,7 @@ When `mk-qa` scenarios (`docs/qa/scenarios/*.md`) exist and the application or H
    - Confirms target URL, environment, auth, allowed side effects, and available tools (e.g., Playwright CLI/MCP or HTTP client/`curl`). Missing prerequisites result in `BLOCKED` rather than fabricated runs.
 2. **Review `docs/qa/executions/<run-id>/report.md` and hand off**
    - Inspect the counts by status and failed case overviews. Redacted screenshots and one-run scripts stay in Git-ignored `.runner/<run-id>/`.
-   - For Web UI cases, `mk-tester` uses relevant Playwright samples under `tests/recordings/` or `tests/recording/` as read-only guidance.
+   - For Web UI cases, `mk-tester` uses relevant Playwright examples under `docs/qa/examples/` as read-only guidance.
    - Route `FAIL` items to `mk-fix` as failure candidates, and ambiguous/defective cases (`Needs clarification` / `INCONCLUSIVE`) back to `mk-qa`.
 
 ### Scenario F-4: Periodic Team Integration Audit (`mk-integrate`)

@@ -269,7 +269,7 @@ flowchart LR
    - 対象URL、環境、認証、許可された操作範囲、利用可能なツール（Playwright CLI/MCP や HTTP クライアント/`curl` 等）を確認します。前提不足やツール未導入時は実行を装わず `BLOCKED` として記録します。
 2. **`docs/qa/executions/<run-id>/report.md` を確認して引き継ぐ**
    - 共有側は判定別の件数と失敗ケース概要のみです。マスク済みスクリーンショットや一時スクリプトなどの詳細は Git 管理対象外の `.runner/<run-id>/` を確認します。
-   - Web UI では `tests/recordings/` または `tests/recording/` に適切な Playwright サンプルがあれば、読み取り専用で参照します。
+   - Web UI では `docs/qa/examples/` に適切な Playwright の操作例があれば、読み取り専用で参照します。
    - `FAIL` は不具合候補として `mk-fix` へ、期待結果の曖昧さやケース不備（`Needs clarification` / `INCONCLUSIVE`）は `mk-qa` へ引き継ぎます。
 
 ### シーンF-4：定期的な横断統合監査（`mk-integrate`）
