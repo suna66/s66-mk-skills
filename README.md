@@ -92,7 +92,7 @@ Paths below are relative to the **project where the skill is used**, not this re
 | [`mk-spec`](skills/mk-spec/SKILL.md) | Define requirements and acceptance criteria; assess design readiness | `docs/spec/<feature-name>.md` |
 | [`mk-design`](skills/mk-design/SKILL.md) | Create or update designs, diagrams, ADRs, and `CHG-*` history; run standalone technical research (`RES-*`) | `docs/design/` (`research/RES-NNNN.md`) |
 | [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios without executing tests or writing test code | `docs/qa/` |
-| [`mk-tester`](skills/mk-tester/SKILL.md) | Execute existing `mk-qa` Web UI and HTTP API test cases against running apps and record evidence-backed results without creating persistent test code | `docs/qa/executions/RUN-NNNN/` |
+| [`mk-tester`](skills/mk-tester/SKILL.md) | Execute existing `mk-qa` Web UI and HTTP API test cases without creating persistent test code | `docs/qa/executions/<run-id>/report.md`; local details in `.runner/<run-id>/` |
 | [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
 | [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | `docs/review/REV-NNN.md` |
 | [`mk-verify`](skills/mk-verify/SKILL.md) | Verify traceability and consistency across requirements, designs, implementation, QA, and tasks without changing source artifacts | `docs/verify/VER-NNN.md` |
@@ -109,18 +109,18 @@ Paths below are relative to the **project where the skill is used**, not this re
 
 - **`mk-review`** examines a bounded code or design change and reports evidence-based findings with severity, location, impact, and suggested remediation. It does not modify implementation; tests are not run by default.
 - **`mk-verify`** checks whether requirements, design decisions, implementation evidence, QA scenarios, and task records agree. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
-- **`mk-qa`** designs test scenarios and planned coverage, **`mk-tester`** executes existing `mk-qa` Web/API cases against running targets with evidence (`RUN-NNNN`) without generating persistent test code, and **`mk-implement`** writes and runs persistent automated tests alongside production code.
+- **`mk-qa`** designs test scenarios and planned coverage, **`mk-tester`** executes existing Web/API cases and shares a summary while keeping details in Git-ignored `.runner/`, and **`mk-implement`** writes and runs persistent automated tests alongside production code.
 - Neither `mk-review` nor `mk-verify` automatically applies suggested fixes. Use the appropriate owning skill after approval.
 
 For exact modes and approval requirements, see each `SKILL.md`. For example, `mk-dependency-audit` requires prior approval for external communication, `mk-security-review` does not access live cloud environments or deploy, and `mk-implement` does not commit or push without explicit authorization.
 
 ### Multi-developer ID & filename prefix (`.developer`)
 
-To prevent sequential filename and ID collisions across developers and Git branches (such as `CHG-0001`, `REV-001`, `RUN-0001`, `BUG-001`, or `TASK-0001`), enable `.developer` prefix mode:
+To prevent filename and ID collisions across developers and Git branches (such as `CHG-0001`, `REV-001`, `BUG-001`, or `TASK-0001`), enable `.developer` prefix mode:
 
 1. Create `<project-root>/.developer` (e.g., via `mk-agents`) containing `prefix=<PREFIX>` (`2–6` uppercase ASCII letters/digits starting with a letter, such as `prefix=KOU`).
 2. Keep `.developer` in `.gitignore` (never commit it) and record only the shared policy—never personal prefix values—in `AGENTS.md`.
-3. When `.developer` is present, all `mk-*` skills prepend `<PREFIX>` directly before the numeric portion of newly created sequence filenames and IDs (e.g., `history/KOU0001-slug.md`, `CHG-KOU0001`, `REV-KOU001.md`, `RUN-KOU0001/`). If multi-developer mode is active and `.developer` is missing, skills ask for your prefix before allocating new sequence files or IDs. See [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md) for the full rule.
+3. When `.developer` is present, skills prepend `<PREFIX>` directly before the numeric portion of new sequence filenames and IDs (e.g., `CHG-KOU0001`). `mk-tester` instead uses a UTC timestamp, e.g., `RUN-KOU-20261213054205`. If multi-developer mode is active and `.developer` is missing, skills ask for your prefix before allocating IDs. See [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md) for the full rule.
 
 ## Use the coding rules
 

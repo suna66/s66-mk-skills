@@ -65,7 +65,7 @@ Git差分、PR、ソースコード、技術設計を第三者視点でレビュ
 - mk-implement: 承認済み修正とテスト実行
 - mk-design / mk-spec: 設計・要件の修正
 - mk-qa: 回帰テストシナリオの設計
-- mk-tester: 既存 `mk-qa` ケースの稼働中 Web/API 実行と証跡記録（`docs/qa/executions/RUN-NNNN/`）
+- mk-tester: 既存 `mk-qa` ケースの稼働中 Web/API 実行と要約（`docs/qa/executions/<run-id>/report.md`）
 - mk-master: 対応タスクの登録・管理
 - mk-verify: 複数成果物間の整合性と追跡可能性の確認
 - mk-integrate: プロジェクト全体の横断整合性・重複コード・重複ライブラリ監査

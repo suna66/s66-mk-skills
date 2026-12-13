@@ -15,7 +15,7 @@
 - **設計書から仕様書への参照**には、要求IDまたは識別できる要件名・見出しを使います。生成する設計書には仕様書のパス・URL・リンクを書きません。設計書同士のリンクは可能です。
 - **QA成果物・不具合記録から仕様書や設計書を参照**するときも、ファイルパスリンクではなく、該当するIDや識別できる見出し・説明を使います。
 - **検証レポート・統合監査レポート**にはリポジトリ内の証拠位置を記載できますが、仕様書や設計書の正本側に相互パスリンクを挿入しません。
-- **テスト設計・実行・恒久自動テストの分離**: `mk-qa` はテスト設計と計画カバレッジ（`docs/qa/`）、`mk-tester` は稼働中のWeb/APIに対する既存ケースの実行結果と証跡（`docs/qa/executions/RUN-NNNN/`）、`mk-implement` は恒久的な自動テストコードを担当します。QAの設計状態（`Confirmed`/`Needs clarification`/`Retired`）と実行判定（`PASS`/`FAIL`/`BLOCKED`/`SKIPPED`/`INCONCLUSIVE`）を混同しません。
+- **テスト設計・実行・恒久自動テストの分離**: `mk-qa` はテスト設計と計画カバレッジ、`mk-tester` は稼働中のWeb/APIに対する既存ケースの実行と結果サマリ、`mk-implement` は恒久的な自動テストコードを担当します。QAの設計状態（`Confirmed`/`Needs clarification`/`Retired`）と実行判定（`PASS`/`FAIL`/`BLOCKED`/`SKIPPED`/`INCONCLUSIVE`）を混同しません。
 
 ```mermaid
 flowchart LR
@@ -64,7 +64,7 @@ flowchart LR
 | **mk-design** | 設計書・図（Mermaid/SVG）・ADR・変更履歴、単独の技術調査（research） | `docs/design/`（技術調査: `docs/design/research/RES-NNNN.md`） | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | しない（承認時のPoCは `research/RES-NNNN/poc/` に隔離） |
 | **mk-implement** | 機能実装・自動テスト作成・検証 | リポジトリのコード・テスト | `CHG-NNNN`, `DES-*`, `TC-*` を参照 | **する** |
 | **mk-qa** | テスト方針・シナリオ・ケース・要求カバレッジ | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-REF-001`, `QA-Q001` | しない（テスト実行・テストコード作成もしない） |
-| **mk-tester** | 既存 `mk-qa` ケースの稼働中 Web UI / HTTP API に対する実行と証跡記録 | `docs/qa/executions/RUN-NNNN/` | `RUN-0001`（`SC-*`, `TC-*`, `QA-REF-*`, `QA-QNNN` を参照） | しない（テスト設計変更・恒久テストコード作成もしない） |
+| **mk-tester** | 既存 `mk-qa` ケースの稼働中 Web UI / HTTP API に対する実行 | `docs/qa/executions/<run-id>/report.md`、ローカル詳細は `.runner/<run-id>/` | `RUN-<PREFIX>-<YYYYMMDDhhmmss>`（UTC） | しない（テスト設計変更・恒久テストコード作成もしない） |
 | **mk-review** | Git差分・コード・設計の根拠付き品質レビュー、重大度別指摘と修正提案 | `docs/review/REV-NNN.md` | `REV-F001`（報告書内の指摘ID） | しない（報告書のみ） |
 | **mk-verify** | 仕様・設計・実装・QA・タスク間のトレーサビリティと整合性の静的検証 | `docs/verify/VER-NNN.md` | `V-R001`（報告書内の要件行）, `VER-F001`（指摘ID） | しない（報告書のみ） |
 | **mk-fix** | バグ調査・原因特定・承認ゲート付き修正計画 | `docs/issues/<id>/` | `BUG-001`（または既存ID） | しない（委譲する） |
@@ -116,7 +116,7 @@ flowchart LR
    > 「`mk-qa` で `docs/qa/` にテスト方針とテストシナリオを設計して」
 6. **実装と検証（`mk-implement`、必要に応じて `mk-tester`）**
    > 「`mk-implement` で `CHG-0001` を設計書と `docs/qa/` に沿って実装して」
-   - ビルド・テスト結果を確認します。稼働中の Web UI / HTTP API に対して `mk-qa` のケースを証跡付きで実行したい場合は、`mk-tester` で `docs/qa/executions/RUN-NNNN/` に結果を残せます。コミットやプッシュを行う場合は、必要な Git 操作を明示的に指示します。
+   - ビルド・テスト結果を確認します。稼働中の Web UI / HTTP API に対して `mk-qa` のケースを実行する場合は、`mk-tester` で `docs/qa/executions/<run-id>/report.md` に結果のサマリを残せます。コミットやプッシュを行う場合は、必要な Git 操作を明示的に指示します。
 7. **レビューと整合性確認（`mk-review`、`mk-verify`）**
    > 「`mk-review` でGit差分をレビューして（コードは変更しないで）」
    > 「`mk-verify` で要件・設計・実装・QA・タスクの整合性を確認して」
@@ -265,10 +265,11 @@ flowchart LR
 `docs/qa/scenarios/*.md` に設計済みケースがあり、許可された検証環境でアプリや HTTP API が稼働しているときは、恒久テストコードを作らずに `mk-tester` でその場実行と証跡記録を行えます。
 
 1. **対象ケースと環境を指定して実行する**
-   > 「`mk-tester` で `SC-AUTH-001` を `http://localhost:3000` に対して実行し、`docs/qa/executions/` に証跡付きで記録して」
+   > 「`mk-tester` で `SC-AUTH-001` を `http://localhost:3000` に対して実行し、結果のサマリと失敗概要を残して」
    - 対象URL、環境、認証、許可された操作範囲、利用可能なツール（Playwright CLI/MCP や HTTP クライアント/`curl` 等）を確認します。前提不足やツール未導入時は実行を装わず `BLOCKED` として記録します。
-2. **`RUN-NNNN/report.md` を確認して引き継ぐ**
-   - ケース単位の判定（`PASS` / `FAIL` / `BLOCKED` / `SKIPPED` / `INCONCLUSIVE`）とマスク済み証跡を確認します。
+2. **`docs/qa/executions/<run-id>/report.md` を確認して引き継ぐ**
+   - 共有側は判定別の件数と失敗ケース概要のみです。マスク済みスクリーンショットや一時スクリプトなどの詳細は Git 管理対象外の `.runner/<run-id>/` を確認します。
+   - Web UI では `tests/recordings/` または `tests/recording/` に適切な Playwright サンプルがあれば、読み取り専用で参照します。
    - `FAIL` は不具合候補として `mk-fix` へ、期待結果の曖昧さやケース不備（`Needs clarification` / `INCONCLUSIVE`）は `mk-qa` へ引き継ぎます。
 
 ### シーンF-4：定期的な横断統合監査（`mk-integrate`）
@@ -302,7 +303,7 @@ flowchart LR
 | 軽微なUI修正・局所的なリファクタリング | `mk-implement`。仕様・設計・回帰への影響があれば該当スキルを追加 |
 | 原因不明のバグ | `mk-fix` で調査・計画 → 実行指示 → 必要な仕様・設計・QA更新 → `mk-implement` → `mk-fix` で検証記録（必要に応じて `mk-review` / `mk-verify`） |
 | Git差分・PRのレビュー | `mk-review` → 指摘を確認 → 承認後に `mk-implement` / `mk-fix` 等で対応 → 再レビュー |
-| 稼働中 Web UI / HTTP API のQAケース実行 | `mk-qa`（既存 `SC-`/`TC-` ケース）→ `mk-tester`（`RUN-NNNN`）→ `FAIL` 候補は `mk-fix`、曖昧ケースは `mk-qa` へ引き継ぎ |
+| 稼働中 Web UI / HTTP API のQAケース実行 | `mk-qa`（既存 `SC-`/`TC-` ケース）→ `mk-tester`（`RUN-*`）→ `FAIL` 候補は `mk-fix`、曖昧ケースは `mk-qa` へ引き継ぎ |
 | 仕様・設計・実装・QAの整合性確認 | `mk-verify` → トレーサビリティと証拠不足を確認 → 各正本の担当スキルへ引き継ぎ |
 | チーム開発の横断整合性・重複ライブラリ監査 | `mk-integrate`（`incremental` / `full` / `scope`）→ `INT-FNNN` を整理 → `mk-design` / `mk-implement` / `mk-dependency-audit` / `mk-master` へ引き継ぎ |
 | 依存関係更新 | `mk-dependency-audit` で影響を確認 → 承認済みの修正・検証 |
@@ -318,7 +319,7 @@ flowchart LR
 3. **情報の正本を混ぜない**
    - 実装中に仕様の矛盾に気づいたら、`mk-implement` で勝手に仕様書を書き換えず `mk-spec` に差し戻します。タスク状態は台帳の `backlog.md`、実装履歴は Git に記録します。`docs/design/history/` は設計変更の引き継ぎに使い、`implementation/pending.md` のような実装進捗台帳は設計書側に作りません。
 4. **プロンプトやコミットにIDを明記する**
-   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`RUN-0001`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
+   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`RUN-LOCAL-20261213054205`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
 5. **付属の検証スクリプトを活用する**
    - `mk-design` の `scripts/validate_design.py` / `scripts/check_traceability.py` にはプロジェクトルートを、`mk-master` の `scripts/validate_backlog.py` / `scripts/analyze_dependencies.py` には台帳の `backlog.md` を渡します。ID重複、ローカルリンク切れ、依存ループなどを検出する構造チェックであり、仕様や設計の内容が正しいかは別途レビューします。
 
@@ -326,6 +327,6 @@ flowchart LR
    - `mk-reverse` が示す実装事実は「正しい要求」の証明ではありません。`REV-*` とコード上の根拠を確認し、推測や矛盾は `mk-spec` / `mk-design` で解決してから正式化します。再解析時は人間の確認済み記述を保護し、未解析部分を明示します。
 
 7. **レビュー・静的検証・テスト設計と、動作確認を混同しない**
-   - `mk-review` は差分評価、`mk-verify` は成果物の静的追跡、`mk-qa` はテスト設計と計画カバレッジ（`coverage.md`）であり、いずれもテスト実行は行いません。恒久自動テストの実行は `mk-implement`、稼働中 Web/API に対する既存 QA ケースの実行と証跡記録は `mk-tester`（`RUN-NNNN`）を使い分け、未実施項目を明記します。
+   - `mk-review` は差分評価、`mk-verify` は成果物の静的追跡、`mk-qa` はテスト設計と計画カバレッジ（`coverage.md`）であり、いずれもテスト実行は行いません。恒久自動テストの実行は `mk-implement`、稼働中 Web/API に対する既存 QA ケースの実行は `mk-tester` を使い分け、未実施項目を明記します。
 8. **複数人開発では `.gitignore` 済みの `.developer` プレフィックスを使う**
-   - ブランチ間のファイル名・ID衝突（`history/KOU0001-slug.md`、`CHG-KOU0001`、`REV-KOU001.md`、`RUN-KOU0001/`、`BUG-KOU001/`、`TASK-KOU0001` 等）を防ぐには、`mk-agents` で `AGENTS.md` に複数人モード（共有ルールのみ・個人の値は書かない）を有効化し、`.gitignore` に `.developer` を追加したうえでプロジェクト直下に `.developer`（例: `prefix=KOU`、先頭英大文字の2〜6文字英大文字数字）を作成します。複数人モード下で `.developer` が未作成の場合、各スキルは新規連番ファイル・IDを発行する前にプレフィックス入力を求めます。
+   - ブランチ間のファイル名・ID衝突を防ぐには、`mk-agents` で `AGENTS.md` に複数人モードを有効化し、`.gitignore` に `.developer` を追加したうえでプロジェクト直下に `.developer`（例: `prefix=KOU`）を作成します。複数人モードでは未設定時にプレフィックスを確認します。`mk-tester` の RUN ID は連番ではなく、例として `RUN-KOU-20261213054205` の形式です。

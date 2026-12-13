@@ -159,4 +159,5 @@ vite.config.ts.timestamp-*
 .serena
 .github
 .agent
+/.runner/
 

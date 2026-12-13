@@ -44,7 +44,7 @@ Verify cross-artifact consistency and traceability using repository evidence. Th
 ## Boundaries
 
 - `mk-review`: localized code/design quality and defects; `mk-verify`: relationships and consistency among project artifacts; `mk-integrate`: project-wide structural drift, duplicate logic, and overlapping library audits.
-- `mk-qa`: designs scenarios; `mk-tester`: executes existing `mk-qa` Web/API cases with evidence (`docs/qa/executions/RUN-NNNN/`); `mk-verify`: checks cross-artifact mapping and static consistency.
+- `mk-qa`: designs scenarios; `mk-tester`: executes existing `mk-qa` Web/API cases and records summaries in `docs/qa/executions/<run-id>/report.md`; `mk-verify`: checks cross-artifact mapping and static consistency.
 - `mk-implement`: changes and tests code; `mk-verify`: observes static evidence only.
 - `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`: specialized audits, not substituted by verification.
 

@@ -15,7 +15,7 @@ Each skill has a distinct responsibility and respects the **source of truth** fo
 - **References from designs to specifications** use requirement IDs or identifiable requirement names/headings, **not** specification file paths, URLs, or links. Links between design documents are allowed.
 - **QA artifacts and bug records** also refer to requirements and designs by stable IDs or identifiable descriptions rather than direct file-path links.
 - **Verification and integration audit reports** may cite repository-relative evidence locations. They do not insert cross-links into authoritative specification or design documents.
-- **Test design vs. execution vs. automated test code:** `mk-qa` owns test design and planned coverage (`docs/qa/`); `mk-tester` executes existing `mk-qa` Web/API cases against running targets and owns execution reports/evidence (`docs/qa/executions/RUN-NNNN/`); `mk-implement` owns persistent automated test code. Never confuse QA design states (`Confirmed`, `Needs clarification`, `Retired`) with execution results (`PASS`, `FAIL`, `BLOCKED`, `SKIPPED`, `INCONCLUSIVE`).
+- **Test design vs. execution vs. automated test code:** `mk-qa` owns test design and planned coverage; `mk-tester` executes existing Web/API cases and records run summaries; `mk-implement` owns persistent automated test code. Never confuse QA design states (`Confirmed`, `Needs clarification`, `Retired`) with execution results (`PASS`, `FAIL`, `BLOCKED`, `SKIPPED`, `INCONCLUSIVE`).
 
 ```mermaid
 flowchart LR
@@ -64,7 +64,7 @@ flowchart LR
 | **mk-design** | Designs, Mermaid/SVG diagrams, ADRs, change history, and standalone technical research | `docs/design/` (research: `docs/design/research/RES-NNNN.md`) | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | No (optional approved PoC under `research/RES-NNNN/poc/`) |
 | **mk-implement** | Feature implementation, automated tests, validation | Project code and tests | References `CHG-NNNN`, `DES-*`, `TC-*` | **Yes** |
 | **mk-qa** | Test strategy, scenarios, cases, requirement coverage | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-REF-001`, `QA-Q001` | No; no test execution or test code |
-| **mk-tester** | Interactive execution of existing `mk-qa` Web UI and HTTP API cases with evidence | `docs/qa/executions/RUN-NNNN/` | `RUN-0001` (references `SC-*`, `TC-*`, `QA-REF-*`, `QA-QNNN`) | No; no test-design edits or persistent test code |
+| **mk-tester** | Interactive execution of existing `mk-qa` Web UI and HTTP API cases | `docs/qa/executions/<run-id>/report.md`; local details in `.runner/<run-id>/` | `RUN-<PREFIX>-<YYYYMMDDhhmmss>` (UTC) | No; no test-design edits or persistent test code |
 | **mk-review** | Evidence-based review of Git diffs, code, and designs | `docs/review/REV-NNN.md` | `REV-F001` (finding within a report) | No; report only |
 | **mk-verify** | Static consistency and traceability across requirements, design, implementation, QA, and tasks | `docs/verify/VER-NNN.md` | `V-R001` (trace row), `VER-F001` (finding) | No; report only |
 | **mk-fix** | Bug investigation, root cause, approval-gated fix plan | `docs/issues/<id>/` | `BUG-001` or existing ID | No; delegates changes |
@@ -116,7 +116,7 @@ When unsure what to use, ask `mk-master` for a recommendation. For a clearly sco
    > "Use `mk-qa` to create a test strategy and scenarios under `docs/qa/`."
 6. **Implement and run tests (`mk-implement`, optionally `mk-tester`)**
    > "Use `mk-implement` to implement `CHG-0001` based on the design and `docs/qa/`."
-   - Inspect build and test results. When you have a running Web UI or HTTP API and want evidence-backed execution of `mk-qa` cases without generating persistent test scripts, run `mk-tester` (`docs/qa/executions/RUN-NNNN/`). Explicitly authorize commits or pushes when desired.
+   - Inspect build and test results. Use `mk-tester` to run existing `mk-qa` cases against a running Web UI or HTTP API and save a summary in `docs/qa/executions/<run-id>/report.md`. Explicitly authorize commits or pushes when desired.
 7. **Review and verify (`mk-review`, `mk-verify`)**
    > "Use `mk-review` to review the Git changes without modifying code."
    > "Use `mk-verify` to check requirements, design, implementation, QA, and task consistency."
@@ -251,10 +251,11 @@ Example:
 When `mk-qa` scenarios (`docs/qa/scenarios/*.md`) exist and the application or HTTP API is running in an authorized test environment, use `mk-tester` to execute cases interactively and capture evidence without creating persistent automation scripts:
 
 1. **Select target cases and environment**
-   > "Run `mk-tester` on `SC-AUTH-001` against `http://localhost:3000` using our local test account, and save evidence under `docs/qa/executions/`."
+   > "Run `mk-tester` on `SC-AUTH-001` against `http://localhost:3000` using our local test account, and save the run summary and failure overviews."
    - Confirms target URL, environment, auth, allowed side effects, and available tools (e.g., Playwright CLI/MCP or HTTP client/`curl`). Missing prerequisites result in `BLOCKED` rather than fabricated runs.
-2. **Review `RUN-NNNN/report.md` and hand off**
-   - Inspect per-case verdicts (`PASS`, `FAIL`, `BLOCKED`, `SKIPPED`, `INCONCLUSIVE`) and redacted evidence.
+2. **Review `docs/qa/executions/<run-id>/report.md` and hand off**
+   - Inspect the counts by status and failed case overviews. Redacted screenshots and one-run scripts stay in Git-ignored `.runner/<run-id>/`.
+   - For Web UI cases, `mk-tester` uses relevant Playwright samples under `tests/recordings/` or `tests/recording/` as read-only guidance.
    - Route `FAIL` items to `mk-fix` as failure candidates, and ambiguous/defective cases (`Needs clarification` / `INCONCLUSIVE`) back to `mk-qa`.
 
 ### Scenario F-4: Periodic Team Integration Audit (`mk-integrate`)
@@ -286,7 +287,7 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
 | Minor UI fix or local refactor | `mk-implement`; add `mk-review` and other skills if behavior, design, or regression risk warrants it |
 | Bug with unknown cause | `mk-fix` investigation/plan → approval → relevant specs/design/QA → `mk-implement` → `mk-fix` verification record; optionally `mk-review` / `mk-verify` |
 | Git diff or PR review | `mk-review` → inspect findings → approved `mk-implement` / `mk-fix` remediation → re-review |
-| Live Web UI / HTTP API QA case execution | `mk-qa` (existing `SC-`/`TC-` cases) → `mk-tester` (`RUN-NNNN`) → `mk-fix` for `FAIL` candidates / `mk-qa` for ambiguous cases |
+| Live Web UI / HTTP API QA case execution | `mk-qa` (existing `SC-`/`TC-` cases) → `mk-tester` (`RUN-*`) → `mk-fix` for `FAIL` candidates / `mk-qa` for ambiguous cases |
 | Cross-artifact consistency check | `mk-verify` → inspect traceability and evidence gaps → hand off to authoritative skill owners |
 | Periodic team integration & library overlap audit | `mk-integrate` (`incremental` / `full` / `scope`) → triage `INT-FNNN` findings → hand off to `mk-design` / `mk-implement` / `mk-dependency-audit` / `mk-master` |
 | Dependency update | `mk-dependency-audit` → impact assessment → approved fix and verification |
@@ -304,12 +305,12 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
 3. **Do not mix sources of truth.**
    - If implementation reveals a requirement conflict, hand it back to `mk-spec` rather than silently rewriting the spec. Task status belongs in `backlog.md`; implementation history belongs in Git. `docs/design/history/` tracks design changes, not implementation progress. Do not create `implementation/pending.md` as a design-side progress ledger.
 4. **Include stable IDs in prompts, commits, and PR descriptions.**
-   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `RUN-0001`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`, `INT-F001`. IDs help agents find the correct scope and evidence.
+   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `RUN-LOCAL-20261213054205`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`, `INT-F001`. IDs help agents find the correct scope and evidence.
 5. **Use bundled structural validation scripts.**
    - Pass the project root to `mk-design` scripts `scripts/validate_design.py` and `scripts/check_traceability.py`; pass `backlog.md` to `mk-master` scripts `scripts/validate_backlog.py` and `scripts/analyze_dependencies.py`. These catch structural issues such as duplicate IDs, broken local links, and dependency cycles; they do not prove requirements or design correctness.
 6. **Separate reverse engineering from formal requirements.**
    - What `mk-reverse` observes in code is not proof of intended behavior. Review `REV-*` evidence and resolve inferences or conflicts with `mk-spec` / `mk-design` before making them authoritative. Preserve human-confirmed notes on reanalysis and disclose unexamined areas.
 7. **Do not confuse review, static verification, QA design, and runtime testing.**
-   - `mk-review` evaluates bounded changes; `mk-verify` checks artifact relationships; `mk-qa` designs cases and planned coverage (`coverage.md`). None of them run tests. Use `mk-implement` for persistent automated tests and `mk-tester` for evidence-backed live execution (`RUN-NNNN`) of existing `mk-qa` Web/API cases, always documenting what was not run.
+   - `mk-review` evaluates bounded changes; `mk-verify` checks artifact relationships; `mk-qa` designs cases and planned coverage (`coverage.md`). None of them run tests. Use `mk-implement` for persistent automated tests and `mk-tester` for live execution of existing `mk-qa` Web/API cases, always documenting what was not run.
 8. **Use a gitignored `.developer` prefix for multi-developer teams.**
-   - To prevent filename and ID collisions across branches (`history/KOU0001-slug.md`, `CHG-KOU0001`, `REV-KOU001.md`, `RUN-KOU0001/`, `BUG-KOU001/`, `TASK-KOU0001`), use `mk-agents` to enable multi-developer mode in `AGENTS.md`, add `.developer` to `.gitignore`, and create `<project-root>/.developer` with `prefix=KOU` (`[A-Z][A-Z0-9]{1,5}`). Never commit `.developer` or write personal prefixes in `AGENTS.md`. When `.developer` is missing in a multi-developer repo, skills ask for your prefix before minting new sequence files or IDs.
+   - To prevent filename and ID collisions across branches, use `mk-agents` to enable multi-developer mode in `AGENTS.md`, add `.developer` to `.gitignore`, and create `<project-root>/.developer` with `prefix=KOU` (`[A-Z][A-Z0-9]{1,5}`). Never commit `.developer` or write personal prefixes in `AGENTS.md`. Skills ask for a missing prefix in multi-developer mode. `mk-tester` uses a timestamp rather than a sequence, e.g. `RUN-KOU-20261213054205`.
