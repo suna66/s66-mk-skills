@@ -1,0 +1,9 @@
+[project]
+name = "s66-copy-skills"
+version = "0.1.0"
+description = "Copy generated .github and .agents directories to a target project directory"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false

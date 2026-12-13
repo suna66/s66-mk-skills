@@ -150,9 +150,10 @@ Check that your agent version recognizes generated files before relying on them.
 - [`skills/`](skills/): Installable skill bundles.
 - [`rules/`](rules/): Source Markdown rules.
 - [`tools/rule-gen/`](tools/rule-gen/): Rule generator and usage notes.
+- [`tools/copy-skills/`](tools/copy-skills/): Copies generated `.github` and `.agents` directories to a target project directory.
 - [`tools/sync-artifact-dictionary/`](tools/sync-artifact-dictionary/): Syncs `docs/artifact-dictionary.md` into every skill's `references/artifact-dictionary.md`.
 - [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md): Canonical dictionary of output paths, entrypoints, IDs, statuses, and cross-skill reading rules.
-- [`docs/specs/`](docs/specs/): Specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
+- [`docs/specs/`](docs/specs/) (Japanese) and [`docs/specs/en/`](docs/specs/en/) (English): Specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
 - [`docs/howto.md`](docs/howto.md) and [`docs/howto.ja.md`](docs/howto.ja.md): English and Japanese usage guides.
 
 ## License
