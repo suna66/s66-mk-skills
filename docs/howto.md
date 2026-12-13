@@ -293,7 +293,7 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
 
 ---
 
-## 5. Seven Tips for Effective Use
+## 5. Eight Tips for Effective Use
 
 1. **Use `mk-spec` Level 3 as a design-readiness milestone.**
    - Level 1–2 drafts can be useful, but unresolved high-priority `Q-xxx [High]` questions increase rework. Aim for Level 3 before committing to a substantial design.
@@ -310,3 +310,5 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
    - What `mk-reverse` observes in code is not proof of intended behavior. Review `REV-*` evidence and resolve inferences or conflicts with `mk-spec` / `mk-design` before making them authoritative. Preserve human-confirmed notes on reanalysis and disclose unexamined areas.
 7. **Do not confuse review, static verification, QA design, and runtime testing.**
    - `mk-review` evaluates bounded changes; `mk-verify` checks artifact relationships; `mk-qa` designs cases and planned coverage (`coverage.md`). None of them run tests. Use `mk-implement` for persistent automated tests and `mk-tester` for evidence-backed live execution (`RUN-NNNN`) of existing `mk-qa` Web/API cases, always documenting what was not run.
+8. **Use a gitignored `.developer` prefix for multi-developer teams.**
+   - To prevent filename and ID collisions across branches (`history/KOU0001-slug.md`, `CHG-KOU0001`, `REV-KOU001.md`, `RUN-KOU0001/`, `BUG-KOU001/`, `TASK-KOU0001`), use `mk-agents` to enable multi-developer mode in `AGENTS.md`, add `.developer` to `.gitignore`, and create `<project-root>/.developer` with `prefix=KOU` (`[A-Z][A-Z0-9]{1,5}`). Never commit `.developer` or write personal prefixes in `AGENTS.md`. When `.developer` is missing in a multi-developer repo, skills ask for your prefix before minting new sequence files or IDs.

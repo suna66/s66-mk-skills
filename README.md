@@ -114,6 +114,14 @@ Paths below are relative to the **project where the skill is used**, not this re
 
 For exact modes and approval requirements, see each `SKILL.md`. For example, `mk-dependency-audit` requires prior approval for external communication, `mk-security-review` does not access live cloud environments or deploy, and `mk-implement` does not commit or push without explicit authorization.
 
+### Multi-developer ID & filename prefix (`.developer`)
+
+To prevent sequential filename and ID collisions across developers and Git branches (such as `CHG-0001`, `REV-001`, `RUN-0001`, `BUG-001`, or `TASK-0001`), enable `.developer` prefix mode:
+
+1. Create `<project-root>/.developer` (e.g., via `mk-agents`) containing `prefix=<PREFIX>` (`2–6` uppercase ASCII letters/digits starting with a letter, such as `prefix=KOU`).
+2. Keep `.developer` in `.gitignore` (never commit it) and record only the shared policy—never personal prefix values—in `AGENTS.md`.
+3. When `.developer` is present, all `mk-*` skills prepend `<PREFIX>` directly before the numeric portion of newly created sequence filenames and IDs (e.g., `history/KOU0001-slug.md`, `CHG-KOU0001`, `REV-KOU001.md`, `RUN-KOU0001/`). If multi-developer mode is active and `.developer` is missing, skills ask for your prefix before allocating new sequence files or IDs. See [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md) for the full rule.
+
 ## Use the coding rules
 
 The files under `rules/` are **source files**, not agent-ready configuration. Select or adapt rules that match your project:
