@@ -203,7 +203,8 @@ Use `mk-master` as a lightweight project coordinator.
 
 - **Start of day:**
   > "Use `mk-master` to summarize progress and recommend what to do next."
-  - Reload `backlog.md`, consider blockers and dependencies, and suggest up to three tasks.
+  - Reload `backlog.md`, scan latest existing outputs from other `mk-*` skills (`CHG-*`, `RUN-*`, `REV-*`, `VER-*`, `INT-F*`, `BUG-*`, `PAUD-*`/`DAUD-*`/`SEC-*`) plus read-only Git state to surface unreflected changes as proposed updates, consider blockers and dependencies, and suggest up to three tasks.
+  - *(Optional)* If you want agents to append a short `mk-master` handoff summary in chat after major milestones, enable that opt-in rule in `AGENTS.md` via `mk-agents` (other skills still never auto-edit `tasks/` without approval).
 - **End of day:**
   > "We're done for today. Save a handoff with `mk-master`."
   - Store confirmed progress, unresolved issues, and next actions in `current.md`; task status remains authoritative in `backlog.md`.

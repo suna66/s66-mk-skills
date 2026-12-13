@@ -53,6 +53,11 @@ Report inconsistencies rather than silently overriding either.
      - Otherwise (solo/standard repo with no `.developer` and no multi-developer policy), keep standard unprefixed IDs/filenames.
    - **Never** retroactively rename or alter existing IDs/files created earlier or by other developers, and never change feature-named file paths (`docs/spec/<feature>.md`, `docs/qa/scenarios/<feature>.md`) or fixed report paths (`docs/audit/project-audit.md`, etc.). External project issue IDs passed to `mk-fix` still take precedence over `BUG-*`.
 
+7. **Pull-based `mk-master` sync & handoff summary:**
+   - Other `mk-*` skills **never** automatically edit `tasks/` or `issues/` on completion (to avoid multi-developer merge conflicts and respect approval gates). Instead, persist outputs cleanly to each skill's own artifact path and include concise IDs/paths and proposed next actions in the final response.
+   - `mk-master` stays up to date via **pull-based scanning**: when reporting status or discovering follow-up work, it inspects the latest existing outputs across this dictionary plus read-only Git state, then proposes backlog updates for user approval.
+   - Projects that want milestone-end reminders may opt in via `AGENTS.md` (configured with `mk-agents`) to append a short `mk-master` handoff summary block in chat after major milestones—still requiring explicit user approval before modifying `tasks/`.
+
 ## Artifact Registry (16 Skills)
 
 | Skill | Default Output | Entrypoint (Read First) | Stable IDs | Key States / Vocab | Cross-Skill Read Rule |

@@ -224,7 +224,7 @@ B (proposal, not yet approved)
 - `mk-fix`: `docs/issues/<issue-id>/` を参照する調査・修正フォローアップをTask候補にする（技術調査記録を重複管理せず、AI由来タスクは承認後に登録する）。
 - `mk-project-audit`, `mk-dependency-audit`, `mk-security-review`: 指摘事項から修正候補を作る。
 
-他Skillを自動実行することは初期版の必須機能としない。成果物が存在すれば読み、必要に応じて利用を提案する。Skillが使えない場合は存在しない結果を捏造しない。
+他Skillを自動実行することは初期版の必須機能としない。他スキルに `tasks/` を直接編集させず、`mk-master` が状況報告・変更影響分析時に `references/artifact-dictionary.md` に沿って各スキルの最新成果物と読み取り専用Git状態をプル型で横断スキャンし、未反映の進捗や指摘を承認前提の更新案として提示する。Skillが使えない場合は存在しない結果を捏造しない。
 
 ## 13. Git運用と競合
 - タスク管理MarkdownはGitで履歴管理する。別の更新履歴を細かく重複記録しない。
