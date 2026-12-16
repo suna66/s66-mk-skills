@@ -105,7 +105,7 @@ def generate(source_root: Path) -> dict[Path, str]:
             assert isinstance(globs, list)
             antigravity += 'globs:\n' + ''.join(f'  - {yaml_quote(g)}\n' for g in globs)
         antigravity += f'description: {yaml_quote(description)}\n---\n\n{body}\n'
-        desired[Path('.agent/rules') / f'{name}.md'] = antigravity
+        desired[Path('.agents/rules') / f'{name}.md'] = antigravity
         if meta['activation'] == 'always':
             always.append((str(relative), body))
         else:
@@ -122,7 +122,7 @@ def generate(source_root: Path) -> dict[Path, str]:
 
 def managed_files(output_root: Path) -> dict[Path, str]:
     candidates = [output_root / '.github/copilot-instructions.md']
-    for folder, pattern in [('.github/instructions', '*.instructions.md'), ('.agent/rules', '*.md')]:
+    for folder, pattern in [('.github/instructions', '*.instructions.md'), ('.agents/rules', '*.md')]:
         directory = output_root / folder
         if directory.is_dir():
             candidates.extend(directory.glob(pattern))
