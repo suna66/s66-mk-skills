@@ -1,7 +1,7 @@
 ---
 name: mk-agents
 description: >-
-  Create or refine project-root AGENTS.md instructions for coding agents by inspecting the current project directory, its technology stack, commands, conventions, and existing documentation. Use when the user asks to create AGENTS.md, set up AI coding agent rules, review agent instructions, or update project guidance (including Japanese requests such as AGENTS.md を作成して, エージェントルールを整えて, 開発規約をまとめて). Ask targeted questions for unresolved decisions, make evidence-based recommendations when the user delegates decisions, and iteratively update the file after human review.
+  Create or refine project-root AGENTS.md instructions for coding agents by inspecting the current project directory, its technology stack, commands, conventions, and existing documentation. Use when the user asks to create AGENTS.md, set up AI coding agent rules, review agent instructions, update project guidance, or onboard a developer into an existing project (including Japanese requests such as AGENTS.md を作成して, エージェントルールを整えて, 開発規約をまとめて). Ask targeted questions for unresolved decisions, make evidence-based recommendations when the user delegates decisions, and iteratively update the file after human review.
 ---
 
 # MK Agents: project-grounded AGENTS.md authoring
@@ -13,7 +13,7 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 3. Rules to follow during implementation and testing
 4. Common completion and safety rules
 
-**Do NOT write application or system specifications** (features, user flows, business logic, API/DB/UI specs, or requirements) or generated-artifact paths into `AGENTS.md`. The human creates the project first; this skill does not scaffold an application unless separately requested.
+**Do NOT write application or system specifications** (features, user flows, business logic, API/DB/UI specs, or requirements) or generated-artifact paths into `AGENTS.md`. The human creates the project first; this skill does not scaffold an application unless separately requested. Also support developer onboarding only when required by existing `AGENTS.md` rules or explicitly requested by the user.
 
 ## Language and authority
 - Converse with the user in Japanese by default. Write `AGENTS.md` in English by default for portability, unless the user asks for Japanese.
@@ -28,6 +28,9 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 - Use the current working directory as the default project root. If a different directory is explicitly provided, use that. Never claim to have inspected files without actual filesystem access.
 - Inspect root structure and a bounded set of relevant files: existing `AGENTS.md` (root and applicable nested files), README (only to confirm high-level purpose, tech stack, and setup commands—never copy feature/spec prose), manifests and lockfiles, build/test/lint/typecheck configuration, CI, top-level source and test layout, `.editorconfig`, formatting/lint rules, `.gitignore`, and whether `<project-root>/.developer` exists. Do not inspect `docs/spec/`, `docs/design/`, or similar spec/design docs to populate `AGENTS.md`.
 - Prefer targeted listing and reading; avoid recursively reading large generated directories (`node_modules`, `.git`, `dist`, `build`, `coverage`, `.next`, vendor, binaries), credentials and `.env` contents. Inspect filenames only when needed.
+- Before deciding whether onboarding is required, read the existing project-root `AGENTS.md` and identify any explicit multi-developer `.developer` prefix rule. Do not infer a requirement solely from the presence of `mk-*` skills or the absence of `.developer`.
+- Check whether `.developer` exists, whether the root-level file is ignored by Git, and, where Git inspection is available, whether it is already tracked. Do not read or expose unrelated private files.
+- Treat existing `AGENTS.md` as evidence of project rules, not as permission to override this skill's safety and approval requirements.
 - Determine language/framework/runtime, package manager from lockfile and manifest, top-level code/test directory responsibilities, documented commands, coding/testing conventions, and safety-sensitive operations.
 - If filesystem inspection is unavailable, explicitly say so and draft from user-provided information with clearly labeled assumptions. Ask for key files if necessary; do not pretend to verify.
 
@@ -49,13 +52,19 @@ Create a concise, actionable `AGENTS.md` for AI coding agents based on the actua
 - High-impact examples: package manager ambiguity, test/lint/build commands absent, deployment or migration boundaries, forbidden directories, generated code policy, coding/testing conventions, security handling, multi-developer `.developer` ID-prefix mode (`prefix=<PREFIX>`), and optional milestone reporting to `mk-master`.
 - Low-impact uncertainties can be omitted from the file and summarized for review; do not fill the file with unresolved TODOs.
 - If the user delegates a choice (for example, says "decide for me" or its Japanese equivalents), choose the safest maintainable default supported by the project. Explain the decision and evidence briefly in Japanese. Treat the choice as a **proposal approved for this draft**, not as a discovered fact; never fabricate tooling or permissions. If choosing would require an external business, compliance, or security authorization, request explicit approval instead.
+- If existing `AGENTS.md` requires a local `.developer` but it is missing, explain the requirement and ask whether to onboard. Only after approval request a prefix and remind the developer to coordinate uniqueness manually with teammates; do not claim to verify uniqueness.
+- If the user declines onboarding, leave files unchanged and explain which ID allocation operations may remain unavailable under project rules. Do not add a shared prefix registry or automatic uniqueness service.
 - If the user gives a partial answer, update what is known and keep only the remaining questions. Do not repeatedly ask already resolved questions.
 
 ### 4. Create or revise
 - Default output path: `<project-root>/AGENTS.md`. Do not write elsewhere without user request (except creating/updating `.developer` and adding `.developer` to `.gitignore` when the user enables or requests `.developer` setup).
-- **Multi-developer `.developer` setup (when enabled or requested):**
-  - Write only the **shared team rule** into `AGENTS.md` (e.g., require a gitignored `.developer` file at the project root with `prefix=<PREFIX>`, 2–6 uppercase ASCII letters/digits starting with a letter, before allocating new `mk-*` sequence filenames/IDs, prepending `<PREFIX>` directly before the numeric portion). **Never write any individual developer's prefix value into `AGENTS.md`.**
-  - With user confirmation, create `<project-root>/.developer` containing `prefix=<PREFIX>` (validating `[A-Z][A-Z0-9]{1,5}`; never store names, emails, or secrets) and ensure `.developer` is listed in `.gitignore` (propose/apply with explicit approval so `.developer` is never committed).
+- **Multi-developer onboarding and `.developer` setup:**
+  1. **Decide from existing rules:** Read the project-root `AGENTS.md` first. If it explicitly requires a local `.developer` with `prefix=<PREFIX>`, apply the onboarding checks below. If it does not, do not initiate onboarding automatically. If `AGENTS.md` is absent, use the normal creation workflow; propose a shared multi-developer rule only when requested or selected through interactive setup.
+  2. **Inspect local state:** If `.developer` is missing under an existing requirement, propose onboarding and wait for explicit approval. If it exists, validate without overwriting it. If its contents conflict with project rules, report the mismatch and ask before changing anything. If no requirement exists but `.developer` exists, preserve it and report any material inconsistency without automatically changing shared rules.
+  3. **Create only with consent:** After the user approves creation, request their chosen prefix, remind them to coordinate uniqueness manually with teammates, validate `[A-Z][A-Z0-9]{1,5}` (2–6 uppercase ASCII letters/digits starting with a letter), then write only `prefix=<PREFIX>` to `<project-root>/.developer`. Never store names, emails, secrets, or other personal information. Never claim that the prefix is globally unique.
+  4. **Protect Git state:** Check that the root `.developer` is excluded by `.gitignore` (prefer `/.developer`) and check whether Git already tracks it when possible. If exclusion is missing, propose adding it and apply only after explicit approval. If already tracked, report the risk and propose untracking; do not alter the Git index or history automatically. A `.gitignore` entry alone does not untrack an existing file.
+  5. **Keep shared rules stable:** Write only the **shared team rule** into `AGENTS.md` when creating or explicitly updating it: require a gitignored local `.developer`, the `prefix=<PREFIX>` format, manual coordination of uniqueness, and prepending `<PREFIX>` directly before the numeric portion of new `mk-*` sequence filenames/IDs. Never write a personal prefix value into `AGENTS.md`. Do not modify existing `AGENTS.md` merely because a developer is onboarding.
+  6. **Report outcome:** State whether onboarding was required, whether `.developer` was created/validated/skipped/unchanged, the Git ignore/tracking status, and any unresolved issues. Do not claim success for checks not performed or changes not applied.
 - **Optional `mk-master` milestone-reporting rule (opt-in only):** If the user wants agents to propose `mk-master` updates at the end of substantial work (e.g., design changes, feature implementation, test runs, bug investigations), add a concise rule under Completion and Safety Rules instructing agents to include a brief `mk-master` handoff summary (artifact path, IDs, proposed status/task updates) in chat and update `tasks/` only after explicit user approval (never auto-mutate `backlog.md` from other skills). Do not enable this by default unless requested.
 - Read an existing file first. Preserve valid rules, consolidate duplicates, and flag conflicts. Prefer minimal edits for review requests.
 - Include exact commands only when supported by project files or explicit user input. Label unverified but documented commands as such in the response, not as successfully run.
@@ -75,6 +84,10 @@ Before delivering, verify:
 - No contradictory instructions, unsupported guarantees, leaked secrets, or personal `.developer` prefix values written into `AGENTS.md`.
 - Instructions tell agents how to handle missing/ambiguous requirements, minimize unrelated changes, and report tests/checks honestly before finishing.
 - User preferences and project-specific conventions take precedence over generic defaults.
+- Onboarding decisions were based on the actual existing `AGENTS.md` or an explicit user request; missing `.developer` alone did not enable onboarding.
+- Existing valid `.developer` files were preserved; new files and `.gitignore` changes required explicit approval.
+- Prefix syntax was validated; prefix uniqueness remains manually coordinated and was not asserted without evidence.
+- Git ignore and tracked-file status were checked when accessible, with unresolved risks reported; onboarding did not modify shared `AGENTS.md` rules without an explicit request.
 - The file is concise enough for coding agents to use; avoid duplicating README, specifications, or design documents.
 
 ## Suggested defaults (only if appropriate)
