@@ -226,8 +226,10 @@ def plan_skill_copies(source_root: Path, output_root: Path) -> list[tuple[str, P
                 status = path_status(destination)
                 if status is None:
                     actions.append(('CREATE', relative, content))
-                elif not stat.S_ISREG(status.st_mode) or destination.read_bytes() != content:
-                    raise RuleError(f"refusing to overwrite existing skill path: {destination}")
+                elif not stat.S_ISREG(status.st_mode):
+                    raise RuleError(f"expected a regular skill file: {destination}")
+                elif destination.read_bytes() != content:
+                    actions.append(('UPDATE', relative, content))
     if not found_bundle:
         raise RuleError(f"no skill bundles with SKILL.md found under {source}")
     return actions
@@ -238,7 +240,7 @@ def run() -> int:
     parser.add_argument('-o', '--output', type=Path, default=Path.cwd(), help='Output project root (default: current working directory)')
     parser.add_argument('--dry-run', action='store_true', help='Preview actions without modifying files')
     parser.add_argument('--check', action='store_true', help='Return nonzero when generated files are out of date; do not modify files')
-    parser.add_argument('--with-skills', action='store_true', help='Also copy skill bundles to .github/skills and .agents/skills without overwriting differing files')
+    parser.add_argument('--with-skills', action='store_true', help='Also copy skill bundles to .github/skills and .agents/skills (overwriting existing files)')
     parser.add_argument('--with-claude', action='store_true', help='Also generate Claude Code rules under .claude/rules/*.md')
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
@@ -252,10 +254,7 @@ def run() -> int:
         actions: list[tuple[str, Path, bytes | None]] = []
         for relative, content in sorted(desired.items()):
             if relative in existing:
-                old = existing[relative]
-                if not is_managed_rule(old):
-                    raise RuleError(f"refusing to overwrite unmanaged file: {output_root / relative}")
-                if old != content:
+                if existing[relative] != content:
                     actions.append(('UPDATE', relative, content.encode('utf-8')))
             else:
                 actions.append(('CREATE', relative, content.encode('utf-8')))
