@@ -1,7 +1,7 @@
 ---
 name: mk-review
 description: >-
-  Review Git diffs, pull requests, source code, and technical designs for correctness, maintainability, security, performance, and specification alignment. Use for code review, design review, pre-merge checks, review of AI-generated changes, or requests such as "mk-review", "review my changes", コードレビュー, 差分レビュー, and 設計レビュー. Produce evidence-based findings and a Markdown review report without modifying project code.
+  Perform read-only evidence-based review of Git diffs, PRs, code, and technical designs for correctness, maintainability, security, and spec alignment. Use for code/design/pre-merge/AI-diff reviews (コードレビュー, 差分レビュー, 設計レビュー).
 ---
 
 # mk-review
@@ -36,7 +36,7 @@ Perform an independent, evidence-based review of a bounded change. Report action
 
 ## Report persistence
 
-- Default report path: `docs/review/REV-<next-available-number>.md`, using a three-digit sequential identifier (apply `.developer` prefix rules from `references/artifact-dictionary.md` for new report filenames and `REV-F*` IDs). Never overwrite an existing report. If numbering cannot be established, use `REV-YYYYMMDD-HHMMSS.md`.
+- Default report path: `docs/review/REV-<next-available-number>.md`, using a three-digit sequential identifier (if `.developer` has valid `prefix=<PREFIX>` `[A-Z][A-Z0-9]{1,5}`, prepend `<PREFIX>` with no separator to new report filenames and `REV-F*` IDs; if missing in multi-dev mode or malformed, confirm/use `mk-agents`). Never overwrite an existing report. If numbering cannot be established, use `REV-YYYYMMDD-HHMMSS.md`.
 - If the user specified a different output path, honor it unless it would overwrite a file without permission.
 - If no filesystem write capability exists, provide the complete report inline and say it was not saved.
 - Follow [references/report-format.md](references/report-format.md). Write reports in the user's language (Japanese by default for Japanese requests); keep technical identifiers intact.

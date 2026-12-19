@@ -1,20 +1,15 @@
-# Evidence and execution report contract
+# Evidence & Execution Report Contract (`mk-tester`)
 
-## Run ID and destinations
+## Run ID & storage
+- Format: `RUN-<PREFIX>-<YYYYMMDDhhmmss>` (14-digit 24h UTC, e.g. `RUN-KOU-20261213054205`).
+- `<PREFIX>` (`[A-Z][A-Z0-9]{1,5}`): use valid `.developer` prefix; if `.developer` is malformed, warn and ask (no silent fallback); if missing in multi-dev mode, ask and recommend `mk-agents`; if absent in solo mode, use `LOCAL`.
+- Check both `docs/qa/executions/` and `.runner/` for collisions; reserve non-overwriting dirs (advance to next unused second on collision). Never overwrite, rename, or delete prior runs (including legacy sequential IDs).
+- `docs/qa/executions/<run-id>/`: write **only** `report.md` (no raw logs, per-case files, screenshots, or scripts).
+- `.runner/<run-id>/`: local-only detailed attempts, redacted screenshots/traces/logs, and one-run scripts (never permanent automation or wholesale copy of `docs/qa/examples/`). Configure tool outputs here before execution.
+- **Git exclusion gate:** Require `/.runner/` in root `.gitignore` (ask user approval before appending; preserve existing rules). In Git repos, verify `git check-ignore` on target paths and confirm `git ls-files -- .runner/` is empty. If unconfirmed, tracked, or redirected outside project, do **not** save local artifacts or untrack files—record the limitation and proceed only if safe without local storage.
 
-- Use `RUN-<PREFIX>-<YYYYMMDDhhmmss>` with a 14-digit UTC allocation timestamp (24-hour clock), e.g. `RUN-KOU-20261213054205`. Use a valid `.developer` prefix when available; if `.developer` exists but is malformed, warn and ask the user instead of silently falling back. Ask for a valid prefix (and recommend `mk-agents` onboarding) if `.developer` is missing in multi-developer mode; otherwise default to `LOCAL` in solo mode when `.developer` is absent.
-- Check both destination roots for the ID. Reserve the report directory with non-overwriting creation; if the ID already exists in either root, allocate a new timestamp at the next unused actual second. Do not overwrite, rename, or remove old runs, including legacy sequential RUNs.
-- Under `docs/qa/executions/<run-id>/`, write only `report.md`. Do not put raw logs, per-case files, screenshots, or scripts here.
-- After confirming Git exclusion, create project-root `.runner/` if needed and a new `.runner/<run-id>/` directory. Set browser/client output paths there before execution. Keep detailed attempts, redacted screenshots/traces and logs, and any generated one-run scripts there. Do not add permanent automation or copy `docs/qa/examples/` wholesale.
-- Before saving local artifacts, ensure the target project's root `.gitignore` excludes `/.runner/`; if missing, request user confirmation before appending `/.runner/` (without replacing existing rules). In a Git worktree, check that the path is ignored (e.g. `git check-ignore` on the intended artifact paths) and that `.runner/` has no tracked files (e.g. `git ls-files -- .runner/`). Do not write local artifacts if ignore protection cannot be confirmed, `.runner/` is tracked, or the destination redirects outside the project. Do not untrack files. Report the limitation in the summary; continue only if the run can proceed safely without local artifacts.
-
-## Shared summary
-
-- Record run ID, execution times, target environment, revision if known, tools, and scope (selected IDs or scenario and exclusions).
-- Aggregate `PASS`, `FAIL`, `BLOCKED`, `SKIPPED`, and `INCONCLUSIVE`. Show executed count and selected denominator separately from planned coverage. Summarize blockers, exclusions, inconclusive reasons, and cleanup or evidence limitations without adding per-case detail outside failures.
-- For each failed case, record its `TC-*` ID, a short expected/observed mismatch, minimal reproduction context or handoff, and an optional local evidence location. Note earlier failures during retries without inflating final failure counts. Treat local evidence as unavailable to someone who only has the repository.
-- Keep full step observations, expected and actual results, attempts, source case/requirement references, and evidence references local when safe to save.
-
-Never store credentials, raw auth headers, cookies, customer data, unredacted screenshots/traces, or unnecessarily large binary files. Follow project evidence retention and Git ignore policies. If evidence cannot be safely stored, note the limitation instead of inventing evidence.
-
-Reports are immutable historical records in principle: use a new RUN for later sessions, and preserve all attempts locally within a session. Reference the case source revision or recorded expected result so later case changes do not rewrite history.
+## Shared summary (`report.md`) & redaction
+- Include: RUN ID, timestamps, target env, revision (if known), tools, scope/exclusions, `PASS`/`FAIL`/`BLOCKED`/`SKIPPED`/`INCONCLUSIVE` counts (executed vs selected denominator, distinct from planned coverage), and blockers/cleanup/evidence limits.
+- Per failed case only: `TC-*` ID, concise expected vs observed diff, minimal repro/handoff context, and optional local evidence path (note retry failures separately without inflating final failure count; treat `.runner/` paths as unavailable to repo-only readers).
+- Keep full step observations, attempts, and case references local in `.runner/<run-id>/`.
+- Never store credentials, raw auth headers, cookies, PII, unredacted screenshots/traces, or oversized binaries. Reports are immutable historical records (use a new RUN for later sessions; cite case revision/expected result).

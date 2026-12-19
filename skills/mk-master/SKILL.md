@@ -1,7 +1,7 @@
 ---
 name: mk-master
 description: >-
-  Manage project tasks, epics, priorities, dependencies, blockers, decisions, change-derived work, and session handoffs in repository Markdown; use when asked for project status, what to do next, task addition or updates, backlog grooming, sprint or kanban planning, follow-up tasks after design or code changes, or Japanese requests such as タスク管理, 次やることを教えて, 進捗を整理して, バックログ更新.
+  Manage tasks, epics, priorities, dependencies, blockers, decisions, and handoffs in Markdown (tasks/). Use for project status, next actions, backlog grooming, planning, or change follow-up tasks (タスク管理, 次やることを教えて, 進捗整理, バックログ更新).
 ---
 # mk-master
 
@@ -13,7 +13,7 @@ Act as a lightweight project manager and Scrum/Kanban facilitator. Manage work i
 3. Before editing, inspect existing contents and working-tree changes; preserve user edits. Avoid duplicate IDs and duplicate tasks. Follow `references/task-management.md`.
 
 ## Select the workflow
-- **Add or change a task:** For an explicit user request, record a minimal Task or Epic immediately, using `inbox` when details are missing. Use stable `EPIC-0001` / `TASK-0001` / `DEC-0001` IDs (applying `.developer` prefix rules from `references/artifact-dictionary.md` for new IDs); do not fabricate acceptance criteria. When the request is ambiguous about the target, ask a focused question.
+- **Add or change a task:** For an explicit user request, record a minimal Task or Epic immediately, using `inbox` when details are missing. Use stable `EPIC-0001` / `TASK-0001` / `DEC-0001` IDs (if `.developer` has valid `prefix=<PREFIX>` `[A-Z][A-Z0-9]{1,5}`, prepend `<PREFIX>` with no separator to new IDs; if missing in multi-dev mode or malformed, confirm/use `mk-agents`); do not fabricate acceptance criteria. When the request is ambiguous about the target, ask a focused question.
 - **Discover follow-up work:** Analyze changes in requirements, design (DES-/CHG-IDs), implementation, or audits. Classify candidate tasks as required, conditional, recommended, or optional. Explain evidence, dependencies, and possible duplicates; **do not add AI-inferred follow-up tasks without user approval**. See `references/change-impact.md`.
 - **Mark complete:** Check acceptance criteria and available code/Git/test evidence; Git commits alone do not establish task completion. Clarify missing evidence when consequential. Update status only when justified, then reassess dependent tasks and propose new follow-ups without auto-registering them.
 - **Recommend next work:** Re-read the backlog and blockers, evaluate readiness, value, urgency, risk, dependency-unblocking benefit, effort, and available time. Recommend up to three tasks with reasons. **Do not change stored priorities without user approval.** See `references/priority-evaluation.md`.
