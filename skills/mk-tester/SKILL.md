@@ -1,7 +1,7 @@
 ---
 name: mk-tester
 description: >-
-  Execute existing mk-qa human-readable test cases against running Web applications and HTTP REST APIs, record concise RUN summaries under docs/qa/executions/, and keep detailed evidence in a Git-ignored .runner/ directory. Use for テスト実行, E2E動作確認, Web画面テスト, APIテスト, 回帰テスト実行, TCケースの実行. Never design or rewrite cases, generate permanent test automation, or modify application code.
+  Execute existing mk-qa human-readable test cases against running Web applications and HTTP REST APIs, record concise RUN summaries under docs/qa/executions/, and keep detailed evidence in a Git-ignored .runner/ directory. Use for running QA test cases, executing Web UI or HTTP API tests, E2E verification, regression test runs, or Japanese requests such as テスト実行, E2E動作確認, Web画面テスト, APIテスト, 回帰テスト実行, TCケースの実行. Never design or rewrite cases, generate permanent test automation, or modify application code.
 ---
 
 # mk-tester
@@ -11,7 +11,7 @@ Execute existing `mk-qa` test cases **in the current session**, not by generatin
 ## Ownership and hard boundaries
 
 - Read `docs/qa/README.md`, `test-plan.md`, `coverage.md`, `scenarios/<feature-name>.md`, and relevant `history/impact-analysis.md` as needed. These are **mk-qa-owned and read-only**.
-- Write only execution summaries and safe local run artifacts, plus the root `.gitignore` entry needed to protect `/.runner/`. Do not edit source, tests, specifications, designs, QA plans/cases/coverage/history, task registers, or Git history.
+- Write only execution summaries and safe local run artifacts, plus adding `/.runner/` to root `.gitignore` **only with user confirmation** when not already ignored. Do not edit source, tests, specifications, designs, QA plans/cases/coverage/history, task registers, or Git history.
 - Never generate persistent Playwright tests, API test collections, reusable automation scripts, or CI definitions. Ephemeral commands or in-memory automation for the immediate run are permitted within approved scope.
 - Use `SC-<AREA>-NNN` and `TC-<AREA>-NNN` verbatim; retain upstream requirement IDs or `QA-REF-NNN`. `QA-QNNN` denotes mk-qa questions. Do not mint or rename those IDs.
 - Do not turn a failure into an approved `BUG-*`, infer root cause, or fix code. Prepare evidence-backed candidates for mk-fix; refer ambiguous or defective cases to mk-qa.
@@ -37,6 +37,6 @@ Execute existing `mk-qa` test cases **in the current session**, not by generatin
 - `SKIPPED`: explicitly excluded from the run; record reason.
 - `INCONCLUSIVE`: executed but evidence or expected behavior is insufficient for a verdict.
 - For `Needs clarification`, block when ambiguity prevents safe execution; if already executed but impossible to judge, mark inconclusive. `Confirmed` is not evidence of execution.
-- Use `RUN-<PREFIX>-<YYYYMMDDhhmmss>` for both destinations. Write only a concise `docs/qa/executions/<run-id>/report.md` (run summary and failed case overviews). Store detailed steps, logs, sanitized screenshots/traces, and generated one-run scripts only under project-root `.runner/<run-id>/`. Use [assets/report-template.md](assets/report-template.md) and preserve existing runs.
+- Use `RUN-<PREFIX>-<YYYYMMDDhhmmss>` for both destinations, resolving `<PREFIX>` from `<project-root>/.developer` per [references/artifact-dictionary.md](references/artifact-dictionary.md) (defaulting to `LOCAL` only in solo mode when `.developer` is absent; warn and ask if `.developer` is malformed or missing in multi-developer mode). Write only a concise `docs/qa/executions/<run-id>/report.md` (run summary and failed case overviews). Store detailed steps, logs, sanitized screenshots/traces, and generated one-run scripts only under project-root `.runner/<run-id>/`. Use [assets/report-template.md](assets/report-template.md) and preserve existing runs.
 - Preserve original attempts when rerunning; report attempts and final disposition separately. Never rewrite earlier RUN records to reflect changed QA cases. Distinguish execution coverage from planned coverage.
 - If execution is impossible, still provide an honest BLOCKED report when the project repository and write access are available; otherwise explain why no file was saved.

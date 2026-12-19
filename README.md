@@ -140,10 +140,10 @@ Replace `../my-project` with your target repository path. Review the preview, th
 | Target | Generator output |
 | --- | --- |
 | GitHub Copilot | `.github/copilot-instructions.md` and `.github/instructions/*.instructions.md` |
-| Antigravity | `.agent/rules/*.md` (legacy workspace path) |
-| Claude Code | Not generated. Adapt selected rule bodies to `CLAUDE.md` or [`.claude/rules/`](https://code.claude.com/docs/en/memory) using Claude Code's format. |
+| Antigravity | `.agents/rules/*.md` |
+| Claude Code | `.claude/rules/*.md` (when `--with-claude` is passed; otherwise adapt selected rule bodies manually to `CLAUDE.md` or [`.claude/rules/`](https://code.claude.com/docs/en/memory)). |
 
-Check that your agent version recognizes generated files before relying on them. In particular, the generator puts a comment before YAML frontmatter, while [Antigravity's rule format](https://antigravity.google/docs/rules/) requires frontmatter at the start of each rule. If a generated rule is not loaded, use the documented format for a separate, manually maintained rule. Local files excluded from Git are not available to agents working only from the remote repository.
+Generated files place YAML frontmatter at line 1 (with the generated-file marker comment immediately after the closing `---`), matching both Antigravity and GitHub Copilot schemas. Local files excluded from Git are not available to agents working only from the remote repository.
 
 ## Repository map
 

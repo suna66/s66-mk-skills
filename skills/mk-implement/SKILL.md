@@ -1,7 +1,7 @@
 ---
 name: mk-implement
 description: >-
-  Implement software changes from Markdown specifications and designs with GitHub Copilot, Antigravity, or Claude Code agents; use for design-driven coding, new features, bug fixes, CHG-ID implementation handoffs, tests, and verification while following AGENTS.md and Git safeguards (including Japanese requests such as 設計書に沿って実装して, CHG-IDを実装して, 機能実装して).
+  Implement software changes from Markdown specifications and designs with GitHub Copilot, Antigravity, or Claude Code agents; use for design-driven coding, new features, localized clear-cause bug fixes, CHG-ID implementation handoffs, tests, and verification while following AGENTS.md and Git safeguards (including Japanese requests such as 設計書に沿って実装して, CHG-IDを実装して, 機能実装して).
 ---
 # mk-implement
 

@@ -80,11 +80,22 @@ def yaml_quote(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def generate(source_root: Path) -> dict[Path, str]:
+def is_managed_rule(content: str) -> bool:
+    """Return True if content carries the generated marker (either at line 1 or right after YAML frontmatter)."""
+    if content.startswith(MARKER + '\n'):
+        return True
+    match = FRONTMATTER.match(content)
+    if match:
+        rest = content[match.end():].lstrip('\n')
+        return rest.startswith(MARKER + '\n') or rest == MARKER
+    return False
+
+
+def generate(source_root: Path, *, with_claude: bool = False) -> dict[Path, str]:
     rules_dir = source_root / 'rules'
     if not rules_dir.is_dir():
         raise RuleError(f"rules directory not found: {rules_dir}")
-    files = sorted(rules_dir.rglob('*.md'))
+    files = sorted(rules_dir.rglob('*.md'), key=lambda p: p.relative_to(rules_dir).as_posix())
     if not files:
         raise RuleError(f"no .md rules found under {rules_dir}")
     desired: dict[Path, str] = {}
@@ -93,36 +104,52 @@ def generate(source_root: Path) -> dict[Path, str]:
         if source.is_symlink():
             raise RuleError(f"symlinked rule not supported: {source}")
         relative = source.relative_to(rules_dir)
+        rel_posix = relative.as_posix()
         name = relative.with_suffix('').as_posix().replace('/', '-')
         meta, body = parse_frontmatter(source.read_text(encoding='utf-8-sig'), source)
         description = str(meta.get('description', name))
         if '\n' in description:
             raise RuleError(f"{source}: multiline description unsupported")
-        antigravity = (f"{MARKER}\n---\ntrigger: " +
-                       ('always_on' if meta['activation'] == 'always' else 'glob') + '\n')
+        antigravity = (
+            "---\ntrigger: "
+            + ('always_on' if meta['activation'] == 'always' else 'glob')
+            + '\n'
+        )
         if meta['activation'] == 'glob':
             globs = meta['globs']
             assert isinstance(globs, list)
-            antigravity += 'globs:\n' + ''.join(f'  - {yaml_quote(g)}\n' for g in globs)
-        antigravity += f'description: {yaml_quote(description)}\n---\n\n{body}\n'
+            antigravity += f'globs: {yaml_quote(", ".join(globs))}\n'
+        antigravity += f'description: {yaml_quote(description)}\n---\n\n{MARKER}\n\n{body}\n'
         desired[Path('.agents/rules') / f'{name}.md'] = antigravity
         if meta['activation'] == 'always':
-            always.append((str(relative), body))
+            always.append((rel_posix, body))
+            if with_claude:
+                desired[Path('.claude/rules') / f'{name}.md'] = f'{MARKER}\n\n{body}\n'
         else:
             globs = meta['globs']
             assert isinstance(globs, list)
-            copilot = (f'{MARKER}\n---\napplyTo: {yaml_quote(",".join(globs))}\n'
-                       f'description: {yaml_quote(description)}\n---\n\n{body}\n')
+            copilot = (
+                f'---\napplyTo: {yaml_quote(",".join(globs))}\n'
+                f'description: {yaml_quote(description)}\n---\n\n{MARKER}\n\n{body}\n'
+            )
             desired[Path('.github/instructions') / f'{name}.instructions.md'] = copilot
+            if with_claude:
+                claude_paths = ''.join(f'  - {yaml_quote(g)}\n' for g in globs)
+                desired[Path('.claude/rules') / f'{name}.md'] = (
+                    f'---\npaths:\n{claude_paths}---\n\n{MARKER}\n\n{body}\n'
+                )
     if always:
         combined = '\n\n'.join(f'## {filename}\n\n{body}' for filename, body in always)
         desired[Path('.github/copilot-instructions.md')] = f'{MARKER}\n\n{combined}\n'
     return desired
 
 
-def managed_files(output_root: Path) -> dict[Path, str]:
+def managed_files(output_root: Path, *, with_claude: bool = False) -> dict[Path, str]:
     candidates = [output_root / '.github/copilot-instructions.md']
-    for folder, pattern in [('.github/instructions', '*.instructions.md'), ('.agents/rules', '*.md')]:
+    folders = [('.github/instructions', '*.instructions.md'), ('.agents/rules', '*.md')]
+    if with_claude:
+        folders.append(('.claude/rules', '*.md'))
+    for folder, pattern in folders:
         directory = output_root / folder
         if directory.is_dir():
             candidates.extend(directory.glob(pattern))
@@ -212,6 +239,7 @@ def run() -> int:
     parser.add_argument('--dry-run', action='store_true', help='Preview actions without modifying files')
     parser.add_argument('--check', action='store_true', help='Return nonzero when generated files are out of date; do not modify files')
     parser.add_argument('--with-skills', action='store_true', help='Also copy skill bundles to .github/skills and .agents/skills without overwriting differing files')
+    parser.add_argument('--with-claude', action='store_true', help='Also generate Claude Code rules under .claude/rules/*.md')
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
     if args.dry_run and args.check:
@@ -219,20 +247,20 @@ def run() -> int:
     source_root = Path(__file__).resolve().parents[2]
     output_root = args.output.resolve()
     try:
-        desired = generate(source_root)
-        existing = managed_files(output_root)
+        desired = generate(source_root, with_claude=args.with_claude)
+        existing = managed_files(output_root, with_claude=args.with_claude)
         actions: list[tuple[str, Path, bytes | None]] = []
         for relative, content in sorted(desired.items()):
             if relative in existing:
                 old = existing[relative]
-                if not old.startswith(MARKER + '\n'):
+                if not is_managed_rule(old):
                     raise RuleError(f"refusing to overwrite unmanaged file: {output_root / relative}")
                 if old != content:
                     actions.append(('UPDATE', relative, content.encode('utf-8')))
             else:
                 actions.append(('CREATE', relative, content.encode('utf-8')))
         for relative, content in sorted(existing.items()):
-            if relative not in desired and content.startswith(MARKER + '\n'):
+            if relative not in desired and is_managed_rule(content):
                 actions.append(('DELETE', relative, None))
         if args.with_skills:
             actions.extend(plan_skill_copies(source_root, output_root))

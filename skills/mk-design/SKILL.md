@@ -1,7 +1,7 @@
 ---
 name: mk-design
 description: >-
-  Create, review, and update Markdown software designs under docs/design/ and perform standalone evidence-based technical research before design decisions. Use for design creation and updates, specification change impact analysis, architecture decisions, Mermaid/SVG diagrams, technology and library comparisons, official documentation research, feasibility investigations, and research reports (設計書作成, 設計更新, 技術調査, ライブラリ比較, 実現可能性調査).
+  Create and update Markdown software designs under docs/design/ and perform standalone evidence-based technical research before design decisions. Use for design authoring, design updates, specification change impact analysis, architecture decisions (ADRs), Mermaid/SVG diagrams, technology and library comparisons, official documentation research, feasibility investigations, and research reports (設計書作成, 設計更新, 技術調査, ライブラリ比較, 実現可能性調査; use mk-review for independent read-only design reviews).
 ---
 
 # mk-design
@@ -20,7 +20,7 @@ Create and maintain implementation-ready software design documents from specific
 - Treat `docs/spec/**/*.md` as the source of truth for requirements. Never silently rewrite requirements. Inspect existing `docs/design/`, source code, configuration, tests, and `docs/reverse/` when relevant; distinguish documented intent from observed behavior.
 - Keep research findings, recommendations, and approved design decisions distinct. Research recommendations are **not** decisions and must never automatically change specifications, authoritative designs, ADRs, production code, or change history.
 - Preserve specification IDs where available; otherwise use human-readable requirement names and unambiguous heading labels (including parent heading names when needed). In generated **design documents**, never write specification file paths, Markdown links, relative links, URLs, or file-location pointers to specifications. Keep specification-to-design traceability through stable IDs or descriptive labels only. Links between design documents are allowed. Assign stable `DES-AREA-001`-style identifiers to design sections; never recycle retired identifiers.
-- **`.developer` prefix convention:** Before allocating new sequence filenames or IDs (`CHG-*`, `ADR-*`, `RES-*`, `DES-*`), check `<project-root>/.developer` (and `AGENTS.md` / existing `<PREFIX>`-prefixed artifacts) per `references/artifact-dictionary.md`. When `prefix=<PREFIX>` is active, prepend `<PREFIX>` directly before the numeric portion (e.g., `history/KOU0001-slug.md`, `CHG-KOU0001`, `ADR-KOU0001-slug.md`, `RES-KOU0001.md`, `DES-AUTH-KOU001`). If multi-developer mode is active and `.developer` is missing, ask for the prefix first.
+- **`.developer` prefix convention:** Apply `.developer` prefix rules from `references/artifact-dictionary.md` for newly minted sequence filenames and IDs (`CHG-*`, `ADR-*`, `RES-*`, `DES-*`, and `history/`).
 - Include L1 architecture overview and L2 module, API, data, and processing design by default in design mode. Expand to L3 class, function, algorithm, and edge-case design only where complexity warrants it.
 - Cover application, API, database, and infrastructure design as applicable. Include dedicated CI/CD, operations monitoring, deployment, or security design **only when explicitly requested**. Still address authentication, authorization, data protection, and error handling essential to requested features.
 - Prefer Markdown and Mermaid. Use SVG only when Mermaid cannot express the intended design accurately; keep textual explanations alongside diagrams.
@@ -33,9 +33,9 @@ Create and maintain implementation-ready software design documents from specific
 2. Gather internal evidence from relevant code, manifests and lockfiles, configuration, design, specifications, and reverse-engineering reports. For external facts, search current authoritative sources when available, prioritizing official specifications, vendor documentation, release notes, and primary repositories. Never imply live verification if browsing is unavailable.
 3. Capture source title/URL, access date, version or environment applicability, and relevant evidence for material external claims. Avoid exposing internal project details in public search queries. Clearly mark unverified, conflicting, or outdated information.
 4. Separate **observed facts**, **inferences**, **alternatives**, **trade-offs**, **recommendation**, **risks**, and **open questions**. Compare candidates against explicit criteria (e.g., compatibility, maintainability, cost, security, performance, migration effort); distinguish measured data from estimates.
-5. Write a standalone report to `docs/design/research/RES-NNNN.md` (or `RES-<PREFIX>NNNN.md` when `.developer` is active) using the next unused four-digit ID; preserve IDs and prior reports. Suggested headings: Purpose and Scope; Context and Constraints; Method and Sources; Findings and Evidence; Alternatives and Comparison; Recommendation (not approved); Risks and Unknowns; Next Steps and Handoff; Revision History. Record requirement/design IDs when relevant, but do not turn the report into an authoritative design.
+5. Write a standalone report to `docs/design/research/RES-NNNN.md` (or `RES-<PREFIX>NNNN.md` per `.developer` rules) using the next unused four-digit ID and [assets/templates/research.md](assets/templates/research.md) as a starting template; preserve IDs and prior reports. Record requirement/design IDs when relevant, but do not turn the report into an authoritative design.
 6. For follow-up on the same question, append a dated revision with changed findings and source freshness, rather than silently replacing historical rationale. Use a new ID for a materially different question. Research can conclude with unresolved questions and no recommendation when evidence is insufficient.
-7. **PoC is optional and requires explicit approval before creation or execution.** Isolate approved PoC artifacts under `docs/design/research/RES-NNNN/poc/` (alongside the report), document setup and cleanup, and never alter production files, shared infrastructure, or persistent data. Request separate approval for operations with external effects, costs, or elevated privileges. Record environment, commands, reproducibility, and measured results; never represent a PoC as production validation.
+7. **PoC is optional and requires explicit approval before creation or execution.** Isolate approved PoC artifacts under `docs/design/research/RES-NNNN/poc/` (or `RES-<PREFIX>NNNN/poc/` alongside the report), document setup and cleanup, and never alter production files, shared infrastructure, or persistent data. Request separate approval for operations with external effects, costs, or elevated privileges. Record environment, commands, reproducibility, and measured results; never represent a PoC as production validation.
 8. If research leads to design work, present the proposed decision and affected design IDs, obtain user approval, then switch to design mode. Do not create ADRs or `CHG-*` entries solely for research.
 
 ## Create a new design
@@ -43,8 +43,8 @@ Create and maintain implementation-ready software design documents from specific
 - Read specifications, existing assets, constraints, and open questions (if `docs/reverse/handoff/mk-design.md` exists, treat it as observed-code draft input, not authoritative design). Consult relevant research reports as non-authoritative evidence.
 - Select a right-sized `docs/design/` layout. Consult `references/design-principles.md`, `references/document-structure.md`, and `references/detailed-design.md` when present.
 - Propose architecture, component responsibilities, interfaces, data structures, flows, failure behavior, diagrams, and significant ADRs. Consult `references/diagram-guidelines.md` when present.
-- Review coverage and consistency, including checking that no generated design document contains a specification path or link; ask about consequential unresolved choices. Write approved design as authoritative documentation.
-- Record initial design as `CHG-0001` using `assets/templates/change-history.md` when present; do not create an implementation handoff index.
+- Review coverage and consistency, including checking that no generated design document contains a specification path or link; present the proposed design and consequential unresolved choices for approval before writing authoritative design documentation.
+- After approval, write the design files, record initial design as `CHG-0001` (or `CHG-<PREFIX>0001`) using `assets/templates/change-history.md` when present (do not create an implementation handoff index), and run `scripts/validate_design.py` and `scripts/check_traceability.py` when present and the environment permits.
 
 ## Update an existing design
 
@@ -67,6 +67,7 @@ Use these existing companion files when available in the installed mk-design pac
 - `references/traceability.md`: requirements-to-design mapping.
 - `references/review-checklist.md`: acceptance criteria.
 - `references/artifact-dictionary.md`: default output paths, IDs, and cross-skill read rules (project `AGENTS.md` overrides defaults).
+- `assets/templates/`: starter templates for `architecture.md`, `component.md`, `api.md`, `data-model.md`, `adr.md`, `change-history.md`, and `research.md`.
 
 ## Final response
 

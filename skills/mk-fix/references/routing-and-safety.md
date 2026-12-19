@@ -14,7 +14,7 @@ Size alone (Small/Medium/Large) never overrides specification/design impact.
 
 - A request to fix starts investigation and planning; it is not approval of an unseen plan.
 - Present the specific proposed changes, expected impact, risk, validation strategy, and intended downstream skills.
-- Wait for an explicit user instruction to execute **that reviewed plan** before modifying implementation through downstream skills.
+- Wait for an explicit user instruction to execute **that reviewed plan** before modifying implementation through downstream skills. Once received, record `State: Approved`, user authorization evidence, and approved scope in `fix-plan.md` (`## Execution approval`) **before** delegating to `mk-implement` (which verifies that record), and record post-fix results in `verification.md` during Review mode.
 - If new findings materially alter scope or risk, present a revised plan and seek approval again.
 - If skill invocation is unavailable, write a self-contained handoff with the skill name, required inputs, expected output, and acceptance criteria. Do not claim delegation succeeded.
 

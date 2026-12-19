@@ -30,7 +30,7 @@ The output `AGENTS.md` should be concise, repository-specific, and written in En
 ## Completion and Safety Rules
 - Run relevant build, lint/typecheck, and test checks before reporting completion; state exactly which commands ran, their outcomes, and any skipped checks.
 - Clarify behavior-affecting ambiguities before implementing; do not silently invent requirements.
-- [If multi-developer prefix mode is enabled: Maintain a gitignored `.developer` file (`prefix=<PREFIX>`, 2–6 uppercase alphanumeric chars) at the project root before allocating new `mk-*` sequence filenames or IDs; never commit `.developer` or write personal prefixes into `AGENTS.md`.]
+- [If multi-developer prefix mode is enabled: Maintain a gitignored `.developer` file (`prefix=<PREFIX>`, 2–6 uppercase ASCII letters/digits starting with a letter `[A-Z][A-Z0-9]{1,5}`) at the project root before allocating new `mk-*` sequence filenames or IDs; never commit `.developer` or write personal prefixes into `AGENTS.md`.]
 - [Optional — if `mk-master` milestone reporting is enabled: After substantial milestones (design change, implementation, test execution, review/audit), append a concise `mk-master` handoff summary (IDs, artifact paths, proposed status/task updates) in chat and update `tasks/` only after explicit user approval.]
 - [files or operations requiring extra care, e.g., generated files, migrations, deployments]
 - Avoid unrelated refactors and never expose secrets or credentials.

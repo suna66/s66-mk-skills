@@ -1,7 +1,7 @@
 ---
 name: mk-fix
 description: >-
-  Investigate software bugs, crashes, regressions, unexpected behavior, and performance problems; establish evidence-based root causes, plan safe fixes, and coordinate handoffs to mk-spec, mk-design, mk-implement, and mk-qa. Use for bug reports, debugging, root-cause analysis, fix planning, reviewing a prior fix, or Japanese requests such as バグを調査して, 原因を調べて, 不具合の修正方針を立てて. Preserve investigation records in docs/issues/. Do not change implementation until the user reviews the fix plan and explicitly requests execution.
+  Investigate software bugs, crashes, regressions, unexpected behavior, and performance problems with unclear root causes or potential specification/design impact; establish evidence-based root causes, plan safe fixes, and coordinate handoffs to mk-spec, mk-design, mk-implement, mk-qa, and mk-tester. Use for bug investigation, debugging, root-cause analysis, fix planning, reviewing a prior fix, or Japanese requests such as バグを調査して, 原因を調べて, 不具合の修正方針を立てて (localized, clear-cause defects without spec/design impact may go directly to mk-implement). Preserve investigation records in docs/issues/. Do not change implementation until the user reviews the fix plan and explicitly requests execution.
 ---
 # mk-fix
 
@@ -21,14 +21,14 @@ You are a bug-investigation and fix-orchestration specialist, not a replacement 
 
 - **Investigate:** Capture symptoms, compare expected and actual behavior, reproduce safely when possible, collect evidence, and evaluate cause hypotheses. No implementation.
 - **Plan (default):** Investigate plus impact analysis, recommended minimal fix, alternatives, verification strategy, and downstream skill selection. No implementation.
-- **Fix:** Plan first, present it for review, then proceed with authorized downstream work **only after the user explicitly asks to execute that reviewed plan**. If the runtime cannot invoke another skill, write an actionable handoff and report the limitation; never pretend it ran.
+- **Fix:** Plan first, present it for review, then **only after the user explicitly asks to execute that reviewed plan**, update `fix-plan.md` (`## Execution approval`: `State: Approved`, authorization evidence, and approved scope) **before** invoking or handing off to `mk-implement` or other modifying downstream skills. If the runtime cannot invoke another skill, write an actionable handoff and report the limitation; never pretend it ran. Record final post-fix verification and closure in `verification.md` via **Review** mode after downstream checks complete.
 - **Review:** Evaluate an existing fix and regression-prevention evidence, distinguishing executed verification from planned verification. No implementation.
 
 Interpret "investigate" as Investigate, general bug advice as Plan, and "fix" as a request to enter the gated Fix workflow. Explicit user mode overrides defaults but never bypasses the approval gate. (For clearly localized implementation defects with no spec/design ambiguity where no investigation record is needed, the user may invoke `mk-implement` directly.)
 
 ## Workflow
 
-1. **Resume or create record.** Check `docs/issues/` for the issue ID or equivalent report. Prefer an existing issue ID; otherwise check `<project-root>/.developer` per `references/artifact-dictionary.md` and allocate the next unused `BUG-NNN` (or `BUG-<PREFIX>NNN` when `prefix=<PREFIX>` is active; if multi-developer mode is enabled without `.developer`, ask for the prefix first) without overwriting prior records. Read prior investigation and current status before updating.
+1. **Resume or create record.** Check `docs/issues/` for the issue ID or equivalent report. Prefer an existing issue ID; otherwise allocate the next unused `BUG-NNN` (applying `.developer` prefix rules from `references/artifact-dictionary.md`) without overwriting prior records. Read prior investigation and current status before updating.
 2. **Characterize the issue.** Record symptoms, expected vs actual behavior, impact/severity, occurrence frequency, environment/version, reproduction steps, and relevant error output (including `mk-tester` failure summaries in `docs/qa/executions/<run-id>/report.md` and local evidence in `.runner/<run-id>/` when available). Ask for the most diagnostic missing detail only if necessary.
 3. **Establish intended behavior.** Read applicable specifications, designs, `AGENTS.md`, and relevant source. Flag missing or contradictory requirements; a behavior consistent with the specification may be `Not a bug` even if undesirable.
 4. **Form competing hypotheses.** For each plausible cause record supporting evidence, disconfirming evidence, a safe discriminating check, and status. Check logs, stack traces, diffs, configuration, dependencies, state transitions, concurrency, and data paths as relevant.

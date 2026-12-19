@@ -1,6 +1,6 @@
 # rule-gen
 
-`rules/**/*.md` の原本から GitHub Copilot / Antigravity 用のルールを生成します。`--with-skills` を付けると、ルールと一緒にスキルも配置できます。Python 3.11+、uv、追加依存なし。
+`rules/**/*.md` の原本から GitHub Copilot / Antigravity（および `--with-claude` で Claude Code）用のルールを生成します。`--with-skills` を付けると、ルールと一緒にスキルも配置できます。Python 3.11+、uv、追加依存なし。
 
 ## 配置
 
@@ -40,7 +40,7 @@ uv run --project tools/rule-gen tools/rule-gen/generate-rules.py -o ../another-p
 
 このリポジトリの `skills/` 直下で `SKILL.md` を持つスキルを、付属ファイルごと `.github/skills/<スキル名>/` と `.agents/skills/<スキル名>/` にコピーします（Pythonのキャッシュは除外）。既存の同一ファイルはそのまま、内容が異なるファイルがあれば書き込み前にエラーで中止します。追加ファイルはコピーしますが、コピー先のファイルは削除しません。更新で衝突した場合は、既存の変更を確認し、必要に応じてバックアップしたうえで衝突を解消してから再実行してください。
 
-`--dry-run` と `--check` は、ルールとスキルの両方が対象です。コピーが必要なファイルがあれば `--check` は1、衝突があれば2を返します。`--with-skills` を指定しなければ、従来どおりルールのみを処理します。Antigravity のルール出力先 `.agent/rules/` は変わりません。
+`--dry-run` と `--check` は、ルールとスキルの両方が対象です。コピーが必要なファイルがあれば `--check` は1、衝突があれば2を返します。`--with-skills` を指定しなければ、従来どおりルールのみを処理します。Antigravity のルール出力先 `.agents/rules/` は変わりません。`--with-claude` を付けると `.claude/rules/<名前>.md` も生成します。
 
 ## 原本の書式
 
@@ -77,8 +77,9 @@ activation: always
 
 ## 生成先
 
-- `always`: `.github/copilot-instructions.md` に辞書順で統合、`.agent/rules/<名前>.md` に `always_on` で生成。
-- `glob`: `.github/instructions/<名前>.instructions.md` に `applyTo` で生成、`.agent/rules/<名前>.md` に `trigger: glob` で生成。
+- `always`: `.github/copilot-instructions.md` に辞書順で統合、`.agents/rules/<名前>.md` に `always_on` で生成（`--with-claude` 時は `.claude/rules/<名前>.md` に frontmatter なしで生成）。
+- `glob`: `.github/instructions/<名前>.instructions.md` に `applyTo` で生成、`.agents/rules/<名前>.md` に `trigger: glob`（カンマ区切り `globs` 文字列）で生成（`--with-claude` 時は `.claude/rules/<名前>.md` に `paths:` リストで生成）。
+- YAML frontmatter を持つ生成ファイルでは、仕様準拠のため `---` を1行目に配置し、自動生成コメントは閉じ `---` の直後に挿入します。
 - `<名前>` は `rules/` からの相対パスのディレクトリ区切りを `-` に置換したものです。例：`language/typescript.md` → `language-typescript`。
 - `AGENTS.md` は生成しません。
 
@@ -95,7 +96,8 @@ activation: always
 ```gitignore
 .github/copilot-instructions.md
 .github/instructions/
-.agent/rules/
+.agents/rules/
+.claude/rules/
 tools/rule-gen/.venv/
 ```
 

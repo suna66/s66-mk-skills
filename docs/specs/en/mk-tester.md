@@ -124,10 +124,10 @@ docs/qa/executions/
     ...                      # Detailed execution records, images, logs, temporary scripts
 ```
 
-- `RUN-<PREFIX>-<YYYYMMDDhhmmss>`: Stable ID per execution unit. Use 24-hour UTC time. Use a valid `.developer` prefix; in multi-developer mode, confirm if missing or invalid. Otherwise, use `LOCAL` when unset or invalid. Avoid collisions in both output destinations, and do not modify or delete past runs including legacy sequential IDs.
+- `RUN-<PREFIX>-<YYYYMMDDhhmmss>`: Stable ID per execution unit. Use 24-hour UTC time. Use a valid `.developer` prefix; if `.developer` exists but is malformed, warn and confirm with the user rather than silently falling back. In multi-developer mode when `.developer` is absent, confirm and recommend setup via `mk-agents`; otherwise when `.developer` is absent, use `LOCAL`. Avoid collisions in both output destinations, and do not modify or delete past runs including legacy sequential IDs.
 - `SC-<AREA>-NNN`, `TC-<AREA>-NNN`: Reference existing IDs managed by `mk-qa` as-is. When `QA-REF-NNN` is used, map it to the requirement description in `coverage.md`.
 - `BUG-*`: Issued by `mk-fix` / existing bug management. `mk-tester` does not register them as authoritative records without authorization.
-- `/.runner/` is required in the project root `.gitignore`. If missing, add it while preserving existing rules. Under Git control, verify that exclusion is effective and no tracked files exist; if protection cannot be guaranteed, do not save details. Follow secret masking, size, and retention policies for local evidence as well, and record the reason if saving is not possible.
+- `/.runner/` is required in the project root `.gitignore`. If missing, ask for user confirmation before appending it while preserving existing rules (if not approved, do not save details under `.runner/` and record the reason). Under Git control, verify that exclusion is effective and no tracked files exist; if protection cannot be guaranteed, do not save details. Follow secret masking, size, and retention policies for local evidence as well, and record the reason if saving is not possible.
 
 ### Required Items in report.md
 
