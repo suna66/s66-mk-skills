@@ -98,7 +98,7 @@ Paths below are relative to the **project where the skill is used**, not this re
 | [`mk-verify`](skills/mk-verify/SKILL.md) | Verify traceability and consistency across requirements, designs, implementation, QA, and tasks without changing source artifacts | `docs/verify/VER-NNN.md` |
 | [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate bugs and propose fix plans before requesting explicit approval to execute them | `docs/issues/<id>/` |
 | [`mk-master`](skills/mk-master/SKILL.md) | Prioritize tasks, track dependencies, and save session handoffs | `tasks/` by default; `issues/` if selected or already established |
-| [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents | `AGENTS.md` |
+| [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents, and onboard local `.developer` prefixes when enabled or requested | `AGENTS.md` (and gitignored `.developer` on approval) |
 | [`mk-reverse`](skills/mk-reverse/SKILL.md) | Analyze existing code and architecture, record evidence and unknowns, and prepare handoffs for formal documentation | `docs/reverse/` |
 | [`mk-project-audit`](skills/mk-project-audit/SKILL.md) | Review repository structure, Git hygiene, CI, and secrets in current files | `docs/audit/project-audit.md` |
 | [`mk-dependency-audit`](skills/mk-dependency-audit/SKILL.md) | Review dependency vulnerabilities, licenses, and upgrade options | `docs/audit/dependency-audit.md` |
@@ -120,7 +120,7 @@ To prevent filename and ID collisions across developers and Git branches (such a
 
 1. Create `<project-root>/.developer` (e.g., via `mk-agents`) containing `prefix=<PREFIX>` (`2–6` uppercase ASCII letters/digits starting with a letter, such as `prefix=KOU`).
 2. Keep `.developer` in `.gitignore` (never commit it) and record only the shared policy—never personal prefix values—in `AGENTS.md`.
-3. When `.developer` is present, skills prepend `<PREFIX>` directly before the numeric portion of new sequence filenames and IDs (e.g., `CHG-KOU0001`). `mk-tester` instead uses a UTC timestamp, e.g., `RUN-KOU-20261213054205`. If multi-developer mode is active and `.developer` is missing, skills ask for your prefix before allocating IDs. See [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md) for the full rule.
+3. When `.developer` is present, skills prepend `<PREFIX>` directly before the numeric portion of new sequence filenames and IDs (e.g., `CHG-KOU0001`). `mk-tester` instead uses a UTC timestamp, e.g., `RUN-KOU-20261213054205`. If multi-developer mode is active and `.developer` is missing—or if `.developer` is malformed—skills pause ID allocation, ask the user, and guide setup via `mk-agents`. See [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md) for the full rule.
 
 ## Use the coding rules
 
@@ -129,13 +129,13 @@ The files under `rules/` are **source files**, not agent-ready configuration. Se
 - [Core rules](rules/core/): [architecture](rules/core/architecture.md), [testing](rules/core/testing.md), [security](rules/core/security-general.md), [change management](rules/core/change-management.md), and [AI agent guidance](rules/core/ai-agent-general.md).
 - [Language rules](rules/language/): [Bash](rules/language/bash.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
 
-[`rule-gen`](tools/rule-gen/README.md) converts source rules for Copilot and Antigravity. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
+[`rule-gen`](tools/rule-gen/README.md) converts source rules for Copilot, Antigravity, and (optionally with `--with-claude`) Claude Code. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
 
 ```sh
 uv run --project tools/rule-gen tools/rule-gen/generate-rules.py --output "../my-project" --dry-run
 ```
 
-Replace `../my-project` with your target repository path. Review the preview, then remove `--dry-run` to write files. The generator refuses to overwrite manually maintained files at the same paths.
+Replace `../my-project` with your target repository path. Review the preview, then remove `--dry-run` to write files. Existing files at generated target paths are overwritten when content differs (unrelated custom files without the generated marker are preserved, and symlinks are refused).
 
 | Target | Generator output |
 | --- | --- |
@@ -152,6 +152,7 @@ Generated files place YAML frontmatter at line 1 (with the generated-file marker
 - [`tools/rule-gen/`](tools/rule-gen/): Rule generator and usage notes.
 - [`tools/copy-skills/`](tools/copy-skills/): Copies generated `.github` and `.agents` directories to a target project directory.
 - [`tools/sync-artifact-dictionary/`](tools/sync-artifact-dictionary/): Syncs `docs/artifact-dictionary.md` into every skill's `references/artifact-dictionary.md`.
+- [`tools/refactor-skill/`](tools/refactor-skill/SKILL.md): Maintainer skill for auditing, modernizing, and safely optimizing Agent Skills (`SKILL.md` and `references/`).
 - [`docs/artifact-dictionary.md`](docs/artifact-dictionary.md): Canonical dictionary of output paths, entrypoints, IDs, statuses, and cross-skill reading rules.
 - [`docs/specs/`](docs/specs/) (Japanese) and [`docs/specs/en/`](docs/specs/en/) (English): Specifications for the skills in this repository. This is separate from `docs/spec/`, where `mk-spec` writes requirements in a target project by default.
 - [`docs/howto.md`](docs/howto.md) and [`docs/howto.ja.md`](docs/howto.ja.md): English and Japanese usage guides.
