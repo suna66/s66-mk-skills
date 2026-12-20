@@ -127,7 +127,7 @@ To prevent filename and ID collisions across developers and Git branches (such a
 The files under `rules/` are **source files**, not agent-ready configuration. Select or adapt rules that match your project:
 
 - [Core rules](rules/core/): [architecture](rules/core/architecture.md), [testing](rules/core/testing.md), [security](rules/core/security-general.md), [change management](rules/core/change-management.md), and [AI agent guidance](rules/core/ai-agent-general.md).
-- [Language rules](rules/language/): [Bash](rules/language/bash.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
+- [Language rules](rules/language/): [Bash](rules/language/bash.md), [C](rules/language/c.md), [C++](rules/language/cpp.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
 
 [`rule-gen`](tools/rule-gen/README.md) converts source rules for Copilot, Antigravity, and (optionally with `--with-claude`) Claude Code. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
 

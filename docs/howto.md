@@ -38,6 +38,7 @@ flowchart LR
     Fix -.-> Design
     Fix -.-> Impl
     Fix -. "Regression test design" .-> QA
+    Fix -. "Post-fix live re-test" .-> Tester
     Reverse["mk-reverse<br/>(docs/reverse/)"] -. "Evidence-based handoff" .-> Spec
     Reverse -.-> Design
     Reverse -.-> QA
@@ -69,7 +70,7 @@ flowchart LR
 | **mk-verify** | Static consistency and traceability across requirements, design, implementation, QA, and tasks | `docs/verify/VER-NNN.md` | `V-R001` (trace row), `VER-F001` (finding) | No; report only |
 | **mk-fix** | Bug investigation, root cause, approval-gated fix plan | `docs/issues/<id>/` | `BUG-001` or existing ID | No; delegates changes |
 | **mk-master** | Epics, tasks, dependencies, session handoffs | Root `tasks/` by default | `EPIC-0001`, `TASK-0001`, `DEC-0001` | No |
-| **mk-agents** | Project-specific agent conventions | `AGENTS.md` | N/A | No |
+| **mk-agents** | Project-specific agent conventions and local `.developer` onboarding | `AGENTS.md` (gitignored `.developer` on approval) | N/A | No |
 | **mk-project-audit** | Structure, conventions, Git hygiene, current-file secrets | `docs/audit/project-audit.md` | `PAUD-001` | Approved `fix` only; secret fixes proposed only |
 | **mk-dependency-audit** | Vulnerabilities (OSV/NVD), licenses, dependency upgrades | `docs/audit/dependency-audit.md` | `DAUD-001` | Approved `fix` only |
 | **mk-security-review** | Local IaC, web API, mobile security review | `docs/security/` (`security-review.md`, `threat-model.md`, `security-test-plan.md`) | `SEC-001`, `ST-001` | Individually approved local `fix` only |
@@ -184,6 +185,17 @@ Use stable IDs to track changes and reduce rework. For broad changes, first ask 
 7. **Update task status (`mk-master`)**
    > "Check unresolved review and verification findings before deciding whether `TASK-0012` meets its completion criteria."
 
+### Scenario C-2: Standalone Technical Research Before Design (`mk-design` `research` mode)
+
+When you need to compare libraries, verify feasibility, or inspect official documentation before committing to a design or ADR:
+
+1. **Run research without mutating authoritative designs**
+   > "Use `mk-design` in `research` mode to compare SQLite vs. DuckDB for our local analytics workload, separating facts, trade-offs, and open questions."
+   - Writes a non-authoritative report to `docs/design/research/RES-NNNN.md` (`RES-<PREFIX>NNNN.md` in `.developer` mode) without auto-updating designs, ADRs, or `CHG-*`.
+   - Any optional PoC requires **separate explicit approval** and stays isolated under `docs/design/research/RES-NNNN/poc/`.
+2. **Promote to design only after approval**
+   > "Adopt the recommendation in `RES-0001` and switch `mk-design` to `design` mode to update the architecture and ADR."
+
 ### Scenario D: Bug Investigation and Fixes
 
 Choose based on how well the cause is understood.
@@ -191,8 +203,9 @@ Choose based on how well the cause is understood.
 - **Unknown cause, possible requirement/design impact, or need for an investigation record: use `mk-fix`.**
   1. > "Use `mk-fix` to investigate token refresh failures under concurrent requests and propose a fix plan."
   2. Review `docs/issues/BUG-001/investigation.md`, `fix-plan.md`, and `verification.md`. Even if the initial request says "fix it," do not start downstream changes until the plan has been reviewed and execution explicitly approved.
-  3. > "Execute the approved `BUG-001` plan. Update requirements/design as needed, use `mk-qa` for regression scenarios, and `mk-implement` for code and tests."
-  4. Record actual checks, unperformed checks, and residual risks in `verification.md`. If the agent cannot invoke another skill, hand off explicitly.
+  3. > "Execute the approved `BUG-001` plan. Record approval in `fix-plan.md`, update requirements/design as needed, use `mk-qa` for regression scenarios, and `mk-implement` for code and tests."
+     - `mk-fix` updates `fix-plan.md` (`## Execution approval`: `State: Approved`, authorization evidence, approved scope) **before** delegating to `mk-implement`, which verifies that approval record.
+  4. After fixes and tests (plus optional `mk-tester` live Web/API re-execution when warranted), run `mk-fix` in **Review** mode to record actual checks, unperformed checks, and residual risks in `verification.md`. If the agent cannot invoke another skill, hand off explicitly.
   5. Optionally use `mk-review` for the patch and `mk-verify` when multiple artifacts changed.
 - **Clear, localized implementation bug with no specification or design change: use `mk-implement` directly.**
   > "Use `mk-implement` to fix this boundary-condition bug and add a regression test."
@@ -203,7 +216,7 @@ Use `mk-master` as a lightweight project coordinator.
 
 - **Start of day:**
   > "Use `mk-master` to summarize progress and recommend what to do next."
-  - Reload `backlog.md`, scan latest existing outputs from other `mk-*` skills (`CHG-*`, `RUN-*`, `REV-*`, `VER-*`, `INT-F*`, `BUG-*`, `PAUD-*`/`DAUD-*`/`SEC-*`) plus read-only Git state to surface unreflected changes as proposed updates, consider blockers and dependencies, and suggest up to three tasks.
+  - Reload `backlog.md`, scan latest existing outputs from other `mk-*` skills (`CHG-*`, `RES-*`, `RUN-*`, `REV-*`, `VER-*`, `INT-F*`, `BUG-*`, `PAUD-*`/`DAUD-*`/`SEC-*`) plus read-only Git state to surface unreflected changes as proposed updates, consider blockers and dependencies, and suggest up to three tasks.
   - *(Optional)* If you want agents to append a short `mk-master` handoff summary in chat after major milestones, enable that opt-in rule in `AGENTS.md` via `mk-agents` (other skills still never auto-edit `tasks/` without approval).
 - **End of day:**
   > "We're done for today. Save a handoff with `mk-master`."
@@ -254,8 +267,9 @@ When `mk-qa` scenarios (`docs/qa/scenarios/*.md`) exist and the application or H
    > "Run `mk-tester` on `SC-AUTH-001` against `http://localhost:3000` using our local test account, and save the run summary and failure overviews."
    - Confirms target URL, environment, auth, allowed side effects, and available tools (e.g., Playwright CLI/MCP or HTTP client/`curl`). Missing prerequisites result in `BLOCKED` rather than fabricated runs.
 2. **Review `docs/qa/executions/<run-id>/report.md` and hand off**
-   - Inspect the counts by status and failed case overviews. Redacted screenshots and one-run scripts stay in Git-ignored `.runner/<run-id>/`.
+   - Inspect the counts by status and failed case overviews. Redacted screenshots and one-run scripts stay in Git-ignored `.runner/<run-id>/` (`mk-tester` asks user confirmation before appending `/.runner/` to `.gitignore` and refuses to write local details if ignore protection cannot be confirmed).
    - For Web UI cases, `mk-tester` uses relevant Playwright examples under `docs/qa/examples/` as read-only guidance.
+   - If `.developer` exists but is malformed, `mk-tester` warns and asks instead of silently falling back to `LOCAL`.
    - Route `FAIL` items to `mk-fix` as failure candidates, and ambiguous/defective cases (`Needs clarification` / `INCONCLUSIVE`) back to `mk-qa`.
 
 ### Scenario F-4: Periodic Team Integration Audit (`mk-integrate`)
@@ -282,6 +296,7 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
 | Taking over undocumented code | `mk-reverse` → review evidence/questions → `mk-spec` / `mk-design` / `mk-qa` → approved `mk-master` tasks |
 | Reanalyzing existing code | `mk-reverse update` → examine changes/conflicts → update through owning skills |
 | New feature | `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
+| Standalone technology comparison / feasibility study | `mk-design` (`research` mode → `RES-NNNN.md`, optional approved PoC) → approved transition to `mk-design` (`design` mode) |
 | Major requirement change | `mk-master` impact planning → `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
 | Small requirement change | `mk-spec` → `mk-design` / `mk-qa` as needed → `mk-implement` → focused `mk-review` / `mk-verify` |
 | Minor UI fix or local refactor | `mk-implement`; add `mk-review` and other skills if behavior, design, or regression risk warrants it |
@@ -305,7 +320,7 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
 3. **Do not mix sources of truth.**
    - If implementation reveals a requirement conflict, hand it back to `mk-spec` rather than silently rewriting the spec. Task status belongs in `backlog.md`; implementation history belongs in Git. `docs/design/history/` tracks design changes, not implementation progress. Do not create `implementation/pending.md` as a design-side progress ledger.
 4. **Include stable IDs in prompts, commits, and PR descriptions.**
-   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `TC-AUTH-001`, `RUN-LOCAL-20261213054205`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`, `INT-F001`. IDs help agents find the correct scope and evidence.
+   - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `RES-0001`, `TC-AUTH-001`, `RUN-LOCAL-20261213054205`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`, `INT-F001`. IDs help agents find the correct scope and evidence.
 5. **Use bundled structural validation scripts.**
    - Pass the project root to `mk-design` scripts `scripts/validate_design.py` and `scripts/check_traceability.py`; pass `backlog.md` to `mk-master` scripts `scripts/validate_backlog.py` and `scripts/analyze_dependencies.py`. These catch structural issues such as duplicate IDs, broken local links, and dependency cycles; they do not prove requirements or design correctness.
 6. **Separate reverse engineering from formal requirements.**
@@ -313,4 +328,21 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
 7. **Do not confuse review, static verification, QA design, and runtime testing.**
    - `mk-review` evaluates bounded changes; `mk-verify` checks artifact relationships; `mk-qa` designs cases and planned coverage (`coverage.md`). None of them run tests. Use `mk-implement` for persistent automated tests and `mk-tester` for live execution of existing `mk-qa` Web/API cases, always documenting what was not run.
 8. **Use a gitignored `.developer` prefix for multi-developer teams.**
-   - To prevent filename and ID collisions across branches, use `mk-agents` to enable multi-developer mode in `AGENTS.md`, add `.developer` to `.gitignore`, and create `<project-root>/.developer` with `prefix=KOU` (`[A-Z][A-Z0-9]{1,5}`). Never commit `.developer` or write personal prefixes in `AGENTS.md`. Skills ask for a missing prefix in multi-developer mode. `mk-tester` uses a timestamp rather than a sequence, e.g. `RUN-KOU-20261213054205`.
+   - To prevent filename and ID collisions across branches, use `mk-agents` to enable multi-developer mode in `AGENTS.md` (or onboard an existing project that already requires `.developer`). `mk-agents` verifies `/.developer` in `.gitignore` and `git ls-files`, creates `<project-root>/.developer` with `prefix=KOU` (`[A-Z][A-Z0-9]{1,5}`, starting with an uppercase letter), and leaves shared `AGENTS.md` untouched during onboarding-only runs.
+   - Never commit `.developer` or write personal prefixes in `AGENTS.md`. If `.developer` is missing in multi-developer mode or malformed, other skills pause ID allocation, warn/ask the user, and guide setup via `mk-agents` (read-only skills never write `.developer` or `.gitignore`). `mk-tester` uses a UTC timestamp rather than a sequence, e.g. `RUN-KOU-20261213054205`.
+
+---
+
+## 6. Using Bundled Coding Rules and Companion Tools
+
+In addition to the 16 skills, `s66-mk-skills` includes **12 reusable source rules** and **companion tools**:
+
+- **Core rules (`rules/core/`):** `ai-agent-general.md`, `architecture.md`, `change-management.md`, `security-general.md`, and `testing.md` (aligned with skill read-only boundaries, approval gates, and Git safeguards).
+- **Language rules (`rules/language/`):** `bash.md`, `c.md`, `cpp.md`, `go.md`, `python.md`, `rust.md`, and `typescript.md` (glob-activated, deferring to repository linters/formatters and check-only validation).
+- **Generating rules & installing skills (`tools/rule-gen/`):**
+  ```sh
+  uv run --project tools/rule-gen tools/rule-gen/generate-rules.py -o ../my-project --with-skills --with-claude --dry-run
+  ```
+  Generates Copilot (`.github/copilot-instructions.md`, `.github/instructions/*.instructions.md`), Antigravity (`.agents/rules/*.md`), and optionally Claude Code (`.claude/rules/*.md`) rules, and copies skills when `--with-skills` is passed. Existing files at generated target paths are overwritten when content differs (unrelated custom files without the generated marker are preserved, and symlinks are refused).
+- **Copying generated `.github` / `.agents` (`tools/copy-skills/`):** Copies already-generated `.github` and `.agents` folders to another target directory (overwriting differing files).
+- **Maintainer tools:** `tools/sync-artifact-dictionary/` keeps all 16 `skills/*/references/artifact-dictionary.md` files synced with `docs/artifact-dictionary.md`; `tools/refactor-skill/SKILL.md` audits, modernizes, and optimizes skills without over-compressing or weakening guardrails.

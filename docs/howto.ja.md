@@ -40,11 +40,12 @@ flowchart LR
     Fix -.-> Design
     Fix -.-> Impl
     Fix -. "回帰テスト設計" .-> QA
+    Fix -. "修正後の実機再テスト" .-> Tester
     Reverse["mk-reverse<br/>(docs/reverse/)"] -. "根拠付き引き継ぎ" .-> Spec
- Reverse -.-> Design
- Reverse -.-> QA
- Reverse -. "タスク候補・承認後登録" .-> Master
- Master["mk-master<br/>(tasks/)"] -. "次の作業・スキルの提案" .-> Spec
+    Reverse -.-> Design
+    Reverse -.-> QA
+    Reverse -. "タスク候補・承認後登録" .-> Master
+    Master["mk-master<br/>(tasks/)"] -. "次の作業・スキルの提案" .-> Spec
     Master -.-> Design
     Master -.-> QA
     Master -.-> Impl
@@ -69,7 +70,7 @@ flowchart LR
 | **mk-verify** | 仕様・設計・実装・QA・タスク間のトレーサビリティと整合性の静的検証 | `docs/verify/VER-NNN.md` | `V-R001`（報告書内の要件行）, `VER-F001`（指摘ID） | しない（報告書のみ） |
 | **mk-fix** | バグ調査・原因特定・承認ゲート付き修正計画 | `docs/issues/<id>/` | `BUG-001`（または既存ID） | しない（委譲する） |
 | **mk-master** | エピック・タスク・依存関係・セッション引き継ぎ | ルートの `tasks/`（既定） | `EPIC-0001`, `TASK-0001`, `DEC-0001` | しない |
-| **mk-agents** | AIコーディングエージェント向けプロジェクト規約 | `AGENTS.md` | — | しない |
+| **mk-agents** | AIコーディングエージェント向けプロジェクト規約・ローカル `.developer` オンボーディング | `AGENTS.md`（承認時のみ `.gitignore` 済み `.developer`） | — | しない |
 | **mk-project-audit** | 構成・規約・`.gitignore`・現行ファイル機密監査 | `docs/audit/project-audit.md` | `PAUD-001` | 承認済みの `fix` のみ（機密は提案のみ） |
 | **mk-dependency-audit** | 脆弱性（OSV/NVD）・ライセンス・依存更新監査 | `docs/audit/dependency-audit.md` | `DAUD-001` | 承認済みの `fix` のみ |
 | **mk-security-review** | ローカルIaC・Web API・モバイルのセキュリティ監査 | `docs/security/` の `security-review.md`、`threat-model.md`、`security-test-plan.md` | `SEC-001`, `ST-001` | 個別承認済みのローカル `fix` のみ |
@@ -194,6 +195,19 @@ flowchart LR
 
 ---
 
+### シーンC-2：設計前の単独技術調査・ライブラリ比較（`mk-design` `research` モード）
+
+正式な設計書や ADR を確定する前に、ライブラリ比較・実現可能性検証・公式仕様調査を行いたいときに使います。
+
+1. **正式設計を変更せずに根拠付き調査を行う**
+   > 「`mk-design` の `research` モードで、ローカル分析用途に SQLite と DuckDB を比較調査して。事実・トレードオフ・未解決事項を分けてまとめて」
+   - 非正本レポート `docs/design/research/RES-NNNN.md`（`.developer` 有効時は `RES-<PREFIX>NNNN.md`）を出力し、正式設計・ADR・`CHG-*` は自動更新しません。
+   - PoC が必要な場合は**別途明示承認**を得たうえで `docs/design/research/RES-NNNN/poc/` に隔離します。
+2. **採用決定後のみ設計モードへ移行する**
+   > 「`RES-0001` の推奨案を採用するので、`mk-design` の `design` モードで設計書と ADR を更新して」
+
+---
+
 ### シーンD：バグ調査・不具合修正の回し方
 
 不具合の規模や原因の明確さに応じて、`mk-fix` と `mk-implement` を使い分けます。
@@ -201,8 +215,9 @@ flowchart LR
 - **原因が不明・仕様/設計への影響がありそう・調査記録を残したい → `mk-fix`**
   1. 調査と方針策定：「`mk-fix` で同時リクエスト時にトークン更新が失敗するバグを調査し、修正計画を提案して」
   2. `docs/issues/BUG-001/` の `investigation.md`、`fix-plan.md`、`verification.md` を確認します。最初に「修正して」と伝えた場合でも、計画の提示後、レビューした範囲の実行を明示的に依頼するまでは、仕様・設計・QA・コードを変更する後続作業には進みません。
-  3. 実行を明示指示：「`BUG-001` のレビュー済み修正計画を実行して。計画に沿って必要な仕様・設計の更新を行い、必要なら修正前に `mk-qa` で再現・回帰テストを設計してから、`mk-implement` で修正とテストを実装して」
-  4. 修正後は実際に行った検証と未実施の検証を分け、残存リスクとともに `mk-fix` で `verification.md` に記録します。環境が他スキルの呼び出しに対応しない場合は、引き継ぎ情報を受け取って対象スキルを個別に呼びます。
+  3. 実行を明示指示：「`BUG-001` のレビュー済み修正計画を実行して。`fix-plan.md` に承認を記録し、計画に沿って必要な仕様・設計の更新を行い、必要なら修正前に `mk-qa` で再現・回帰テストを設計してから、`mk-implement` で修正とテストを実装して」
+     - `mk-fix` は `mk-implement` へ引き継ぐ**前**に `fix-plan.md` の `## Execution approval`（`State: Approved`・承認根拠・承認スコープ）を更新し、`mk-implement` 側がその承認記録を確認して着手します。
+  4. 修正とテスト（必要に応じて `mk-tester` による稼働中 Web/API 再実行）の完了後、`mk-fix` の **Review モード** で実際に行った検証・未実施の検証・残存リスクを `verification.md` に記録します。環境が他スキルの呼び出しに対応しない場合は、引き継ぎ情報を受け取って対象スキルを個別に呼びます。
   5. 必要に応じて、修正パッチに `mk-review` を、複数成果物にまたがる変更に `mk-verify` を実行します。
 - **原因が明確で局所的な実装ミス（仕様・設計の変更なし） → `mk-implement` を直接利用**
   > 「`mk-implement` でこの境界値バグを修正して、回帰テストを追加して」
@@ -215,7 +230,7 @@ flowchart LR
 
 - **作業開始時：**
   > 「`mk-master` で今の進捗と、次やることを教えて」
-  - 台帳の `backlog.md` を再読込し、他スキルの最新成果物（`CHG-*`, `RUN-*`, `REV-*`, `VER-*`, `INT-F*`, `BUG-*`, `PAUD-*`/`DAUD-*`/`SEC-*`）と読み取り専用の Git 状態を横断スキャンして未反映の動きを更新案として提示しつつ、依存関係・ブロッカーを踏まえて最大3件の次タスクを提案します。
+  - 台帳の `backlog.md` を再読込し、他スキルの最新成果物（`CHG-*`, `RES-*`, `RUN-*`, `REV-*`, `VER-*`, `INT-F*`, `BUG-*`, `PAUD-*`/`DAUD-*`/`SEC-*`）と読み取り専用の Git 状態を横断スキャンして未反映の動きを更新案として提示しつつ、依存関係・ブロッカーを踏まえて最大3件の次タスクを提案します。
   - *（任意オプション）* 大きな区切りごとにチャット末尾へ `mk-master` 向け引き継ぎサマリーを出させたい場合は、`mk-agents` 経由で `AGENTS.md` にその任意ルールを追加できます（いずれの場合も他スキルが承認なく `tasks/` を直接書き換えることはありません）。
 - **作業終了時：**
   > 「今日はここまで。`mk-master` で引き継ぎを保存して」
@@ -268,8 +283,9 @@ flowchart LR
    > 「`mk-tester` で `SC-AUTH-001` を `http://localhost:3000` に対して実行し、結果のサマリと失敗概要を残して」
    - 対象URL、環境、認証、許可された操作範囲、利用可能なツール（Playwright CLI/MCP や HTTP クライアント/`curl` 等）を確認します。前提不足やツール未導入時は実行を装わず `BLOCKED` として記録します。
 2. **`docs/qa/executions/<run-id>/report.md` を確認して引き継ぐ**
-   - 共有側は判定別の件数と失敗ケース概要のみです。マスク済みスクリーンショットや一時スクリプトなどの詳細は Git 管理対象外の `.runner/<run-id>/` を確認します。
+   - 共有側は判定別の件数と失敗ケース概要のみです。マスク済みスクリーンショットや一時スクリプトなどの詳細は Git 管理対象外の `.runner/<run-id>/` を確認します（`.gitignore` に `/.runner/` が無い場合はユーザー承認を得てから追記し、除外保護が確認できない場合はローカル詳細を保存しません）。
    - Web UI では `docs/qa/examples/` に適切な Playwright の操作例があれば、読み取り専用で参照します。
+   - `.developer` が存在するが不正書式の場合は、無断で `LOCAL` にフォールバックせず警告・確認します。
    - `FAIL` は不具合候補として `mk-fix` へ、期待結果の曖昧さやケース不備（`Needs clarification` / `INCONCLUSIVE`）は `mk-qa` へ引き継ぎます。
 
 ### シーンF-4：定期的な横断統合監査（`mk-integrate`）
@@ -298,6 +314,7 @@ flowchart LR
 | 仕様・設計が不明な既存コードの引き継ぎ | `mk-reverse` → 根拠と質問のレビュー → `mk-spec` / `mk-design` / `mk-qa` → 承認後 `mk-master` |
 | 既存コードの再解析 | `mk-reverse update` → 差分・矛盾確認 → 必要な専門スキルで更新 |
 | 新規機能 | `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
+| 単独の技術調査・ライブラリ比較 | `mk-design`（`research` モード → `RES-NNNN.md`、必要時は承認済み PoC）→ 承認後に `mk-design`（`design` モード）へ移行 |
 | 大きな仕様変更 | `mk-master` で影響整理 → `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
 | 小規模な仕様変更 | `mk-spec` → 必要に応じて `mk-design` / `mk-qa` → `mk-implement` → `mk-review` → `mk-verify` |
 | 軽微なUI修正・局所的なリファクタリング | `mk-implement`。仕様・設計・回帰への影響があれば該当スキルを追加 |
@@ -319,7 +336,7 @@ flowchart LR
 3. **情報の正本を混ぜない**
    - 実装中に仕様の矛盾に気づいたら、`mk-implement` で勝手に仕様書を書き換えず `mk-spec` に差し戻します。タスク状態は台帳の `backlog.md`、実装履歴は Git に記録します。`docs/design/history/` は設計変更の引き継ぎに使い、`implementation/pending.md` のような実装進捗台帳は設計書側に作りません。
 4. **プロンプトやコミットにIDを明記する**
-   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`TC-AUTH-001`、`RUN-LOCAL-20261213054205`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
+   - `FR-001`、`DES-AUTH-001`、`CHG-0002`、`RES-0001`、`TC-AUTH-001`、`RUN-LOCAL-20261213054205`、`BUG-001`、`TASK-0005`、`PAUD-001`、`DAUD-001`、`SEC-001`、`REV-F001`、`VER-F001`、`INT-F001` のように安定IDを指定して指示すると、エージェントが迷わず正確なファイル・範囲を参照できます。
 5. **付属の検証スクリプトを活用する**
    - `mk-design` の `scripts/validate_design.py` / `scripts/check_traceability.py` にはプロジェクトルートを、`mk-master` の `scripts/validate_backlog.py` / `scripts/analyze_dependencies.py` には台帳の `backlog.md` を渡します。ID重複、ローカルリンク切れ、依存ループなどを検出する構造チェックであり、仕様や設計の内容が正しいかは別途レビューします。
 
@@ -329,4 +346,21 @@ flowchart LR
 7. **レビュー・静的検証・テスト設計と、動作確認を混同しない**
    - `mk-review` は差分評価、`mk-verify` は成果物の静的追跡、`mk-qa` はテスト設計と計画カバレッジ（`coverage.md`）であり、いずれもテスト実行は行いません。恒久自動テストの実行は `mk-implement`、稼働中 Web/API に対する既存 QA ケースの実行は `mk-tester` を使い分け、未実施項目を明記します。
 8. **複数人開発では `.gitignore` 済みの `.developer` プレフィックスを使う**
-   - ブランチ間のファイル名・ID衝突を防ぐには、`mk-agents` で `AGENTS.md` に複数人モードを有効化し、`.gitignore` に `.developer` を追加したうえでプロジェクト直下に `.developer`（例: `prefix=KOU`）を作成します。複数人モードでは未設定時にプレフィックスを確認します。`mk-tester` の RUN ID は連番ではなく、例として `RUN-KOU-20261213054205` の形式です。
+   - ブランチ間のファイル名・ID衝突を防ぐには、`mk-agents` で `AGENTS.md` に複数人モードを有効化する（または `.developer` を必須とする既存プロジェクトでオンボーディングを実行する）のが安全です。`mk-agents` は `/.developer` の `.gitignore` 設定と `git ls-files` を確認したうえでプロジェクト直下に `.developer`（例: `prefix=KOU`、先頭英大文字の `[A-Z][A-Z0-9]{1,5}`）を作成し、オンボーディングのみの実行時は共有 `AGENTS.md` を変更しません。
+   - `.developer` は絶対にコミットせず、`AGENTS.md` に個人のプレフィックス値を書かないでください。複数人モードで `.developer` が未設定の場合や不正書式の場合、他スキルは ID 採番を一時停止して警告・確認し、`mk-agents` での設定を案内します（読み取り専用スキルは `.developer` や `.gitignore` を直接編集しません）。`mk-tester` の RUN ID は連番ではなく UTC 時刻ベース（例: `RUN-KOU-20261213054205`）です。
+
+---
+
+## 6. 付属コーディングルールと補助ツールの活用
+
+16スキルに加えて、リポジトリには **12本の再利用可能なコーディングルール** と **補助ツール群** が同梱されています。
+
+- **共通ルール（`rules/core/`）**: `ai-agent-general.md`、`architecture.md`、`change-management.md`、`security-general.md`、`testing.md`（スキルの読み取り専用境界・承認ゲート・Git 安全規則と整合）。
+- **言語別ルール（`rules/language/`）**: `bash.md`、`c.md`、`cpp.md`、`go.md`、`python.md`、`rust.md`、`typescript.md`（拡張子 glob で自動適用。既存リンタ/フォーマッタ優先・check-only 検証方針）。
+- **ルール生成とスキル一括配置（`tools/rule-gen/`）**:
+  ```sh
+  uv run --project tools/rule-gen tools/rule-gen/generate-rules.py -o ../my-project --with-skills --with-claude --dry-run
+  ```
+  GitHub Copilot（`.github/copilot-instructions.md`・`.github/instructions/*.instructions.md`）、Antigravity（`.agents/rules/*.md`）、および `--with-claude` 指定時の Claude Code（`.claude/rules/*.md`）向けルールを生成します。`--with-skills` を付けるとスキルも同時配置します。出力先に内容の異なる対象ファイルがある場合は強制上書きします（自動生成コメントを持たない無関係な独自ファイルは保持、シンボリックリンクは拒否）。
+- **生成済み `.github` / `.agents` のコピー（`tools/copy-skills/`）**: 生成済みの `.github` / `.agents` 一式を別プロジェクトへ上書きコピーします。
+- **メンテナ向けツール**: `tools/sync-artifact-dictionary/` で `docs/artifact-dictionary.md` を全16スキルへ同期でき、`tools/refactor-skill/SKILL.md` で過剰圧縮を避けつつスキルのモダナイズ・最適化監査を行えます。
