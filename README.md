@@ -36,9 +36,11 @@ MK DevTeam is a **skill-based workflow collection**, not a promise of autonomous
 
    > Use `mk-spec` to organize these requirements and tell me what still blocks design.
 
-For an existing project, start with `mk-agents` to document project conventions. For a larger feature, a typical workflow is:
+For an existing project, start with `mk-agents` to document project conventions. Scale the workflow to the change size and risk (see [Global Rule 9](docs/artifact-dictionary.md#global-rules)):
 
-`mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-tester` (for running Web/API QA cases) → `mk-review` → `mk-verify`
+- **Small** (localized fix, no spec/design/API change): `mk-implement` (+ TDD/tests)
+- **Medium** (feature update or cross-file defect): `mk-spec` (or `mk-fix`) → (`mk-design`) → `mk-implement` → `mk-review`
+- **Large / high-risk** (new feature, architecture, API/DB/auth/security): `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-tester` (for running Web/API QA cases) → `mk-review` → `mk-verify`
 
 Use `mk-review` for focused code and design change reviews. Use `mk-verify` to check consistency across requirements, design, implementation, QA, and tasks. These steps are optional when the change does not warrant them.
 

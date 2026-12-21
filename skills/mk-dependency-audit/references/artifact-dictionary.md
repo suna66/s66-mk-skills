@@ -19,6 +19,10 @@ Canonical reference of default paths, entrypoints, stable IDs, state vocabularie
    - Never rename existing IDs/files or fixed/feature-named paths (`docs/spec/<feature>.md`, `docs/audit/project-audit.md`, etc.). External issue IDs take precedence over `BUG-*`.
 7. **Pull-based `mk-master` sync:** Other skills never auto-edit `tasks/` or `issues/`; return IDs/paths and proposed next actions. `mk-master` pulls latest artifacts + read-only Git state and proposes backlog updates for approval. Projects may opt in via `AGENTS.md` to append a milestone handoff summary in chat.
 8. **Domain glossary (`GLOSSARY.md`):** Optional `<project-root>/GLOSSARY.md` (or path overridden in `AGENTS.md`) holds the project's shared domain terminology. When present, read-only and authoring skills prefer its defined terms over ad-hoc synonyms. Never silently overwrite existing definitions; propose new or changed terms for approval (or update inline within approved `mk-spec`/`mk-design` edits). Never duplicate glossary definitions or spec prose inside `AGENTS.md`.
+9. **Work-size workflow scaling:** Match process depth to change size and risk (never skip approval gates for destructive, public-API, auth/authz, data-loss, or security-sensitive changes regardless of size):
+   - **Small** (localized, clear cause, no spec/design/API change): `mk-implement` (+ TDD/tests) directly.
+   - **Medium** (feature update or cross-file defect): `mk-spec` (or `mk-fix`) → (`mk-design` if structural) → `mk-implement` → `mk-review` (optional `mk-qa` / `mk-tester`).
+   - **Large / high-risk** (new feature, architecture, API/DB/auth/security): `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-tester` → `mk-review` → `mk-verify` (+ specialist audits when warranted).
 
 ## Artifact Registry (16 Skills)
 
