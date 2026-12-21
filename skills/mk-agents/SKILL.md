@@ -12,7 +12,7 @@ Create or refine a concise, repository-grounded `AGENTS.md` containing **only**:
 3. Implementation and testing rules
 4. Common completion and safety rules
 
-**Strict exclusions:** Never put app/system specifications (features, flows, business logic, API/DB/UI specs, requirements), volatile generated-artifact paths/filenames/links (e.g., `docs/spec/*.md`, `docs/design/*.md`), secrets/PII, or personal `.developer` prefixes in `AGENTS.md`. Handle `.developer` onboarding only when required by existing `AGENTS.md` or explicitly requested—see [references/developer-onboarding.md](references/developer-onboarding.md).
+**Strict exclusions:** Never put app/system specifications (features, flows, business logic, API/DB/UI specs, requirements), glossary definitions, volatile generated-artifact paths/filenames/links (e.g., `docs/spec/*.md`, `docs/design/*.md`), secrets/PII, or personal `.developer` prefixes in `AGENTS.md`. A brief pointer to `<project-root>/GLOSSARY.md` (when it exists) is allowed. Handle `.developer` onboarding only when required by existing `AGENTS.md` or explicitly requested—see [references/developer-onboarding.md](references/developer-onboarding.md).
 
 ## Authority & language
 

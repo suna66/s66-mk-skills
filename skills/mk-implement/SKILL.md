@@ -24,6 +24,7 @@ Implement software changes using native editing, command, and test tools. Treat 
 ## Implement and verify
 1. Use the coding agent's normal capabilities and existing project patterns. Minimize unrelated refactoring and dependency additions.
 2. Add or update necessary tests with the existing test framework; when `docs/qa/` test scenarios/cases exist for the scope, translate applicable `TC-` cases into automated tests alongside relevant success, failure, boundary, state, and regression cases.
+   - **TDD default (behavior changes & bug fixes):** When a runnable test harness exists, work in small **Red → Green → Refactor** slices: write/update a failing test for the target behavior or defect first (confirm it fails for the expected reason), implement the minimal change to make it pass, then refactor while keeping tests green. Skip Red-first only when impractical (e.g., pure config/docs/UI styling or no test harness) and note why.
 3. Run applicable build, typecheck, lint, unit, integration, and regression checks. Investigate failures to distinguish introduced regressions from unrelated pre-existing failures. Do not alter assertions merely to force success.
 4. Check implementation against applicable specification and DES-IDs. Report partial implementations and unverifiable conditions accurately (consult [references/verification.md](references/verification.md) for complex verification).
 5. Recommend `mk-project-audit`, `mk-dependency-audit`, or `mk-security-review` when risks warrant them; do not automatically launch comprehensive audits.

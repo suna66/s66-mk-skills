@@ -15,9 +15,9 @@
 ## Bug fix
 - Use this mode directly only for localized defects with a clear root cause and valid specs/designs; when the cause is unclear, specs/designs may be affected, or a formal investigation record is needed, route to `mk-fix` first.
 - When implementing an `mk-fix` handoff, read `docs/issues/<id>/fix-plan.md` and confirm explicit `Execution approval` for the approved scope before editing code.
-- Reproduce or otherwise establish the reported defect when feasible.
-- Read relevant requirements/design; isolate root cause; make the smallest sufficient change.
-- Add a regression test where feasible; run affected tests and broader checks proportional to risk.
+- Reproduce or otherwise establish the reported defect when feasible (prefer a failing regression test first—Red—when a test harness exists).
+- Read relevant requirements/design; isolate root cause; make the smallest sufficient change to turn tests green (Green), then refactor only if it improves clarity without expanding scope.
+- Run affected tests and broader checks proportional to risk; if a failing-first test is impractical, state why.
 - If fixing the defect requires a significant design change, stop that part and request design clarification.
 
 ## Scope classification

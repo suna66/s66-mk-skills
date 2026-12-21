@@ -18,6 +18,7 @@ Canonical reference of default paths, entrypoints, stable IDs, state vocabularie
    - If `.developer` is missing while multi-dev mode is enabled (`AGENTS.md` or existing prefixed artifacts), pause ID allocation and ask/guide onboarding via `mk-agents` (read-only skills never write `.developer`/`.gitignore`). If `.developer` exists but is malformed, warn and ask—never silently fall back.
    - Never rename existing IDs/files or fixed/feature-named paths (`docs/spec/<feature>.md`, `docs/audit/project-audit.md`, etc.). External issue IDs take precedence over `BUG-*`.
 7. **Pull-based `mk-master` sync:** Other skills never auto-edit `tasks/` or `issues/`; return IDs/paths and proposed next actions. `mk-master` pulls latest artifacts + read-only Git state and proposes backlog updates for approval. Projects may opt in via `AGENTS.md` to append a milestone handoff summary in chat.
+8. **Domain glossary (`GLOSSARY.md`):** Optional `<project-root>/GLOSSARY.md` (or path overridden in `AGENTS.md`) holds the project's shared domain terminology. When present, read-only and authoring skills prefer its defined terms over ad-hoc synonyms. Never silently overwrite existing definitions; propose new or changed terms for approval (or update inline within approved `mk-spec`/`mk-design` edits). Never duplicate glossary definitions or spec prose inside `AGENTS.md`.
 
 ## Artifact Registry (16 Skills)
 
