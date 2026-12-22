@@ -161,4 +161,4 @@ vite.config.ts.timestamp-*
 .agent
 .agents
 /.runner/
-
+__pycache__/

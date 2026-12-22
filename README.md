@@ -48,7 +48,7 @@ If you are unsure what to do next, ask `mk-master` to suggest a priority and the
 
 ## Install skills
 
-To install all bundled skills for Copilot and Antigravity in one project, use [`rule-gen --with-skills`](tools/rule-gen/README.md#スキルもコピーする). It copies skills to `.github/skills/` and `.agents/skills/` alongside rule generation. For individual skills or Claude Code, use the manual setup below.
+To install bundled skills for Copilot and Antigravity in one project, use [`rule-gen --with-skills`](tools/rule-gen/README.md#スキルもコピーする) (all skills), or pass `--skill-groups core,qa` (`core` / `qa` / `audit` / `opt` / `all`) and/or `--skills <name,...>` to copy only what you need. It copies skills to `.github/skills/` and `.agents/skills/` alongside rule generation. For individual skills or Claude Code, use the manual setup below.
 
 Copy each selected skill folder directly into a skills directory below. Keep `SKILL.md` together with any bundled `references/`, `assets/`, and `scripts/`; installing only `SKILL.md` omits supporting files.
 
@@ -96,9 +96,9 @@ Paths below are relative to the **project where the skill is used**, not this re
 | [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios without executing tests or writing test code | `docs/qa/` |
 | [`mk-tester`](skills/mk-tester/SKILL.md) | Execute existing `mk-qa` Web UI and HTTP API test cases without creating persistent test code | `docs/qa/executions/<run-id>/report.md`; local details in `.runner/<run-id>/` |
 | [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
-| [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | `docs/review/REV-NNN.md` |
+| [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | Inline by default (opt-in `docs/review/REV-NNN.md`) |
 | [`mk-verify`](skills/mk-verify/SKILL.md) | Verify static traceability from `docs/spec/` to code, QA, and tasks, and structural alignment with `docs/design/` without changing source artifacts | `docs/verify/VER-NNN.md` |
-| [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate bugs and propose fix plans before requesting explicit approval to execute them | `docs/issues/<id>/` |
+| [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate bugs and propose fix plans before requesting explicit approval to execute them | Inline by default (opt-in `docs/issues/<id>/`) |
 | [`mk-master`](skills/mk-master/SKILL.md) | Prioritize tasks, track dependencies, and save session handoffs | `tasks/` by default; `issues/` if selected or already established |
 | [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents, and onboard local `.developer` prefixes when enabled or requested | `AGENTS.md` (and gitignored `.developer` on approval) |
 | [`mk-reverse`](skills/mk-reverse/SKILL.md) | Analyze existing code and architecture, record evidence and unknowns, and prepare handoffs for formal documentation | `docs/reverse/` |
