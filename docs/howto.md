@@ -317,6 +317,7 @@ When multiple features or contributors evolve in parallel, run `mk-integrate` to
    - Major dependency upgrades require package-by-package approval. `mk-project-audit` proposes secret-related remediation rather than applying it; directory moves require separate approval.
 3. **Do not mix sources of truth.**
    - If implementation reveals a design/requirement conflict, hand it back to `mk-design` (or `mk-spec` if upstream requirements are ambiguous) rather than silently rewriting `docs/design/`. Task status belongs in `backlog.md`; implementation history belongs in Git. `docs/design/history/` tracks design change diffs (`CHG-*`), not implementation progress. Do not create `implementation/pending.md` as a design-side progress ledger.
+   - For existing/migrating projects where `docs/design/` still cites `FR-*`/`AC-*` IDs without their behavior/AC body yet, downstream skills automatically fall back to `docs/spec/` and suggest integrating them via `mk-design`, so you can migrate incrementally on future changes rather than rewriting everything at once.
 4. **Include stable IDs in prompts, commits, and PR descriptions.**
    - Examples: `FR-001`, `DES-AUTH-001`, `CHG-0002`, `RES-0001`, `TC-AUTH-001`, `RUN-LOCAL-20261213054205`, `BUG-001`, `TASK-0005`, `PAUD-001`, `DAUD-001`, `SEC-001`, `REV-F001`, `VER-F001`, `INT-F001`. IDs help agents find the correct scope and evidence.
 5. **Use bundled structural validation scripts.**

@@ -2,7 +2,7 @@
 
 ## Evidence and traceability
 
-Prefer stable `DES-*` and preserved `FR-*`/`AC-*` IDs from authoritative `docs/design/`; otherwise assign report-local IDs such as `V-R001` and quote short identifying headings. Map each row from `docs/design/` (the single authoritative SSOT for behavior, contracts, AC, architecture, data models, and active ADRs) to code, QA, task, and assessment. Inspect `docs/spec/` only when explicitly verifying design-integration gaps or when no `docs/design/` exists yet. Do not create artificial relationships solely because terms are similar.
+Prefer stable `DES-*` and preserved `FR-*`/`AC-*` IDs from authoritative `docs/design/`; otherwise assign report-local IDs such as `V-R001` and quote short identifying headings. Map each row from `docs/design/` (the single authoritative SSOT for behavior, contracts, AC, architecture, data models, and active ADRs) to code, QA, task, and assessment. Inspect `docs/spec/` only when explicitly verifying design-integration gaps, when no `docs/design/` exists yet, or in legacy/migrating repos where `docs/design/` cites `FR-*`/`AC-*` IDs without their behavior/AC body yet (recommend `mk-design` integration). Do not create artificial relationships solely because terms are similar.
 
 Use evidence strength: **Direct** (explicit IDs or demonstrable behavior in code), **Indirect** (strong contextual alignment), **Unverified** (no adequate evidence). Cite repository-relative paths and line numbers or document headings where possible.
 

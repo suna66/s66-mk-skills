@@ -11,7 +11,7 @@ Design reviewable Markdown QA artifacts under `docs/qa/` in the user's language.
 
 - Never run apps, tests, builds, APIs, or runners; never generate executable test code/scripts.
 - Never edit source code, specs, designs, or `mk-master` tasks. Treat `docs/qa/executions/` (`mk-tester`) as read-only; never conflate design states/planned coverage with execution results.
-- Authoritative `docs/design/` is the primary authority for intended behavior, contracts, acceptance criteria (preserved `FR-*`/`AC-*` alongside `DES-*`), and structure; fall back to `docs/spec/` only when no design exists yet or when explicitly requested. Code is supporting evidence only—flag contradictions instead of adopting code behavior as authoritative.
+- Authoritative `docs/design/` is the primary authority for intended behavior, contracts, acceptance criteria (preserved `FR-*`/`AC-*` alongside `DES-*`), and structure; fall back to `docs/spec/` when no design exists yet, when explicitly requested, or in legacy/migrating repos where `docs/design/` cites `FR-*`/`AC-*` IDs without their behavior/AC body yet (note a `mk-design` integration candidate). Code is supporting evidence only—flag contradictions instead of adopting code behavior as authoritative.
 - Never invent thresholds, security policies, expected outcomes, or test results—mark dependent cases `Needs clarification`.
 - No filesystem-path links between `docs/qa/` and specs/designs; use stable requirement IDs or `QA-REF-NNN` + short descriptions.
 
