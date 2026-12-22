@@ -99,8 +99,8 @@ docs/integration/
 - Do not modify code, specifications, designs, QA artifacts, ADRs, dependencies, or Git state.
 - Fixes, task registration, and execution of other skills require explicit approval.
 - Duplicate code / placement fixes: `mk-implement`
-- Design decisions / technology selection / sharing policies: `mk-design`
-- Source of truth for requirements / terminology: `mk-spec`
+- Authoritative design SSOT (behavior, contracts, structure) / technology selection / sharing policies: `mk-design`
+- Upstream requirement clarification / unresolved requirement alignment: `mk-spec` (shared domain terms in `GLOSSARY.md`)
 - Test scenarios: `mk-qa`
 - Defect investigation: `mk-fix`
 - Task management: `mk-master`

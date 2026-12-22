@@ -7,7 +7,7 @@
 - Success State: Key behaviors and acceptance criteria are clear, and critical undecided items are made visible.
 
 ## Scope & Assumptions
-- Target: Creating, detailing, continuously updating, and assessing the maturity of software ideas, requirement notes, and existing specifications.
+- Target: Creating, detailing, updating, and assessing the maturity of software ideas, requirement notes, and change requests (upstream requirement input for integration into `docs/design/`; downstream `mk-implement`, `mk-qa`, and `mk-verify` treat `docs/design/` as the single authoritative SSOT by default).
 - Inputs: User natural-language requirements, existing Markdown, answers to questions, and existing specs or design materials as needed.
 - Output: Specified Markdown path, or `docs/spec/<feature-name>.md` (alphanumeric kebab-case).
 - Out of Scope: Automatically creating detailed designs, implementations, or test code; finalizing unapproved technology choices or business decisions.
@@ -22,7 +22,7 @@
 4. Map observable acceptance criteria to key requirements.
 5. Retain undecided items as questions with options, recommended choices, and impact.
 6. Assess maturity from Level 0 to Level 3, and document rationale, unmet conditions, and design readiness.
-7. Output the specification while preserving the original request verbatim.
+7. Output the current requirement content cleanly without retaining obsolete wording or verbatim `元要求`.
 
 ### UC-002 Update by Reflecting Answers to Questions
 1. Read the existing specification and the questions/answers.
@@ -51,13 +51,13 @@
 - FR-007 `[確定]` (Confirmed) Manage undecided items in `- [ ] Q-xxx [高|中|低]` (`High|Medium|Low`) format, adding options, recommended choices, and impact where possible.
 - FR-008 `[確定]` (Confirmed) Do not halt specification creation even if critical questions remain unanswered; leave them as undecided.
 - FR-009 `[確定]` (Confirmed) Reflect user answers into related FRs/NFRs, flows, data/states/interfaces, and ACs.
-- FR-010 `[確定]` (Confirmed) Change resolved questions to `[x]` and record the decision and change history. New questions may be added.
-- FR-011 `[確定]` (Confirmed) Preserve the original request, decisions, IDs, and unrelated descriptions in existing files; do not silently overwrite conflicting changes.
+- FR-010 `[確定]` (Confirmed) Change resolved questions to `[x]` and record active decisions. New questions may be added.
+- FR-011 `[確定]` (Confirmed) Preserve active decisions, IDs, and unrelated descriptions in existing files; do not silently overwrite conflicting changes.
 - FR-012 `[確定]` (Confirmed) Target a specified path if provided; otherwise use `docs/spec/<feature-name>.md`.
 - FR-013 `[確定]` (Confirmed) Assess specification maturity from Level 0 to Level 3, and record rationale, unmet conditions, design readiness, and priority items to resolve.
 - FR-014 `[確定]` (Confirmed) Re-evaluate maturity after specification updates and lower the level if necessary.
-- FR-015 `[確定]` (Confirmed) Preserve the verbatim initial request in `` `元要求` `` (Original Request) and do not alter it during updates.
-- FR-016 `[確定]` (Confirmed) Include the 13 specified headings in the standard order in the specification, adjusting the level of detail according to scale.
+- FR-015 `[確定]` (Confirmed) Overwrite superseded wording with the latest requirement content without retaining verbatim `元要求` (leave history to Git/Issues/PRs). Once integrated into `docs/design/`, optionally record `設計反映状態: 反映済み (CHG-NNNN)`.
+- FR-016 `[確定]` (Confirmed) Include the 12 specified headings in the standard order in the specification, adjusting the level of detail according to scale.
 - FR-017 `[確定]` (Confirmed) Summarize the current level, major gaps, and priority questions to the user in Japanese.
 
 ### Non-Functional Requirements
@@ -92,16 +92,16 @@
 - Do not confuse requirements (what must be satisfied) with implementation proposals (how to build it).
 - Do not finalize unconfirmed NFR numbers; link them to questions or verification conditions.
 - Do not forget to update related ACs and flows when modifying existing specifications.
-- Prioritize preserving the initial request verbatim. Do not fabricate dates in change history when timestamps are unknown.
+- On specification changes, overwrite with **current effective behavior only**—do not keep obsolete prose or verbatim initial requests (`元要求`); rely on Git history / Issues / PRs for past requests. Do not fabricate dates in change history when timestamps are unknown.
 - If the repository's existing convention for specification paths or formats differs, prioritize the user's instruction.
 
 ## Acceptance Criteria
 - AC-001 (FR-001/002/003): From a rough request like `"I want an Undo feature"` (`「Undo機能が欲しい」`), can organize purpose, main flows, FRs, and undecided items.
 - AC-002 (FR-005): Can document externally observable normal and error ACs corresponding to key FRs.
 - AC-003 (FR-006/007): Does not treat an unconfirmed history limit as a confirmed requirement, and leaves it as a Q with options, recommendation, and impact.
-- AC-004 (FR-009/010/011): After Q is answered, updates related FRs/ACs while preserving the original request, existing IDs, and unrelated decisions.
+- AC-004 (FR-009/010/011): After Q is answered, updates related FRs/ACs while preserving existing IDs, active decisions, and unrelated content.
 - AC-005 (FR-013/014): Does not assign Level 3 when high-priority undecided items exist, and re-evaluates after checking body consistency once resolved.
-- AC-006 (FR-012/015): Updates the target file if an existing path is specified, and preserves the verbatim initial request.
+- AC-006 (FR-012): Updates the target file if an existing path is specified, overwriting superseded behavior with current effective spec.
 - AC-007 (FR-016/017): Outputs the prescribed headings, assessment result, and major gaps in Japanese.
 - AC-008 (NFR-001/005): Does not report unverified technical information or file saves as completed.
 
@@ -117,8 +117,7 @@
 9. `` `## 受け入れ条件` `` (Acceptance Criteria)
 10. `` `## 仕様完成度・設計着手判定` `` (Specification Maturity & Design Readiness Assessment)
 11. `` `## 質問・確認` `` (Questions & Confirmations)
-12. `` `## 決定事項・変更履歴` `` (Decisions & Change History)
-13. `` `## 元要求` `` (Original Request)
+12. `` `## 決定事項（現行有効なもののみ）` `` (Active Decisions)
 
 ## Questions & Confirmations
 - [ ] Q-001 `[低]` (Low) Should the detailed template in `references/spec-template.md` also be included in the Git-managed specification? (Recommendation: Manage it separately as a reference file in the Skill package and link to it from the specification)

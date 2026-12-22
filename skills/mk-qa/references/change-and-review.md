@@ -2,7 +2,7 @@
 
 ## Update algorithm
 
-1. Read existing QA files and the most reliable available change baseline (spec/design changelog, user-described change, or Git diff). If the baseline is missing, switch to review mode rather than guessing.
+1. Read existing QA files and the most reliable available change baseline (target `CHG-*` in `docs/design/history/`, updated `docs/design/`, user-described change, or Git diff; fall back to `docs/spec/` only when no design exists). If the baseline is missing, switch to review mode rather than guessing.
 2. Determine which requirements and behaviors were added, modified, removed, or are uncertain. Separate intended spec changes from code-only changes.
 3. Build an impact inventory:
    - Direct: changed behavior's own cases.
@@ -20,7 +20,7 @@
 - Do positive, negative, boundaries, state transitions, concurrency, failure/recovery, and nonfunctional angles receive risk-appropriate consideration?
 - Is the technique and test level appropriate, with a rationale?
 - Are preconditions, test data, actions, and expected results specific enough for a human tester?
-- Are all expected results supported by specifications, not inferred from current implementation?
+- Are all expected results supported by authoritative design (`docs/design/`, or `docs/spec/` when no design exists), not inferred from current implementation?
 - Are unknown acceptance criteria marked `Needs clarification` and linked to QA-QNNN?
 - Are cases nonredundant, with stable unique IDs and no reuse of retired IDs?
 - Do coverage and history agree with the scenarios and actual edits?

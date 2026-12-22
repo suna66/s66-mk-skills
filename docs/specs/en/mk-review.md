@@ -48,8 +48,9 @@ Review Git diffs, PRs, source code, and technical designs from a third-party per
 Attach an ID, location (`path:line` or document heading), occurrence conditions, evidence, impact, recommended fix, and confidence level to each finding. Distinguish pre-existing issues from change-induced issues.
 
 ## 6. Artifacts
-- Storage location: `docs/review/REV-NNN.md`. Use date/time if sequential numbering is not possible.
-- Do not overwrite existing files. Do not create a file for inline-only requests.
+- Default: Return findings inline in chat / PR comment without creating a file under `docs/review/`.
+- Opt-in save: Write `docs/review/REV-NNN.md` only when explicitly requested by the user. Use date/time if sequential numbering is not possible.
+- Do not overwrite existing files.
 - Language: Defaults to the user's language (Japanese when requested in Japanese).
 
 ### Report Structure
@@ -92,6 +93,6 @@ Attach an ID, location (`path:line` or document heading), occurrence conditions,
 - [x] Prioritize current Git changes when review target is unspecified
 - [x] Read-only in principle
 - [x] Do not run tests by default
-- [x] Output destination is `docs/review/`
+- [x] Inline output by default; save under `docs/review/` only when explicitly requested
 - [x] Five-level scale: Critical / High / Medium / Low / Info
 - [x] Separate change implementation into mk-implement

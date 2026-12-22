@@ -11,7 +11,7 @@ Design reviewable Markdown QA artifacts under `docs/qa/` in the user's language.
 
 - Never run apps, tests, builds, APIs, or runners; never generate executable test code/scripts.
 - Never edit source code, specs, designs, or `mk-master` tasks. Treat `docs/qa/executions/` (`mk-tester`) as read-only; never conflate design states/planned coverage with execution results.
-- Specs are primary authority for intended behavior; designs provide structure; code is supporting evidence only. Flag contradictions instead of adopting code behavior as the spec.
+- Authoritative `docs/design/` is the primary authority for intended behavior, contracts, acceptance criteria (preserved `FR-*`/`AC-*` alongside `DES-*`), and structure; fall back to `docs/spec/` when no design exists yet, when explicitly requested, or in legacy/migrating repos where `docs/design/` cites `FR-*`/`AC-*` IDs without their behavior/AC body yet (note a `mk-design` integration candidate). Code is supporting evidence only—flag contradictions instead of adopting code behavior as authoritative.
 - Never invent thresholds, security policies, expected outcomes, or test results—mark dependent cases `Needs clarification`.
 - No filesystem-path links between `docs/qa/` and specs/designs; use stable requirement IDs or `QA-REF-NNN` + short descriptions.
 
@@ -21,7 +21,7 @@ Design reviewable Markdown QA artifacts under `docs/qa/` in the user's language.
 - **Update:** Existing design + identifiable spec/design/feature/bug-fix change → analyze impact and update only affected items.
 - **Review:** Existing design without a reliable change baseline → audit completeness and fix only substantiated gaps.
 
-Inspect: user scope, `AGENTS.md`, specs, designs/change logs, existing `docs/qa/`, Git diffs (not as new specs), `docs/issues/<id>/verification.md` (`mk-fix`), `docs/qa/executions/<run-id>/report.md` (`mk-tester` feedback, read-only), `docs/reverse/handoff/mk-qa.md` (draft), and source/tests as needed. Preserve existing IDs, wording, and unrelated content; record missing decisions as `QA-QNNN` open questions (ask only for blockers).
+Inspect: user scope, `AGENTS.md`, authoritative `docs/design/` (and target `CHG-*` change record on update; fall back to `docs/spec/` only when no design exists yet or explicitly requested), existing `docs/qa/`, Git diffs (not as new specs), `docs/issues/<id>/verification.md` (`mk-fix`), `docs/qa/executions/<run-id>/report.md` (`mk-tester` feedback, read-only), `docs/reverse/handoff/mk-qa.md` (draft), and source/tests as needed. Preserve existing IDs, wording, and unrelated content; record missing decisions as `QA-QNNN` open questions (ask only for blockers).
 
 ## Workflow
 

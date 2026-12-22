@@ -34,11 +34,10 @@ Read-only file references and Git diff references are permitted. If source code 
 ## 3. Inputs and Priority
 
 1. User's target scope and explicit instructions
-2. Specifications (primary basis for expected behavior)
-3. Design documents (structure, interfaces, state transitions, etc.)
-4. Existing `docs/qa/` artifacts (when updating)
-5. Specification/design change history and obtainable Git diffs
-6. Source code, existing test assets, and `AGENTS.md` as needed
+2. Authoritative design documents `docs/design/` (primary basis for current behavior, contracts, acceptance criteria, and structure) and target `CHG-*` on updates
+3. Existing `docs/qa/` artifacts (when updating)
+4. `docs/spec/` (fallback only when no design exists yet or when explicitly requested)
+5. Obtainable Git diffs, and source code, existing test assets, and `AGENTS.md` as needed
 
 Even when documents are missing, proceed with design within the scope of available evidence and record unconfirmed items and constraints. Do not assert expected behavior solely from source code. If specifications and design conflict, record the conflict and leave the corresponding expected result undetermined.
 

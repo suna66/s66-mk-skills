@@ -4,16 +4,17 @@ description: >-
   Refine ideas, requirements memos, or existing specs into design-ready docs/spec/*.md with open questions and Level 1-3 readiness checks. Use for spec authoring, clarifying requirements, or checking design readiness (仕様整理, 要件詰め, 設計着手判定, 質問洗い出し).
 ---
 
-# MK Spec: iterative software specification and readiness review
+# MK Spec: iterative requirement & change-request specification
 
-Turn vague ideas into traceable, testable Markdown specifications without inventing decisions, and assess readiness for design with explicit blockers.
+Turn vague ideas or change requests into traceable, testable Markdown requirement inputs for `mk-design` without inventing decisions, and assess readiness for design integration with explicit blockers.
 
 ## Rules & file handling
 
+- **Role (upstream input):** `docs/spec/*.md` is the upstream requirement/change-request workspace used to clarify intent, behavior, edge cases, and AC before integration into `docs/design/` (the single authoritative project SSOT). Downstream skills (`mk-implement`, `mk-qa`, `mk-verify`) read `docs/design/` by default, not `docs/spec/`.
 - **Language & structure:** Write all user-facing responses, questions, and spec content in Japanese (unless user requests another language), following exact section titles and order in [references/spec-template.md](references/spec-template.md) (keep sections concise for small requests; mark N/A sections briefly).
-- **IDs & provenance:** Keep IDs (`FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001`) ASCII. If `<project-root>/.developer` has valid `prefix=<PREFIX>` (`[A-Z][A-Z0-9]{1,5}`), prepend `<PREFIX>` (no separator) to newly minted IDs; if missing in multi-dev mode or malformed, pause and confirm (use `mk-agents`); preserve existing IDs. Preserve the initial request verbatim in `元要求`. Tag `[確定]` / `[提案]` / `[未決定]` explicitly—never turn proposals or guesses into `[確定]`.
+- **IDs & provenance:** Keep IDs (`FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001`) ASCII. If `<project-root>/.developer` has valid `prefix=<PREFIX>` (`[A-Z][A-Z0-9]{1,5}`), prepend `<PREFIX>` (no separator) to newly minted IDs; if missing in multi-dev mode or malformed, pause and confirm (use `mk-agents`); preserve existing IDs. Keep only **current requirement scope** in the spec body—do **not** retain obsolete wording, change-log narratives, or verbatim initial requests (`元要求`); rely on Git history, Issues, or PRs for past requests. Tag `[確定]` / `[提案]` / `[未決定]` explicitly—never turn proposals or guesses into `[確定]`.
 - **Loose coupling:** Never insert filesystem-path links from specs to `docs/design/`, `docs/qa/`, or `docs/issues/`; reference by stable IDs or labels.
-- **Paths & updates:** Default `docs/spec/<ascii-kebab-feature>.md` (or user-specified path). Read existing files before editing; preserve `元要求`, decisions, IDs, and unrelated content without silently overwriting conflicts or inventing dates. Save if filesystem access exists; otherwise output full Markdown and path without claiming it was saved.
+- **Paths & updates:** Default `docs/spec/<ascii-kebab-feature>.md` (or user-specified path). Read existing files before editing; overwrite changed requirement text cleanly so superseded wording does not linger, while preserving active decisions, IDs, and unrelated content without silently overwriting conflicts or inventing dates. Once integrated into `docs/design/`, you may mark `設計反映状態: 反映済み (CHG-NNNN)` on user request (or archive/remove superseded spec inputs). Save if filesystem access exists; otherwise output full Markdown and path without claiming it was saved.
 - **Glossary (`GLOSSARY.md`):** If `<project-root>/GLOSSARY.md` exists, align spec terms with it and record conflicting/undefined domain terms as `Q-*` or glossary-update proposals (never silently redefine existing entries).
 - Consult [references/artifact-dictionary.md](references/artifact-dictionary.md) only when referencing outputs from other `mk-*` skills (e.g., `mk-idea`, `mk-reverse`; `AGENTS.md` overrides defaults).
 

@@ -34,7 +34,7 @@ GitHub Copilot、Google Antigravity、Claude Codeで共通利用できるAgent S
 監査Skillは必要時に利用を提案し、明示的な依頼がなければ自動的な包括監査を必須としない。
 
 ## 5. 入力と参照優先度
-入力: ユーザー指示、`AGENTS.md`、`docs/spec/**/*.md`、`docs/design/**/*.md`、存在する場合は `docs/qa/**/*.md`（テスト設計参照用）、既存コード・設定・テスト、Git履歴。`docs/design/history/*.md` はCHG-IDからの参照入口となる。
+入力: ユーザー指示、`AGENTS.md`、現行有効な `docs/design/**/*.md`（振る舞い・契約・AC・構造・データモデル・ADRの単一正本）、存在する場合は `docs/qa/**/*.md`（テスト設計参照用）、既存コード・設定・テスト、Git履歴。CHG-IDが明示指定された場合は、まず該当 `docs/design/history/*.md` を開いて影響する `DES-*` と対象設計ファイルだけを読む（未指定の過去 `history/*.md`・`Superseded` ADR・`docs/spec/**/*.md` はデフォルトでは読まない。`docs/spec/` は設計書未作成時または明示指示時のみフォールバック参照する）。
 
 参照は「ユーザー指示 → プロジェクトルール → 仕様 → 設計 → 既存コード」の順で整理するが、単純な上書き順位ではない。矛盾時は根拠と影響を提示して確認する。設計書がない軽微な修正は可能とし、大規模変更は設計を推奨する。
 

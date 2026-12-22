@@ -23,10 +23,10 @@ Verify traceability, coverage, and consistency across specifications, designs, i
 - Specialized security audits or dependency audits
 
 ## 3. Inputs
-- Optional: Feature name, requirement ID, change scope, target files for verification, comparison baseline, output destination.
-- References: `docs/spec/`, `docs/design/`, `docs/qa/`, source and tests, ADRs, `tasks/` or existing `issues/`, AGENTS.md.
+- Optional: Feature name, design/requirement ID, change scope, target files for verification, comparison baseline, output destination.
+- References: Authoritative `docs/design/` (`DES-*`, preserved `FR-*`/`AC-*`, active ADRs), `docs/qa/`, source and tests, `tasks/` or existing `issues/`, AGENTS.md. Inspect `docs/spec/` only when explicitly checking design-integration gaps or when no `docs/design/` exists yet.
 - When target is unspecified, prioritize related changed artifacts. If the scope is large and cannot be narrowed, ask the user.
-- Specifications and designs do not assume mutual file-path links. Map them using requirement IDs, feature names, and content.
+- Specifications and designs do not assume mutual file-path links. Map them using IDs, feature names, and content.
 
 ## 4. Processing Flow
 1. Organize target features, Git baseline, available artifacts, and source-of-truth precedence.
