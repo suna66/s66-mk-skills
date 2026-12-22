@@ -92,16 +92,16 @@
 - Do not confuse requirements (what must be satisfied) with implementation proposals (how to build it).
 - Do not finalize unconfirmed NFR numbers; link them to questions or verification conditions.
 - Do not forget to update related ACs and flows when modifying existing specifications.
-- Prioritize preserving the initial request verbatim. Do not fabricate dates in change history when timestamps are unknown.
+- On specification changes, overwrite with **current effective behavior only**—do not keep obsolete prose or verbatim initial requests (`元要求`); rely on Git history / Issues / PRs for past requests. Do not fabricate dates in change history when timestamps are unknown.
 - If the repository's existing convention for specification paths or formats differs, prioritize the user's instruction.
 
 ## Acceptance Criteria
 - AC-001 (FR-001/002/003): From a rough request like `"I want an Undo feature"` (`「Undo機能が欲しい」`), can organize purpose, main flows, FRs, and undecided items.
 - AC-002 (FR-005): Can document externally observable normal and error ACs corresponding to key FRs.
 - AC-003 (FR-006/007): Does not treat an unconfirmed history limit as a confirmed requirement, and leaves it as a Q with options, recommendation, and impact.
-- AC-004 (FR-009/010/011): After Q is answered, updates related FRs/ACs while preserving the original request, existing IDs, and unrelated decisions.
+- AC-004 (FR-009/010/011): After Q is answered, updates related FRs/ACs while preserving existing IDs, active decisions, and unrelated content.
 - AC-005 (FR-013/014): Does not assign Level 3 when high-priority undecided items exist, and re-evaluates after checking body consistency once resolved.
-- AC-006 (FR-012/015): Updates the target file if an existing path is specified, and preserves the verbatim initial request.
+- AC-006 (FR-012): Updates the target file if an existing path is specified, overwriting superseded behavior with current effective spec.
 - AC-007 (FR-016/017): Outputs the prescribed headings, assessment result, and major gaps in Japanese.
 - AC-008 (NFR-001/005): Does not report unverified technical information or file saves as completed.
 
@@ -117,8 +117,7 @@
 9. `` `## 受け入れ条件` `` (Acceptance Criteria)
 10. `` `## 仕様完成度・設計着手判定` `` (Specification Maturity & Design Readiness Assessment)
 11. `` `## 質問・確認` `` (Questions & Confirmations)
-12. `` `## 決定事項・変更履歴` `` (Decisions & Change History)
-13. `` `## 元要求` `` (Original Request)
+12. `` `## 決定事項（現行有効なもののみ）` `` (Active Decisions)
 
 ## Questions & Confirmations
 - [ ] Q-001 `[低]` (Low) Should the detailed template in `references/spec-template.md` also be included in the Git-managed specification? (Recommendation: Manage it separately as a reference file in the Skill package and link to it from the specification)

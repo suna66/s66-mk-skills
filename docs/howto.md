@@ -61,13 +61,13 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | **mk-reverse** | Incremental evidence-based analysis of existing code and handoffs | `docs/reverse/` | `REV-FR-0001`, `REV-DES-0001`, `REV-Q-0001`, `REV-CON-0001` | No |
 | **mk-idea** | Idea exploration and decision journal | `ideas/<slug>/` | `IDEA-001`, `DEC-001` | No |
-| **mk-spec** | Requirements, acceptance criteria, design-readiness assessment | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | No |
-| **mk-design** | Designs, Mermaid/SVG diagrams, ADRs, change history, and standalone technical research | `docs/design/` (research: `docs/design/research/RES-NNNN.md`) | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | No (optional approved PoC under `research/RES-NNNN/poc/`) |
+| **mk-spec** | Single spec SSOT (current behavior, contracts, AC only; overwritten on change, no `元要求` or obsolete prose) and design-readiness assessment | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | No |
+| **mk-design** | Lean architecture diagrams, high-level data models, cross-cutting constraints, ADRs, optional `CHG-*` history (excluded from default reads), and standalone technical research | `docs/design/` (research: `docs/design/research/RES-NNNN.md`) | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | No (optional approved PoC under `research/RES-NNNN/poc/`) |
 | **mk-implement** | Feature implementation, automated tests, validation | Project code and tests | References `CHG-NNNN`, `DES-*`, `TC-*` | **Yes** |
 | **mk-qa** | Test strategy, scenarios, cases, requirement coverage | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-REF-001`, `QA-Q001` | No; no test execution or test code |
 | **mk-tester** | Interactive execution of existing `mk-qa` Web UI and HTTP API cases | `docs/qa/executions/<run-id>/report.md`; local details in `.runner/<run-id>/` | `RUN-<PREFIX>-<YYYYMMDDhhmmss>` (UTC) | No; no test-design edits or persistent test code |
 | **mk-review** | Evidence-based review of Git diffs, code, and designs | `docs/review/REV-NNN.md` | `REV-F001` (finding within a report) | No; report only |
-| **mk-verify** | Static consistency and traceability across requirements, design, implementation, QA, and tasks | `docs/verify/VER-NNN.md` | `V-R001` (trace row), `VER-F001` (finding) | No; report only |
+| **mk-verify** | Static traceability from `docs/spec/` to code, QA, and tasks, and structural alignment with active `docs/design/` | `docs/verify/VER-NNN.md` | `V-R001` (trace row), `VER-F001` (finding) | No; report only |
 | **mk-fix** | Bug investigation, root cause, approval-gated fix plan | `docs/issues/<id>/` | `BUG-001` or existing ID | No; delegates changes |
 | **mk-master** | Epics, tasks, dependencies, session handoffs | Root `tasks/` by default | `EPIC-0001`, `TASK-0001`, `DEC-0001` | No |
 | **mk-agents** | Project-specific agent conventions and local `.developer` onboarding | `AGENTS.md` (gitignored `.developer` on approval) | N/A | No |

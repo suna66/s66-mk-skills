@@ -5,4 +5,4 @@
 - Commit **only** on explicit user request. Push and destructive operations require explicit authorization as well. Project conventions do not override this restriction.
 - If asked to commit, include the relevant change ID in the message, e.g. `feat(auth): add two-factor authentication [CHG-0002]`.
 - Git commits/PRs and test evidence are the implementation history. Do not create a duplicate progress or completion ledger.
-- `docs/design/history/*.md` provides design change handoff context (not a completion ledger). If a legacy `pending.md` exists, do not infer unfinished work solely from its presence or update it as a completion flag.
+- `docs/design/history/*.md` is consulted only when a CHG-ID is explicitly specified (not a completion ledger). If a legacy `pending.md` exists, do not infer unfinished work solely from its presence or update it as a completion flag.

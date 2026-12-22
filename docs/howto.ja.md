@@ -61,13 +61,13 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | **mk-reverse** | 既存コードの段階的・根拠付き解析、現行構造の復元、各mkスキルへの引き継ぎ | `docs/reverse/` | `REV-FR-0001`, `REV-DES-0001`, `REV-Q-0001`, `REV-CON-0001` | しない（解析成果物のみ） |
 | **mk-idea** | アイディア出し・構想の壁打ち記録 | `ideas/<slug>/` | `IDEA-001`, `DEC-001` | しない |
-| **mk-spec** | 要件定義・受け入れ条件・設計着手判定 | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | しない |
-| **mk-design** | 設計書・図（Mermaid/SVG）・ADR・変更履歴、単独の技術調査（research） | `docs/design/`（技術調査: `docs/design/research/RES-NNNN.md`） | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | しない（承認時のPoCは `research/RES-NNNN/poc/` に隔離） |
+| **mk-spec** | 現行仕様・契約・AC の単一正本（変更時は上書きし `元要求` や旧記述を残さない）、設計着手判定 | `docs/spec/<feature-name>.md` | `FR-001`, `NFR-001`, `UC-001`, `AC-001`, `Q-001` | しない |
+| **mk-design** | 構成図・データモデル概要・横断制約・ADR、任意の `CHG-*` 履歴（デフォルト参照外）、単独の技術調査（research） | `docs/design/`（技術調査: `docs/design/research/RES-NNNN.md`） | `DES-AREA-001`, `CHG-0001`, `ADR-0001`, `RES-0001` | しない（承認時のPoCは `research/RES-NNNN/poc/` に隔離） |
 | **mk-implement** | 機能実装・自動テスト作成・検証 | リポジトリのコード・テスト | `CHG-NNNN`, `DES-*`, `TC-*` を参照 | **する** |
 | **mk-qa** | テスト方針・シナリオ・ケース・要求カバレッジ | `docs/qa/` | `SC-AREA-001`, `TC-AREA-001`, `QA-REF-001`, `QA-Q001` | しない（テスト実行・テストコード作成もしない） |
 | **mk-tester** | 既存 `mk-qa` ケースの稼働中 Web UI / HTTP API に対する実行 | `docs/qa/executions/<run-id>/report.md`、ローカル詳細は `.runner/<run-id>/` | `RUN-<PREFIX>-<YYYYMMDDhhmmss>`（UTC） | しない（テスト設計変更・恒久テストコード作成もしない） |
 | **mk-review** | Git差分・コード・設計の根拠付き品質レビュー、重大度別指摘と修正提案 | `docs/review/REV-NNN.md` | `REV-F001`（報告書内の指摘ID） | しない（報告書のみ） |
-| **mk-verify** | 仕様・設計・実装・QA・タスク間のトレーサビリティと整合性の静的検証 | `docs/verify/VER-NNN.md` | `V-R001`（報告書内の要件行）, `VER-F001`（指摘ID） | しない（報告書のみ） |
+| **mk-verify** | `docs/spec/` を主軸とした実装・QA・タスクへの静的トレーサビリティ、および現行 `docs/design/` との構造整合検証 | `docs/verify/VER-NNN.md` | `V-R001`（報告書内の要件行）, `VER-F001`（指摘ID） | しない（報告書のみ） |
 | **mk-fix** | バグ調査・原因特定・承認ゲート付き修正計画 | `docs/issues/<id>/` | `BUG-001`（または既存ID） | しない（委譲する） |
 | **mk-master** | エピック・タスク・依存関係・セッション引き継ぎ | ルートの `tasks/`（既定） | `EPIC-0001`, `TASK-0001`, `DEC-0001` | しない |
 | **mk-agents** | AIコーディングエージェント向けプロジェクト規約・ローカル `.developer` オンボーディング | `AGENTS.md`（承認時のみ `.gitignore` 済み `.developer`） | — | しない |

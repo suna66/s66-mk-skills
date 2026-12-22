@@ -25,7 +25,7 @@ Static cross-artifact consistency and traceability verifier. Not code review (`m
 ## Workflow
 
 1. **Inventory:** List available vs unavailable artifacts, scope, and authoritative sources.
-2. **Trace:** Map each in-scope requirement/AC to design, code, QA scenario, and task status using existing IDs or local `V-R001` row IDs (never edit source artifacts to add IDs).
+2. **Trace:** Map each in-scope requirement/AC from `docs/spec/` (the single spec SSOT) directly to code, QA scenarios, and task status, and check alignment with `docs/design/` architecture diagrams, high-level data models, and active ADRs (do not flag missing duplicated spec prose/AC inside `docs/design/`). Skip `docs/design/history/`, `docs/review/`, `docs/issues/`, and `Superseded` ADRs unless explicitly in scope. Use existing IDs or local `V-R001` row IDs (never edit source artifacts to add IDs).
 3. **Completeness & consistency:** Flag missing downstream evidence, relevant orphans, and contradictions across behavior, interfaces, validation, data models, AC, ADRs, and task claims (distinguishing confirmed mismatches from ambiguity).
 4. **Change impact:** When a reliable baseline exists, assess whether changed specs/designs/code leave dependent artifacts stale.
 5. **Classify:** `Aligned (static)`, `Mismatch`, `Missing evidence`, `Ambiguous`, `Stale`, or `Not applicable`; severity `Critical`/`High`/`Medium`/`Low` by impact + confidence.

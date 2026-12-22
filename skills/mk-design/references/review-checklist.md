@@ -1,8 +1,6 @@
 # Review checklist
-- [ ] Major requirements have corresponding design sections.
-- [ ] No design artifact contains file paths or links to specification documents; design-to-design links are allowed.
-- [ ] Design IDs are unique and existing IDs remain stable.
-- [ ] API, data models, states, errors, boundaries, and dependencies are consistent.
+- [ ] No spec prose, business rules, or AC are duplicated inside `docs/design/`; stable spec IDs are referenced instead.
+- [ ] Architecture diagrams, high-level data models, cross-cutting constraints, boundaries, and dependencies are consistent.
 - [ ] Essential authentication, authorization, and data protection are not omitted.
 - [ ] Changes were impact-assessed and applied only after user approval.
 - [ ] History points to affected design IDs and design documents; no implementation pending index is generated.

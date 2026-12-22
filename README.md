@@ -16,7 +16,7 @@ Built with **MK Skills**, following the [Agent Skills specification](https://age
 AI coding agents are powerful, but software development requires more than writing code. MK DevTeam introduces structured engineering workflows into AI-assisted development:
 
 - **Specialized roles:** Each skill focuses on a distinct engineering responsibility.
-- **Clear ownership:** Requirements, designs, test scenarios, tasks, and implementation have defined sources of truth.
+- **Clear ownership:** `docs/spec/` is the single current-state SSOT for behavior and acceptance criteria (overwritten on change, no stale history); `docs/design/` stays lean (architecture, data models, cross-cutting constraints, and ADRs).
 - **Controlled changes:** Important modifications and cross-skill handoffs respect explicit approval boundaries.
 - **Quality checks:** Reviews identify potential defects, while verification detects gaps and inconsistencies across artifacts.
 - **Flexible adoption:** Use a single skill or combine skills into a development workflow.
@@ -36,7 +36,7 @@ MK DevTeam is a **skill-based workflow collection**, not a promise of autonomous
 
    > Use `mk-spec` to organize these requirements and tell me what still blocks design.
 
-For an existing project, start with `mk-agents` to document project conventions. Scale the workflow to the change size and risk (see [Global Rule 9](docs/artifact-dictionary.md#global-rules)):
+For an existing project, start with `mk-agents` to document project conventions. Scale the workflow to the change size and risk (see [Global Rule 10](docs/artifact-dictionary.md#global-rules)):
 
 - **Small** (localized fix, no spec/design/API change): `mk-implement` (+ TDD/tests)
 - **Medium** (feature update or cross-file defect): `mk-spec` (or `mk-fix`) → (`mk-design`) → `mk-implement` → `mk-review`
@@ -91,13 +91,13 @@ Paths below are relative to the **project where the skill is used**, not this re
 | Skill | Use it to… | Main output |
 | --- | --- | --- |
 | [`mk-idea`](skills/mk-idea/SKILL.md) | Explore ideas, compare options, and hand promising ideas to `mk-spec` | `ideas/<slug>/` |
-| [`mk-spec`](skills/mk-spec/SKILL.md) | Define requirements and acceptance criteria; assess design readiness | `docs/spec/<feature-name>.md` |
-| [`mk-design`](skills/mk-design/SKILL.md) | Create or update designs, diagrams, ADRs, and `CHG-*` history; run standalone technical research (`RES-*`) | `docs/design/` (`research/RES-NNNN.md`) |
+| [`mk-spec`](skills/mk-spec/SKILL.md) | Maintain current-state requirements and acceptance criteria as the single spec SSOT (overwritten on change; no `元要求` or obsolete prose); assess design readiness | `docs/spec/<feature-name>.md` |
+| [`mk-design`](skills/mk-design/SKILL.md) | Maintain lean architecture diagrams, high-level data models, cross-cutting constraints, ADRs, and optional `CHG-*` history (without duplicating `docs/spec/` prose/AC); run standalone technical research (`RES-*`) | `docs/design/` (`research/RES-NNNN.md`) |
 | [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios without executing tests or writing test code | `docs/qa/` |
 | [`mk-tester`](skills/mk-tester/SKILL.md) | Execute existing `mk-qa` Web UI and HTTP API test cases without creating persistent test code | `docs/qa/executions/<run-id>/report.md`; local details in `.runner/<run-id>/` |
 | [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
 | [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | `docs/review/REV-NNN.md` |
-| [`mk-verify`](skills/mk-verify/SKILL.md) | Verify traceability and consistency across requirements, designs, implementation, QA, and tasks without changing source artifacts | `docs/verify/VER-NNN.md` |
+| [`mk-verify`](skills/mk-verify/SKILL.md) | Verify static traceability from `docs/spec/` to code, QA, and tasks, and structural alignment with `docs/design/` without changing source artifacts | `docs/verify/VER-NNN.md` |
 | [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate bugs and propose fix plans before requesting explicit approval to execute them | `docs/issues/<id>/` |
 | [`mk-master`](skills/mk-master/SKILL.md) | Prioritize tasks, track dependencies, and save session handoffs | `tasks/` by default; `issues/` if selected or already established |
 | [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents, and onboard local `.developer` prefixes when enabled or requested | `AGENTS.md` (and gitignored `.developer` on approval) |
@@ -110,7 +110,7 @@ Paths below are relative to the **project where the skill is used**, not this re
 ### Review vs. verification
 
 - **`mk-review`** examines a bounded code or design change and reports evidence-based findings with severity, location, impact, and suggested remediation. It does not modify implementation; tests are not run by default.
-- **`mk-verify`** checks whether requirements, design decisions, implementation evidence, QA scenarios, and task records agree. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
+- **`mk-verify`** traces `docs/spec/` (the single spec SSOT) against implementation evidence, QA scenarios, and task records, and checks structural alignment with active `docs/design/` diagrams, data models, and ADRs. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
 - **`mk-qa`** designs test scenarios and planned coverage, **`mk-tester`** executes existing Web/API cases and shares a summary while keeping details in Git-ignored `.runner/`, and **`mk-implement`** writes and runs persistent automated tests alongside production code.
 - Neither `mk-review` nor `mk-verify` automatically applies suggested fixes. Use the appropriate owning skill after approval.
 
@@ -129,7 +129,7 @@ To prevent filename and ID collisions across developers and Git branches (such a
 The files under `rules/` are **source files**, not agent-ready configuration. Select or adapt rules that match your project:
 
 - [Core rules](rules/core/): [architecture](rules/core/architecture.md), [testing](rules/core/testing.md), [security](rules/core/security-general.md), [change management](rules/core/change-management.md), and [AI agent guidance](rules/core/ai-agent-general.md).
-- [Language rules](rules/language/): [Bash](rules/language/bash.md), [C](rules/language/c.md), [C++](rules/language/cpp.md), [Go](rules/language/go.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), and [TypeScript](rules/language/typescript.md).
+- [Language rules](rules/language/): [Bash](rules/language/bash.md), [C](rules/language/c.md), [C++](rules/language/cpp.md), [Go](rules/language/go.md), [Kotlin](rules/language/kotlin.md), [Python](rules/language/python.md), [Rust](rules/language/rust.md), [Swift](rules/language/swift.md), and [TypeScript](rules/language/typescript.md).
 
 [`rule-gen`](tools/rule-gen/README.md) converts source rules for Copilot, Antigravity, and (optionally with `--with-claude`) Claude Code. With Python 3.11+ and `uv`, run this from the **cloned `s66-mk-skills` repository**:
 

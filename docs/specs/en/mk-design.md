@@ -23,9 +23,9 @@ Generate and update implementable design documents from specifications created b
 - Undecided items and verification results
 
 ## 3. Scope & Responsibilities
-- Standard: Application, components, APIs, DB, and infrastructure architecture.
+- Standard: Architecture diagrams (L1), high-level data models, cross-cutting constraints, component boundaries (L2, structural only), and ADRs. Observable behavior, business rules, API contracts, state transitions, and ACs live solely in `docs/spec/` and are not duplicated here (reference stable spec IDs instead).
 - CI/CD, operational monitoring, deployment, and standalone security design are added only when explicitly instructed. However, authentication/authorization, data protection, and failure/exception handling essential to normal design are not omitted.
-- L2 (modules, APIs, data, processing flows) is the standard; detail down to L3 (classes, functions, boundary conditions) only for complex algorithms or state management. Include the L1 high-level overview as well.
+- L3 (module internals, classes, functions, complex algorithms) is opt-in only when explicitly requested (e.g., required deliverable). `history/*.md` and `Superseded` ADRs are excluded from default AI reads.
 - Do not arbitrarily alter the meaning of specifications. Do not modify implementation code or make Git commits.
 
 ## 4. Recommended Directory Structure
