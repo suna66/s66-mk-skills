@@ -23,10 +23,10 @@ Generate and update implementable design documents from specifications created b
 - Undecided items and verification results
 
 ## 3. Scope & Responsibilities
-- Standard: Architecture diagrams (L1), high-level data models, cross-cutting constraints, component boundaries (L2, structural only), and ADRs. Observable behavior, business rules, API contracts, state transitions, and ACs live solely in `docs/spec/` and are not duplicated here (reference stable spec IDs instead).
+- Standard: Maintain `docs/design/` as the **single authoritative project SSOT**, covering L1 architecture diagrams and L2 modular current-state behavior, business rules, contracts, preserved `FR-*`/`AC-*`, component responsibilities, data models, auth/error boundaries, and ADRs.
 - CI/CD, operational monitoring, deployment, and standalone security design are added only when explicitly instructed. However, authentication/authorization, data protection, and failure/exception handling essential to normal design are not omitted.
-- L3 (module internals, classes, functions, complex algorithms) is opt-in only when explicitly requested (e.g., required deliverable). `history/*.md` and `Superseded` ADRs are excluded from default AI reads.
-- Do not arbitrarily alter the meaning of specifications. Do not modify implementation code or make Git commits.
+- L3 (complex algorithms, low-level class/function internals) is added when complexity warrants it or explicitly requested. Emit one `CHG-NNNN` (`history/*.md`) per approved update as the focused diff handoff for `mk-implement` and `mk-qa`; unspecified past `history/*.md` and `Superseded` ADRs are excluded from default AI reads.
+- Do not arbitrarily alter the meaning of upstream requirements. Do not modify implementation code or make Git commits.
 
 ## 4. Recommended Directory Structure
 ```text

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate GitHub Copilot and Antigravity rules and optionally copy skill bundles."""
+"""Generate GitHub Copilot, Antigravity, and optional Claude Code rules, and optionally copy skill bundles."""
 from __future__ import annotations
 
 import argparse

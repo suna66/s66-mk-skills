@@ -114,7 +114,7 @@ When a fix is determined necessary, include the following in handoff candidates 
 
 ## 8. Artifact Storage Location
 
-To avoid duplicating `mk-master` task management, `mk-fix` manages **technical investigation records only**. The default output location is `docs/issues/` at the project root (follow user specification if another location is given).
+To avoid duplicating `mk-master` task management, `mk-fix` handles **technical investigation records only**. **By default, deliver findings and fix plans inline in chat without creating files.** Persist under `docs/issues/` at the project root only when explicitly requested by the user or when resuming an existing issue record (follow user specification if another location is given).
 
 ```text
 docs/

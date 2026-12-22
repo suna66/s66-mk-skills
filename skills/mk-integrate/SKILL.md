@@ -26,7 +26,7 @@ Read [references/audit-rubric.md](references/audit-rubric.md) and [references/re
 
 ## Workflow
 
-1. **Baseline:** Inspect `AGENTS.md`, repo rules, approved specs/designs/ADRs, layout, manifests/lockfiles, source, and existing `docs/integration/findings.md`.
+1. **Baseline:** Inspect `AGENTS.md`, repo rules, authoritative `docs/design/` and active ADRs (plus `docs/spec/` only when unintegrated or no design exists), layout, manifests/lockfiles, source, and existing `docs/integration/findings.md`.
 2. **Audit 7 categories (`INT-01`–`INT-07`):** duplicate logic (`INT-01`), design contradictions (`INT-02`), architecture/placement (`INT-03`), naming/terminology/style (`INT-04`), doc placement/duplication (`INT-05`), bypassed utilities/abstractions (`INT-06`), overlapping libraries/tech choices (`INT-07`). Note N/A categories.
 3. **Verify real usage:** Check call sites, actual imports, semantics, and contracts—never confirm a defect from a name match or manifest entry alone. Start `INT-07` with **direct dependencies**; classify as `approved`, `predominant in use`, `parallel use`, or `unknown rationale` (inspect transitive deps only with evidence).
 4. **Weigh trade-offs:** Document valid reasons for parallel code/libraries (env, API compat, sync/async, ownership, migration cost) before recommending consolidation; avoid speculative refactors.

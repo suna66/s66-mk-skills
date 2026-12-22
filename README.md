@@ -16,7 +16,7 @@ Built with **MK Skills**, following the [Agent Skills specification](https://age
 AI coding agents are powerful, but software development requires more than writing code. MK DevTeam introduces structured engineering workflows into AI-assisted development:
 
 - **Specialized roles:** Each skill focuses on a distinct engineering responsibility.
-- **Clear ownership:** `docs/spec/` is the single current-state SSOT for behavior and acceptance criteria (overwritten on change, no stale history); `docs/design/` stays lean (architecture, data models, cross-cutting constraints, and ADRs).
+- **Clear ownership:** `docs/design/` is the single authoritative current-state SSOT for behavior, contracts, acceptance criteria, architecture, data models, and ADRs—emitting `CHG-*` change diffs for downstream implementation and QA. `docs/spec/` is the upstream workspace for refining ideas and change requests to Level 3 before design integration.
 - **Controlled changes:** Important modifications and cross-skill handoffs respect explicit approval boundaries.
 - **Quality checks:** Reviews identify potential defects, while verification detects gaps and inconsistencies across artifacts.
 - **Flexible adoption:** Use a single skill or combine skills into a development workflow.
@@ -38,9 +38,9 @@ MK DevTeam is a **skill-based workflow collection**, not a promise of autonomous
 
 For an existing project, start with `mk-agents` to document project conventions. Scale the workflow to the change size and risk (see [Global Rule 10](docs/artifact-dictionary.md#global-rules)):
 
-- **Small** (localized fix, no spec/design/API change): `mk-implement` (+ TDD/tests)
-- **Medium** (feature update or cross-file defect): `mk-spec` (or `mk-fix`) → (`mk-design`) → `mk-implement` → `mk-review`
-- **Large / high-risk** (new feature, architecture, API/DB/auth/security): `mk-spec` → `mk-design` → `mk-qa` → `mk-implement` → `mk-tester` (for running Web/API QA cases) → `mk-review` → `mk-verify`
+- **Small** (localized fix, no design/API/behavior change): `mk-implement` (+ TDD/tests)
+- **Medium** (clear feature update or structural change): optional `mk-spec` (when requirements are ambiguous) → `mk-design` (update SSOT + emit `CHG-*`) → `mk-implement` → `mk-review`
+- **Large / high-risk** (new feature, ambiguous requirements, architecture, API/DB/auth/security): `mk-spec` (to Level 3) → `mk-design` (integrate into SSOT + emit `CHG-*`) → `mk-qa` → `mk-implement` → `mk-tester` (for running Web/API QA cases) → `mk-review` → `mk-verify`
 
 Use `mk-review` for focused code and design change reviews. Use `mk-verify` to check consistency across requirements, design, implementation, QA, and tasks. These steps are optional when the change does not warrant them.
 
@@ -91,13 +91,13 @@ Paths below are relative to the **project where the skill is used**, not this re
 | Skill | Use it to… | Main output |
 | --- | --- | --- |
 | [`mk-idea`](skills/mk-idea/SKILL.md) | Explore ideas, compare options, and hand promising ideas to `mk-spec` | `ideas/<slug>/` |
-| [`mk-spec`](skills/mk-spec/SKILL.md) | Maintain current-state requirements and acceptance criteria as the single spec SSOT (overwritten on change; no `元要求` or obsolete prose); assess design readiness | `docs/spec/<feature-name>.md` |
-| [`mk-design`](skills/mk-design/SKILL.md) | Maintain lean architecture diagrams, high-level data models, cross-cutting constraints, ADRs, and optional `CHG-*` history (without duplicating `docs/spec/` prose/AC); run standalone technical research (`RES-*`) | `docs/design/` (`research/RES-NNNN.md`) |
-| [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios without executing tests or writing test code | `docs/qa/` |
+| [`mk-spec`](skills/mk-spec/SKILL.md) | Refine ideas and change requests into Level 3 design-ready requirement inputs for `mk-design` (not read by downstream skills by default once integrated) | `docs/spec/<feature-name>.md` |
+| [`mk-design`](skills/mk-design/SKILL.md) | Maintain the single authoritative project SSOT (current behavior, contracts, preserved `FR-*`/`AC-*`, architecture, data models, ADRs) + `CHG-*` diff handoffs for `mk-implement`/`mk-qa`; run standalone technical research (`RES-*`) | `docs/design/` (`research/RES-NNNN.md`) |
+| [`mk-qa`](skills/mk-qa/SKILL.md) | Design test cases, requirement coverage, and regression scenarios from authoritative `docs/design/` (+ target `CHG-*`) without executing tests or writing test code | `docs/qa/` |
 | [`mk-tester`](skills/mk-tester/SKILL.md) | Execute existing `mk-qa` Web UI and HTTP API test cases without creating persistent test code | `docs/qa/executions/<run-id>/report.md`; local details in `.runner/<run-id>/` |
-| [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, design changes, and fixes; write and run tests | Project code and tests |
+| [`mk-implement`](skills/mk-implement/SKILL.md) | Implement features, `CHG-*` design changes, and fixes from authoritative `docs/design/`; write and run tests | Project code and tests |
 | [`mk-review`](skills/mk-review/SKILL.md) | Review Git diffs, code, and designs for correctness, security, performance, maintainability, and test risks; propose fixes without modifying implementation | Inline by default (opt-in `docs/review/REV-NNN.md`) |
-| [`mk-verify`](skills/mk-verify/SKILL.md) | Verify static traceability from `docs/spec/` to code, QA, and tasks, and structural alignment with `docs/design/` without changing source artifacts | `docs/verify/VER-NNN.md` |
+| [`mk-verify`](skills/mk-verify/SKILL.md) | Verify static traceability from authoritative `docs/design/` (`DES-*` / `FR-*` / `AC-*`) to code, QA, and tasks without changing source artifacts | `docs/verify/VER-NNN.md` |
 | [`mk-fix`](skills/mk-fix/SKILL.md) | Investigate bugs and propose fix plans before requesting explicit approval to execute them | Inline by default (opt-in `docs/issues/<id>/`) |
 | [`mk-master`](skills/mk-master/SKILL.md) | Prioritize tasks, track dependencies, and save session handoffs | `tasks/` by default; `issues/` if selected or already established |
 | [`mk-agents`](skills/mk-agents/SKILL.md) | Document project-specific conventions and commands for coding agents, and onboard local `.developer` prefixes when enabled or requested | `AGENTS.md` (and gitignored `.developer` on approval) |
@@ -110,7 +110,7 @@ Paths below are relative to the **project where the skill is used**, not this re
 ### Review vs. verification
 
 - **`mk-review`** examines a bounded code or design change and reports evidence-based findings with severity, location, impact, and suggested remediation. It does not modify implementation; tests are not run by default.
-- **`mk-verify`** traces `docs/spec/` (the single spec SSOT) against implementation evidence, QA scenarios, and task records, and checks structural alignment with active `docs/design/` diagrams, data models, and ADRs. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
+- **`mk-verify`** traces authoritative `docs/design/` (`DES-*` and preserved `FR-*`/`AC-*`) against implementation evidence, QA scenarios, and task records. It produces a traceability matrix and gap report. It does not execute tests or edit authoritative artifacts.
 - **`mk-qa`** designs test scenarios and planned coverage, **`mk-tester`** executes existing Web/API cases and shares a summary while keeping details in Git-ignored `.runner/`, and **`mk-implement`** writes and runs persistent automated tests alongside production code.
 - Neither `mk-review` nor `mk-verify` automatically applies suggested fixes. Use the appropriate owning skill after approval.
 

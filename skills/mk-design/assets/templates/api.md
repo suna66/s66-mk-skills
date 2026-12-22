@@ -1,11 +1,11 @@
 # API design
-> Opt-in only (do not duplicate behavioral specs/AC from `docs/spec/`; reference stable spec IDs instead).
 
 ## DES-API-001 <endpoint>
-Requirement IDs or labels (no specification paths or links):
+Requirement IDs or labels (preserve integrated `FR-*`/`NFR-*`, no specification paths or links):
 - Method/path:
 - Authentication/authorization:
 - Request:
 - Response:
 - Errors/edge cases:
+- Acceptance criteria (`AC-*`):
 - Compatibility:

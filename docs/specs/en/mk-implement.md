@@ -34,7 +34,7 @@ Use the Agent Skills format commonly supported across GitHub Copilot, Google Ant
 Suggest using audit Skills when needed; do not require automatic comprehensive audits unless explicitly requested.
 
 ## 5. Inputs and Reference Priority
-Inputs: user instructions, `AGENTS.md`, `docs/spec/**/*.md` (single spec SSOT), active `docs/design/**/*.md` (architecture, high-level data models, ADRs), `docs/qa/**/*.md` if present (for test design reference), existing code/configuration/tests, and Git history. `docs/design/history/*.md` and `Superseded` ADRs are excluded from default reads and consulted only when a CHG-ID is explicitly specified.
+Inputs: user instructions, `AGENTS.md`, active `docs/design/**/*.md` (the single authoritative SSOT for behavior, contracts, AC, architecture, data models, and active ADRs), `docs/qa/**/*.md` if present (for test design reference), existing code/configuration/tests, and Git history. When a CHG-ID is explicitly specified, open its `docs/design/history/*.md` record first and read only the affected `DES-*`/files listed there (skip unspecified past `history/*.md`, `Superseded` ADRs, and `docs/spec/**/*.md` by default; fall back to `docs/spec/` only when no design exists yet or explicitly requested).
 
 Organize references in the order "User instructions → Project rules → Specifications → Design → Existing code", though this is not a simple override hierarchy. When contradictions arise, present the evidence and impact and ask for confirmation. Minor fixes without a design document are permitted, while design is recommended for large-scale changes.
 

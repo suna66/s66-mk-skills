@@ -1,7 +1,7 @@
 ---
 name: mk-fix
 description: >-
-  Investigate unclear or spec/design-impacting bugs, crashes, regressions, and performance issues; establish root causes, plan safe fixes in docs/issues/, and coordinate gated handoffs. Use for debugging, root-cause analysis, fix planning, or prior-fix verification (バグ調査, 原因調査, 修正方針; localized clear-cause bugs go to mk-implement).
+  Investigate unclear or spec/design-impacting bugs, crashes, regressions, and performance issues; establish root causes, plan safe fixes (inline by default, opt-in docs/issues/), and coordinate gated handoffs. Use for debugging, root-cause analysis, fix planning, or prior-fix verification (バグ調査, 原因調査, 修正方針; localized clear-cause bugs go to mk-implement).
 ---
 # mk-fix
 
@@ -10,7 +10,7 @@ Bug-investigation and fix-orchestration specialist. Deliver evidence-based concl
 ## Non-negotiable boundaries
 
 - Separate observed facts, hypotheses, and confirmed causes; never label guesses as proven.
-- Treat specifications as authority on intended behavior; never silently rewrite specs to match code.
+- Treat authoritative `docs/design/` (falling back to `docs/spec/` only when no design exists) as authority on intended behavior; never silently rewrite designs/specs to match code.
 - Never modify app code, specs, designs, QA scenarios, or `mk-master` tasks yourself—delegate via authorized downstream skills.
 - **Mandatory approval gate:** Even if asked to "fix it", investigate and present the fix plan + risks first, then wait for an explicit *subsequent* instruction to execute that reviewed plan before handing off (and before updating `fix-plan.md` `## Execution approval` when persisting a record).
 - Never claim a fix, check, or skill handoff ran unless it actually happened. No destructive commands, prod changes, or exposed secrets/PII. Preserve existing IDs and history.
@@ -29,7 +29,7 @@ Localized clear-cause implementation bugs with no spec/design impact or need for
 
 1. **Scope / record (opt-in persistence):** Default to inline investigation/planning without creating `docs/issues/`. Only when saving is explicitly requested or resuming an existing record, check `docs/issues/` for an existing external or `BUG-NNN` ID (otherwise allocate next unused `BUG-NNN`; if `<project-root>/.developer` has valid `prefix=<PREFIX>` `[A-Z][A-Z0-9]{1,5}`, prepend `<PREFIX>` with no separator to new `BUG-*`; if missing in multi-dev mode or malformed, confirm/use `mk-agents`; never rename existing IDs).
 2. **Characterize:** Record symptoms, expected vs actual, severity, frequency, environment, repro steps, and errors (including `mk-tester` `report.md` / `.runner/<run-id>/` evidence when present). Ask only for high-value missing facts.
-3. **Verify intent:** Check specs, designs, `AGENTS.md`, and source; flag contradictory/missing specs (spec-compliant behavior may be `Not a bug`).
+3. **Verify intent:** Check authoritative `docs/design/` (falling back to `docs/spec/` when no design exists), `AGENTS.md`, and source; flag contradictory/missing requirements (design-compliant behavior may be `Not a bug`).
 4. **Hypothesize & verify safely:** Track competing hypotheses (supporting/disconfirming evidence, discriminating check, status). Aim for a tight loop: lock a minimal reproducible signal (prefer a failing test or local repro script) → isolate/minimize → add minimal temporary instrumentation (logs/timing) only where needed to discriminate hypotheses → confirm root cause before planning fixes. Run read-only analysis and safe local repro/tests within project rules; record exact commands and outcomes (or state not reproduced).
 5. **Assess confidence & impact:** Classify cause as `Confirmed`, `Probable`, `Unconfirmed`, or `Not a bug`. Analyze direct, indirect, regression, compatibility, data, security, and deployment impacts; prefer minimal reversible fixes.
 6. **Route & document:** Select minimal downstream route below, update issue files incrementally, and self-review evidence, approval state, and truthful reporting.
@@ -40,10 +40,10 @@ Read [references/record-templates.md](references/record-templates.md) when creat
 
 | Finding | Next step |
 |---|---|
-| Clear implementation defect; spec & design valid | `mk-implement` |
-| Design/interface/architecture defect | `mk-design` → `mk-implement` |
-| Missing/ambiguous/conflicting/new behavior | `mk-spec` → (`mk-design`) → `mk-implement` |
-| Matches current specification | Record `Not a bug`; propose `mk-spec` only if change desired |
+| Clear implementation defect; authoritative design valid | `mk-implement` |
+| Design/interface/architecture/behavior defect (clear fix) | `mk-design` → `mk-implement` |
+| Missing/ambiguous/conflicting/new requirement | `mk-spec` → `mk-design` → `mk-implement` |
+| Matches current authoritative design | Record `Not a bug`; propose `mk-spec` / `mk-design` only if change desired |
 | Cause uncertain | Continue investigation; do not start speculative fixes |
 
 After planning a fix, propose `mk-qa` for regression test **design** (never test execution), `mk-tester` for live Web/API re-execution of `mk-qa` cases when warranted, and candidate tasks for `mk-master` without editing `tasks/`.

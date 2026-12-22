@@ -3,8 +3,8 @@ Read the current authoritative backlog for every status query. Count actual TASK
 
 ## Pull-based artifact scan
 To stay current without requiring other skills to edit `tasks/` or `issues/`, inspect available latest outputs per `references/artifact-dictionary.md` (only directories that exist in the project):
-- `docs/spec/` (single spec SSOT; readiness level / open high-priority questions)
-- `docs/design/research/` (recent `RES-*`); inspect `docs/design/history/` and `Superseded` ADRs only when explicitly requested or checking an active `CHG-*`
+- `docs/spec/` (upstream requirement inputs; readiness level / open high-priority questions / unintegrated items)
+- `docs/design/` (single authoritative SSOT), latest active `CHG-*` in `docs/design/history/` (for unimplemented changes), and `docs/design/research/` (recent `RES-*`); skip older completed `history/` and `Superseded` ADRs unless explicitly requested or checking an active `CHG-*`
 - `docs/qa/test-plan.md` and `docs/qa/executions/RUN-*/report.md` (open `QA-Q*`, recent `FAIL`/`BLOCKED`)
 - `docs/verify/VER-*.md`, `docs/integration/findings.md` (unresolved `VER-F*`, `INT-F*`); inspect `docs/review/REV-*.md` only when explicitly requested or checking an active review item
 - `docs/issues/*/fix-plan.md` & `verification.md` (only when explicitly requested or tracking an active `BUG-*`)
